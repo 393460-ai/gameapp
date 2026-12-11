@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "High Speed Lynx"
+description = "High Speed Lynx — a fast-paced HTML5 Canvas arcade platformer imported from 393460-ai/gameapp, featuring a main menu, 3-level platformer with touch controls and boss fight, live leaderboard backed by PostgreSQL, and an about page."
+version = "1.0.0"
+id = "artifacts/high-speed-lynx"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24294
+
+[services.development]
+run = "pnpm --filter @workspace/high-speed-lynx run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/high-speed-lynx", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/high-speed-lynx/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24294"
+BASE_PATH = "/"

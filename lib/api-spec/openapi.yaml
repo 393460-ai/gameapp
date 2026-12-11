@@ -1,0 +1,150 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: High Speed Lynx API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: scores
+    description: Leaderboard score operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /scores:
+    get:
+      operationId: listScores
+      tags: [scores]
+      summary: List top leaderboard scores
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        "200":
+          description: Top scores sorted descending
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScoreEntry"
+    post:
+      operationId: createScore
+      tags: [scores]
+      summary: Submit a new game score
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScoreInput"
+      responses:
+        "201":
+          description: Score recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScoreEntry"
+        "400":
+          description: Invalid score payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /scores/summary:
+    get:
+      operationId: getLeaderboardSummary
+      tags: [scores]
+      summary: Get leaderboard summary stats
+      responses:
+        "200":
+          description: Aggregate leaderboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaderboardSummary"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    ScoreEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        playerName:
+          type: string
+        score:
+          type: integer
+        dateTime:
+          type: string
+        timestamp:
+          type: string
+      required:
+        - id
+        - playerName
+        - score
+        - dateTime
+        - timestamp
+    ScoreInput:
+      type: object
+      properties:
+        playerName:
+          type: string
+          minLength: 1
+          maxLength: 32
+        score:
+          type: integer
+          minimum: 1
+      required:
+        - playerName
+        - score
+    LeaderboardSummary:
+      type: object
+      properties:
+        totalRuns:
+          type: integer
+        uniquePlayers:
+          type: integer
+        topScore:
+          type: integer
+        topPlayer:
+          type: ["string", "null"]
+      required:
+        - totalRuns
+        - uniquePlayers
+        - topScore
+        - topPlayer
