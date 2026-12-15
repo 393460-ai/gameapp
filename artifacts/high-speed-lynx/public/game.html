@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Playing - High Speed Lynx</title>
     <style>
         body { background-color:#FFF2CC; color:#333; font-family:'Arial',sans-serif; text-align:center; margin-top:20px; }
@@ -1279,30 +1280,52 @@ function triggerShake(amount) {
     lynx.shakeY=(Math.random()-0.5)*amount;
 }
 
-// ─── SPINNING COIN DRAW ─────────────────────────────────────
+// ─── MINTED TOKEN + PICKUP GLINT (render-only) ───────────────
+const pickupGlints = [];
 function drawSpinCoin(sx, cy, type, frame, bobOffset) {
-    let bob=Math.sin(frame*0.08+bobOffset)*4;
-    let y=cy+bob;
-    let spin=Math.abs(Math.cos(frame*0.1+bobOffset));
-    let w=14*spin, h=14;
-    let cx2=sx+7;
-    let colors = type==='gold' ? ['#FFD700','#FFA500','#FFE87C'] :
-                 type==='chip' ? ['#00BFFF','#005080','#66DDFF'] :
-                                 ['#FF4444','#AA0000','#FF8888'];
-    ctx.shadowColor=colors[0]; ctx.shadowBlur=10;
-    ctx.fillStyle=colors[0];
-    ctx.beginPath(); ctx.ellipse(cx2,y+7,Math.max(1,w/2),h/2,0,0,Math.PI*2); ctx.fill();
-    if (spin>0.3) {
-        ctx.fillStyle=colors[2];
-        ctx.beginPath(); ctx.ellipse(cx2-w*0.15,y+5,Math.max(0.5,w*0.15),h*0.25,0,0,Math.PI*2); ctx.fill();
+    const phase=frame*0.105+(bobOffset||0), bob=Math.sin(phase*.78)*2.2;
+    const face=Math.abs(Math.cos(phase)), cx=sx+7, top=Math.round(cy+bob);
+    const gold=type==='gold', chip=type==='chip';
+    const edge=gold?"#75420D":chip?"#07516D":"#762B32";
+    const rim=gold?"#D58A18":chip?"#1386A5":"#B75A55";
+    const faceCol=gold?"#FFD75A":chip?"#40D8E8":"#F08070";
+    const hi=gold?"#FFF2A0":chip?"#B8FFFF":"#FFD0A8";
+    const inner=gold?"#E5A82A":chip?"#087E9C":"#BD4B46";
+    const radius=Math.max(2,Math.round(face*6));
+    ctx.fillStyle=edge; ctx.fillRect(cx-radius-1,top+1,(radius+1)*2,13);
+    // A narrow edge remains visible through the turn, so the coin reads as metal.
+    ctx.fillStyle=rim; ctx.fillRect(cx-radius,top+1,radius*2,12);
+    if(face>.22){
+        ctx.fillStyle=faceCol; ctx.fillRect(cx-radius+1,top+2,Math.max(1,radius*2-2),9);
+        ctx.fillStyle=hi; ctx.fillRect(cx-radius+2,top+3,Math.max(1,radius-2),2);
+        ctx.fillStyle=inner;
+        if(gold){
+            ctx.fillRect(cx-1,top+4,2,5); ctx.fillRect(cx-3,top+5,6,2);
+            ctx.fillRect(cx-2,top+3,4,1); ctx.fillRect(cx-2,top+9,4,1);
+        }else if(chip){
+            ctx.fillRect(cx-2,top+4,4,1);ctx.fillRect(cx-3,top+5,6,3);ctx.fillRect(cx-2,top+8,4,1);
+            ctx.fillStyle=hi;ctx.fillRect(cx-1,top+5,2,2);
+        }else{
+            ctx.fillRect(cx-2,top+4,2,2);ctx.fillRect(cx,top+4,2,2);ctx.fillRect(cx-3,top+5,6,2);ctx.fillRect(cx-2,top+7,4,2);ctx.fillRect(cx-1,top+9,2,1);
+        }
+    }else{
+        ctx.fillStyle=hi;ctx.fillRect(cx-1,top+3,1,4);
     }
-    // $ symbol
-    if (spin>0.5) {
-        ctx.fillStyle=colors[1]; ctx.font="bold 8px Arial"; ctx.textAlign="center";
-        ctx.fillText(type==='gold'?'$':type==='chip'?'⬡':'♥', cx2,y+10);
-        ctx.textAlign="left";
+    ctx.fillStyle=hi;ctx.fillRect(cx-radius+1,top+2,1,2);
+}
+
+function drawPickupGlints(){
+    for(let i=pickupGlints.length-1;i>=0;i--){
+        const p=pickupGlints[i], t=p.life/12, progress=1-t, radius=2+progress*9;
+        ctx.save();ctx.globalAlpha=t*.78;ctx.translate(p.x-cameraX,p.y);
+        ctx.strokeStyle=`rgba(255,232,143,${t*.72})`;ctx.lineWidth=1.5;
+        ctx.strokeRect(-radius,-radius,radius*2,radius*2);
+        ctx.fillStyle=`rgba(255,246,198,${t*.55})`;
+        ctx.fillRect(-2,-2,4*(1-progress*.55),4*(1-progress*.55));
+        ctx.fillStyle="#FFF0A8";ctx.fillRect(-5,-1,10,2);ctx.fillRect(-1,-5,2,10);
+        ctx.fillStyle="#FFFFFF";ctx.fillRect(-2,-2,4,4);ctx.restore();
+        p.life--;if(p.life<=0)pickupGlints.splice(i,1);
     }
-    ctx.shadowBlur=0;
 }
 
 function checkCoinCollect() {
@@ -1310,6 +1333,7 @@ function checkCoinCollect() {
         if (c.collected) continue;
         if (lynx.x<c.x+14&&lynx.x+lynx.width>c.x&&lynx.y<c.y+14&&lynx.y+lynx.height>c.y) {
             c.collected=true;
+            pickupGlints.push({x:c.x+7,y:c.y+7,life:12});
             playSfx('coin',0.4);
             let pts = c.type==='gold'?10:c.type==='chip'?50:0;
             if (c.type==='core') { if (lynx.hp<lynx.maxHp) lynx.hp++; spawnParticles(c.x,c.y,"#FF4444",12); }
@@ -1328,6 +1352,7 @@ function drawCoins() {
         if (sx<-20||sx>W+20) continue;
         drawSpinCoin(sx,c.y,c.type,frameCount,c.bobOffset);
     }
+    drawPickupGlints();
 }
 
 function placeLevelCoins(startX,endX,groundFn,density) {
@@ -1414,9 +1439,10 @@ function drawAbilityHUD() {
     }
     if (abilityFlash>0) {
         let alpha=Math.min(1,abilityFlash/30);
-        ctx.fillStyle=`rgba(255,140,0,${alpha*0.85})`; ctx.fillRect(W/2-160,H/2-30,320,50);
-        ctx.fillStyle="white"; ctx.font="bold 18px Arial"; ctx.textAlign="center";
-        ctx.fillText(abilityFlashText || "⚡ DASH UNLOCKED! Press Z to dash!",W/2,H/2+2);
+        ctx.fillStyle=`rgba(18,22,34,${alpha*0.9})`; ctx.fillRect(10,34,255,30);
+        ctx.strokeStyle=`rgba(255,196,74,${alpha*0.85})`;ctx.lineWidth=1;ctx.strokeRect(10,34,255,30);
+        ctx.fillStyle=`rgba(255,245,220,${alpha})`; ctx.font="bold 12px Arial"; ctx.textAlign="center";
+        ctx.fillText(abilityFlashText || "⚡ DASH UNLOCKED! Press Z to dash!",137,53);
         ctx.textAlign="left"; abilityFlash--;
     }
     drawPowerUpHUD();
@@ -2075,12 +2101,13 @@ function drawScorpionBoss() {
         ctx.fillRect(slSx + 8, 358, b.slamW - 16, 22);
     }
 
-    // Articulated segmented red tail
+    // State-driven pixel tail: raised warning arc, impact drop, then slack recovery.
     let tailBaseX = b.dir < 0 ? sx + b.w - 14 : sx + 14;
     let tailBaseY = sy + 14;
     let tailTipX, tailTipY;
+    const windup=b.state==='telegraph', impact=b.state==='slam', recovery=b.state==='recover';
     if (b.state === 'telegraph') {
-        let lift = Math.sin(frameCount * 0.35) * 6;
+        let lift = Math.sin(frameCount * 0.35) * 4;
         tailTipX = tailBaseX + b.dir * 26;
         tailTipY = sy - 58 + lift;
     } else if (b.state === 'slam' || b.state === 'recover') {
@@ -2090,49 +2117,58 @@ function drawScorpionBoss() {
         tailTipX = tailBaseX - b.dir * 12;
         tailTipY = sy - 34 + Math.sin(frameCount * 0.14) * 5;
     }
-    for (let seg = 0; seg <= 4; seg++) {
-        let t = seg / 4;
+    for (let seg = 0; seg <= 5; seg++) {
+        let t = seg / 5;
         let px = tailBaseX + (tailTipX - tailBaseX) * t;
-        let arcY = (b.state === 'telegraph' ? -22 : -18) * Math.sin(t * Math.PI);
+        let arcY = (windup ? -18 : impact ? 5 : -13) * Math.sin(t * Math.PI);
         let py = tailBaseY + (tailTipY - tailBaseY) * t + arcY;
-        ctx.fillStyle = flash ? "#FFFFFF" : (seg === 4 ? "#FFDD00" : "#B30000");
-        ctx.beginPath(); ctx.arc(px, py, seg === 4 ? 7 : 9 - seg, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#550000"; ctx.lineWidth = 1.5; ctx.stroke();
+        let size=seg===5?7:Math.max(4,8-seg);
+        ctx.fillStyle=flash?"#FFFFFF":seg===5?"#FFCF46":recovery?"#A93425":"#941B1C";
+        ctx.fillRect(Math.round(px-size/2),Math.round(py-size/2),size,size);
+        ctx.fillStyle=seg===5?"#FFF0A0":"#D84B31";
+        if(seg<5)ctx.fillRect(Math.round(px-size/2)+1,Math.round(py-size/2)+1,Math.max(1,size-3),2);
+        if(seg===5){ctx.fillStyle="#4D1718";ctx.fillRect(Math.round(px-size/2)+2,Math.round(py-size/2)+2,3,3);}
     }
 
-    // Legs (animated)
-    let legOff = (b.state === 'patrol') ? Math.sin(frameCount * 0.25) * 4 : 0;
-    ctx.strokeStyle = flash ? "#FFFFFF" : "#7A0000"; ctx.lineWidth = 4;
+    // Wide pincered legs; patrol steps alternate, wind-up braces, slam splays.
+    let legOff = b.state === 'patrol' ? Math.sin(frameCount * 0.25) * 3 : 0;
+    let brace=windup?3:impact?-2:0;
+    ctx.fillStyle=flash?"#FFFFFF":"#71191B";
     for (let l = 0; l < 4; l++) {
-        let lx = sx + 16 + l * 18;
-        ctx.beginPath();
-        ctx.moveTo(lx, sy + b.h - 14);
-        ctx.lineTo(lx + (l%2===0 ? legOff : -legOff), sy + b.h);
-        ctx.stroke();
+        let lx=sx+12+l*20, swing=(l%2===0?legOff:-legOff);
+        let spread=l<2?-1:1, footX=lx+swing+spread*brace;
+        ctx.fillRect(lx-3,sy+b.h-17,7,8);
+        ctx.fillRect(footX,sy+b.h-10,8,7);
+        ctx.fillStyle=flash?"#FFFFFF":"#E36B39";ctx.fillRect(footX+1,sy+b.h-10,5,2);
+        ctx.fillStyle=flash?"#FFFFFF":"#71191B";
     }
 
-    // Armored red carapace body
-    ctx.fillStyle = flash ? "#FFFFFF" : (b.state === 'recover' ? "#E03A3A" : "#CC1111");
-    ctx.beginPath(); ctx.roundRect(sx + 6, sy + 10, b.w - 12, b.h - 16, 12); ctx.fill();
-    ctx.strokeStyle = "#5A0000"; ctx.lineWidth = 3; ctx.stroke();
-    // Ridge segments
-    ctx.fillStyle = flash ? "#FFFFFF" : "#FF2A2A";
-    for (let r = 0; r < 3; r++) {
-        ctx.fillRect(sx + 18 + r * 18, sy + 14, 12, b.h - 28);
-    }
+    // Layered shield-shaped carapace with visible abdomen bands.
+    let bodyY=sy+(windup?13:impact?18:10), bodyH=b.h-(windup?20:impact?25:16);
+    ctx.fillStyle=flash?"#FFFFFF":recovery?"#D95638":"#A92525";
+    ctx.fillRect(sx+8,bodyY+5,b.w-16,bodyH-5);
+    ctx.fillStyle=flash?"#FFFFFF":"#D43A31";
+    ctx.fillRect(sx+14,bodyY,b.w-28,bodyH-4);
+    ctx.fillStyle=flash?"#FFFFFF":"#F06A3D";
+    ctx.fillRect(sx+20,bodyY+3,12,bodyH-10);ctx.fillRect(sx+38,bodyY+2,12,bodyH-9);ctx.fillRect(sx+56,bodyY+3,12,bodyH-10);
+    ctx.fillStyle="#601A1A";ctx.fillRect(sx+18,bodyY+bodyH-7,b.w-36,4);
+    ctx.fillStyle="#FFAF4F";ctx.fillRect(sx+21,bodyY+5,4,3);ctx.fillRect(sx+43,bodyY+4,4,3);ctx.fillRect(sx+62,bodyY+5,4,3);
 
-    // Front pincers
+    // Blocky articulated pincers tuck in for the tell, strike out on impact.
     let frontX = b.dir < 0 ? sx - 12 : sx + b.w - 4;
-    ctx.fillStyle = flash ? "#FFFFFF" : "#AA0000";
-    ctx.beginPath(); ctx.arc(frontX + 8, sy + 28, 12, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#FF8C00";
-    ctx.fillRect(frontX + (b.dir < 0 ? -2 : 12), sy + 24, 6, 8);
+    ctx.fillStyle=flash?"#FFFFFF":"#8F2020";
+    let clawY=sy+(windup?31:impact?24:28);
+    ctx.fillRect(frontX+2,clawY,15,9);ctx.fillRect(frontX+(windup?5:0),clawY+7,10,5);
+    ctx.fillStyle="#EF6B36";ctx.fillRect(frontX+(b.dir<0?-1:13),clawY+3,6,5);
+    ctx.fillStyle="#F7C552";ctx.fillRect(frontX+(b.dir<0?-1:13),clawY+3,2,2);
 
     // Eyes
     let eyeX = b.dir < 0 ? sx + 16 : sx + b.w - 28;
-    ctx.fillStyle = b.state === 'recover' ? "#FFEE55" : "#FFFF00";
-    ctx.fillRect(eyeX, sy + 20, 6, 6);
-    ctx.fillRect(eyeX + 9, sy + 20, 6, 6);
+    ctx.fillStyle=flash?"#FFFFFF":windup?"#FFF1A1":recovery?"#7DFFB3":"#FFEA58";
+    ctx.fillRect(eyeX,sy+20,6,5);ctx.fillRect(eyeX+9,sy+20,6,5);
+    ctx.fillStyle="#35191A";ctx.fillRect(eyeX+2,sy+21,2,3);ctx.fillRect(eyeX+11,sy+21,2,3);
+    if(windup){ctx.fillStyle="#FFE078";ctx.fillRect(eyeX-3,sy+15,20,2);}
+    if(impact){ctx.fillStyle="#FFC14A";ctx.fillRect(sx+b.w/2-4,sy+b.h-4,8,3);}
 
     // Vulnerable recovery cue
     if (b.state === 'recover') {
@@ -2141,7 +2177,7 @@ function drawScorpionBoss() {
             let stx = sx + b.w/2 + Math.cos(ang) * 26;
             let sty = sy - 8 + Math.sin(ang) * 7;
             ctx.fillStyle = "#FFEB3B";
-            ctx.beginPath(); ctx.arc(stx, sty, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillRect(Math.round(stx-2),Math.round(sty-2),5,5);
         }
         ctx.fillStyle = "#00FF88"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
         ctx.fillText("STOMP OR DASH [Z]!", sx + b.w/2, sy - 20);
@@ -2384,41 +2420,17 @@ function drawDesertObj(o) {
 
     } else if (o.type==='rat') {
         ctx.save();
-        // Shadow
-        ctx.fillStyle="rgba(0,0,0,0.15)";
-        ctx.beginPath(); ctx.ellipse(sx+16,o.y+16,14,4,0,0,Math.PI*2); ctx.fill();
-        // Body
-        ctx.fillStyle="#7A7A6A";
-        ctx.beginPath(); ctx.ellipse(sx+14,o.y+8,12,7,0.2,0,Math.PI*2); ctx.fill();
-        // Belly
-        ctx.fillStyle="#AAAAAA";
-        ctx.beginPath(); ctx.ellipse(sx+14,o.y+10,8,4,0.2,0,Math.PI*2); ctx.fill();
-        // Head
-        ctx.fillStyle="#7A7A6A";
-        ctx.beginPath(); ctx.arc(sx+24,o.y+6,7,0,Math.PI*2); ctx.fill();
-        // Snout
-        ctx.fillStyle="#AA9988";
-        ctx.beginPath(); ctx.ellipse(sx+30,o.y+7,4,3,0.1,0,Math.PI*2); ctx.fill();
-        // Nose
-        ctx.fillStyle="#FF9999"; ctx.beginPath(); ctx.arc(sx+33,o.y+6,1.5,0,Math.PI*2); ctx.fill();
-        // Eye
-        ctx.fillStyle="#CC2200"; ctx.beginPath(); ctx.arc(sx+27,o.y+4,2,0,Math.PI*2); ctx.fill();
-        ctx.fillStyle="white";   ctx.beginPath(); ctx.arc(sx+28,o.y+3,0.7,0,Math.PI*2); ctx.fill();
-        // Ears
-        ctx.fillStyle="#AA8888";
-        ctx.beginPath(); ctx.arc(sx+23,o.y+1,3,0,Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(sx+27,o.y,3,0,Math.PI*2); ctx.fill();
-        // Tail — wiggly
-        ctx.strokeStyle="#666"; ctx.lineWidth=2; ctx.lineCap="round";
-        let wt=Math.sin(frameCount*0.2)*4;
-        ctx.beginPath(); ctx.moveTo(sx+2,o.y+10);
-        ctx.quadraticCurveTo(sx-8,o.y+6+wt,sx-14,o.y+4);
-        ctx.stroke();
-        // Legs
-        ctx.fillStyle="#666";
-        let lr=Math.sin(frameCount*0.3)*3;
-        ctx.fillRect(sx+8,o.y+13+lr,3,5); ctx.fillRect(sx+14,o.y+13-lr,3,5);
-        ctx.fillRect(sx+20,o.y+13+lr,3,5);
+        const run=Math.sin(frameCount*.34)*2;
+        ctx.fillStyle="rgba(0,0,0,.16)";ctx.fillRect(sx+3,o.y+16,28,3);
+        ctx.fillStyle="#514E49";ctx.fillRect(sx+5,o.y+6,18,9);
+        ctx.fillStyle="#81796A";ctx.fillRect(sx+8,o.y+4,13,9);ctx.fillRect(sx+19,o.y+3,11,9);
+        ctx.fillStyle="#B3A38E";ctx.fillRect(sx+11,o.y+10,12,3);
+        ctx.fillStyle="#746A5E";ctx.fillRect(sx+22,o.y+2,4,5);ctx.fillRect(sx+27,o.y+5,7,4);
+        ctx.fillStyle="#C9918B";ctx.fillRect(sx+23,o.y+3,2,2);ctx.fillRect(sx+31,o.y+6,2,2);
+        ctx.fillStyle="#251D18";ctx.fillRect(sx+27,o.y+4,2,3);ctx.fillStyle="#FFF1D2";ctx.fillRect(sx+28,o.y+4,1,1);
+        ctx.fillStyle="#61574E";
+        ctx.fillRect(sx+8,o.y+13+Math.max(0,run),3,4);ctx.fillRect(sx+17,o.y+13+Math.max(0,-run),3,4);ctx.fillRect(sx+24,o.y+12+Math.max(0,run),3,5);
+        ctx.strokeStyle="#77695A";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+6,o.y+10);ctx.lineTo(sx-2,o.y+7+Math.sin(frameCount*.18)*2);ctx.lineTo(sx-7,o.y+9);ctx.stroke();
         ctx.restore();
 
     } else if (o.type==='snake') {
@@ -2457,43 +2469,30 @@ function drawDesertObj(o) {
 
     } else if (o.type==='scorpion') {
         ctx.save();
-        ctx.fillStyle="#C8960A";
-        // Body segments
-        ctx.beginPath(); ctx.roundRect(sx+4,o.y+4,18,10,3); ctx.fill();
-        // Darker abdomen
-        ctx.fillStyle="#A07008";
-        ctx.beginPath(); ctx.roundRect(sx+4,o.y+6,8,7,2); ctx.fill();
-        // Head/cephalothorax
-        ctx.fillStyle="#D4A020";
-        ctx.beginPath(); ctx.arc(sx+24,o.y+7,6,0,Math.PI*2); ctx.fill();
-        // Eyes
-        ctx.fillStyle="#111";
-        ctx.beginPath(); ctx.arc(sx+23,o.y+5,1.5,0,Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(sx+26,o.y+5,1.5,0,Math.PI*2); ctx.fill();
-        // Pincers
-        ctx.strokeStyle="#C8960A"; ctx.lineWidth=2.5;
-        ctx.beginPath(); ctx.moveTo(sx+28,o.y+5); ctx.lineTo(sx+34,o.y+2); ctx.lineTo(sx+36,o.y+4); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(sx+28,o.y+5); ctx.lineTo(sx+34,o.y+2); ctx.lineTo(sx+33,o.y); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(sx+28,o.y+9); ctx.lineTo(sx+34,o.y+12); ctx.lineTo(sx+36,o.y+10); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(sx+28,o.y+9); ctx.lineTo(sx+34,o.y+12); ctx.lineTo(sx+33,o.y+14); ctx.stroke();
-        // Legs (3 per side)
-        ctx.lineWidth=1.5;
+        const gait=Math.sin(frameCount*.22+(o.x*.03)), shell="#A96312", gold="#E7A92E", ink="#57320F";
+        ctx.fillStyle="rgba(38,24,10,.24)";ctx.fillRect(sx+3,o.y+13,25,2);
+        // Low, stepped armored body and six articulated feet.
+        ctx.fillStyle=ink;ctx.fillRect(sx+5,o.y+5,17,8);
+        ctx.fillStyle=shell;ctx.fillRect(sx+6,o.y+3,15,8);ctx.fillRect(sx+9,o.y+1,9,3);
+        ctx.fillStyle="#F1BC49";ctx.fillRect(sx+8,o.y+4,3,2);ctx.fillRect(sx+13,o.y+3,3,2);ctx.fillRect(sx+18,o.y+5,2,2);
+        ctx.fillStyle="#8E4A12";ctx.fillRect(sx+6,o.y+9,14,2);
+        ctx.fillStyle=gold;ctx.fillRect(sx+20,o.y+3,6,7);ctx.fillRect(sx+24,o.y+5,4,4);
+        ctx.fillStyle="#1F1710";ctx.fillRect(sx+24,o.y+4,2,2);ctx.fillStyle="#FFF0A6";ctx.fillRect(sx+25,o.y+4,1,1);
+        ctx.strokeStyle=ink;ctx.lineWidth=2;
         for(let l=0;l<3;l++){
-            let lx=sx+8+l*5, legWave=Math.sin(frameCount*0.15+l)*2;
-            ctx.beginPath(); ctx.moveTo(lx,o.y+4); ctx.lineTo(lx-4,o.y-3+legWave); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(lx,o.y+12); ctx.lineTo(lx-4,o.y+17-legWave); ctx.stroke();
+            let lx=sx+8+l*5, wave=Math.round(gait*(l%2?2:1));
+            ctx.beginPath();ctx.moveTo(lx,o.y+10);ctx.lineTo(lx-3,o.y+12+wave);ctx.lineTo(lx-5,o.y+13+wave);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(lx+1,o.y+10);ctx.lineTo(lx+4,o.y+12-wave);ctx.lineTo(lx+6,o.y+13-wave);ctx.stroke();
         }
-        // Tail (if not disabled)
+        // Two-pronged pincers and a raised, visibly tapered stinger.
+        ctx.strokeStyle=gold;ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(sx+25,o.y+8);ctx.lineTo(sx+28,o.y+10);ctx.lineTo(sx+30,o.y+9);ctx.moveTo(sx+28,o.y+10);ctx.lineTo(sx+29,o.y+12);ctx.stroke();
         if (!o.noTail) {
-            ctx.strokeStyle="#C8960A"; ctx.lineWidth=3; ctx.lineCap="round";
-            ctx.beginPath();
-            ctx.moveTo(sx+4,o.y+7);
-            ctx.quadraticCurveTo(sx-4,o.y-8,sx+2,o.y-16);
-            ctx.quadraticCurveTo(sx+8,o.y-20,sx+12,o.y-14);
-            ctx.stroke();
-            // Stinger tip
-            ctx.fillStyle="#FF4400";
-            ctx.beginPath(); ctx.arc(sx+12,o.y-14,2.5,0,Math.PI*2); ctx.fill();
+            const lift=Math.round(Math.sin(frameCount*.09+o.x*.02)*1.5);
+            ctx.fillStyle=ink;ctx.fillRect(sx+5,o.y-1+lift,5,4);ctx.fillRect(sx+3,o.y-5+lift,4,5);
+            ctx.fillStyle=shell;ctx.fillRect(sx+4,o.y-8+lift,4,5);ctx.fillRect(sx+7,o.y-11+lift,4,4);
+            ctx.fillStyle="#E44325";ctx.fillRect(sx+9,o.y-13+lift,3,4);
+            ctx.fillStyle="#FFD971";ctx.fillRect(sx+10,o.y-13+lift,1,2);
         }
         ctx.restore();
 
@@ -3104,15 +3103,23 @@ function drawBear(o){
     let sx=o.x-cameraX,sy=o.y;
     ctx.save();
     if(o.dir<0){ctx.translate(sx+o.w,sy);ctx.scale(-1,1);ctx.translate(-o.w,0);}else ctx.translate(sx,sy);
-    ctx.fillStyle="#5C3A1E";ctx.fillRect(4,6,28,20);
-    ctx.fillStyle="#6B4226";ctx.beginPath();ctx.arc(28,10,12,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#5C3A1E";ctx.beginPath();ctx.arc(22,2,5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(34,2,5,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="white";ctx.beginPath();ctx.arc(32,9,3,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#222";ctx.beginPath();ctx.arc(33,9,1.5,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#A0624A";ctx.beginPath();ctx.ellipse(36,13,5,3.5,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#5C3A1E";
-    let ls=Math.sin(frameCount*.18)*4;
-    ctx.fillRect(6,24+ls,8,9);ctx.fillRect(18,24-ls,8,9);
+    let wind=o.state==="windup"||o.state==="charge";
+    let lunge=o.state==="attack"||o.state==="active";
+    let ls=Math.sin(frameCount*.18)*3;
+    ctx.fillStyle="#402817";ctx.fillRect(4,9,29,18);
+    ctx.fillStyle="#68432B";ctx.fillRect(7,6,25,18);ctx.fillRect(23,5,13,16);
+    ctx.fillStyle="#4A2B1D";ctx.fillRect(24,3,6,6);ctx.fillRect(34,4,6,6);
+    ctx.fillStyle="#956844";ctx.fillRect(11,9,10,11);
+    ctx.fillStyle="#B7845C";ctx.fillRect(27,12,13,6);
+    ctx.fillStyle="#E7C997";ctx.fillRect(31,13,8,5);
+    ctx.fillStyle="#FFF2D8";ctx.fillRect(31,8,4,5);ctx.fillStyle="#241913";ctx.fillRect(33,9,2,4);
+    ctx.fillStyle="#241913";ctx.fillRect(39,14,2,2);
+    ctx.fillStyle="#402817";
+    if(wind){ctx.fillRect(7,23,9,10);ctx.fillRect(22,24,9,9);}
+    else{ctx.fillRect(5,24+ls,9,9);ctx.fillRect(20,24-ls,10,9);}
+    ctx.fillStyle="#D8BE93";ctx.fillRect(7,31+(wind?0:Math.max(0,ls)),7,2);ctx.fillRect(22,31+(wind?0:Math.max(0,-ls)),7,2);
+    if(wind){ctx.fillStyle="#FFD46B";ctx.fillRect(29,0,3,2);ctx.fillRect(36,-1,3,2);}
+    if(lunge){ctx.fillStyle="#E9C77C";ctx.fillRect(39,17,4,2);}
     ctx.restore();
 }
 
@@ -3124,23 +3131,25 @@ function drawEagle(o){
     let facing=o.vx>=0?1:-1;
     ctx.translate(sx+16, sy+11);
     if(facing<0){ctx.scale(-1,1);}
-    // Body
-    ctx.fillStyle="#5C3A00"; ctx.beginPath(); ctx.ellipse(0,0,14,7,0,0,Math.PI*2); ctx.fill();
-    // Head
-    ctx.fillStyle="#7A5000"; ctx.beginPath(); ctx.arc(12,0,7,0,Math.PI*2); ctx.fill();
-    // Yellow beak
-    ctx.fillStyle="#FFB300"; ctx.beginPath(); ctx.moveTo(18,-2); ctx.lineTo(24,0); ctx.lineTo(18,2); ctx.closePath(); ctx.fill();
+    const diving=o.state==="dive"||o.state==="attack", tell=o.state==="windup"||o.state==="circle";
+    ctx.fillStyle="#4A341C";ctx.fillRect(-13,-5,22,11);
+    ctx.fillStyle="#8B6430";ctx.fillRect(-3,-4,14,8);
+    ctx.fillStyle="#E9D5A1";ctx.fillRect(-2,-3,7,5);
+    ctx.fillStyle="#68471F";ctx.fillRect(8,-6,10,11);ctx.fillRect(10,-8,4,3);
+    ctx.fillStyle="#E8C66B";ctx.fillRect(16,-2,8,4);ctx.fillRect(20,1,3,3);
     // Eye
     ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(14,-1,2.5,0,Math.PI*2); ctx.fill();
     ctx.fillStyle="#111";  ctx.beginPath(); ctx.arc(15,-1,1.2,0,Math.PI*2); ctx.fill();
     // Wings — flap on circle state
     let flap = o.state==='circle' ? Math.sin(frameCount*0.25)*12 : -4;
     ctx.fillStyle="#3A2200";
-    ctx.beginPath(); ctx.moveTo(-4,-2); ctx.lineTo(-18,-12+flap); ctx.lineTo(-6,2); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-4,2);  ctx.lineTo(-18, 12-flap); ctx.lineTo(-6,-2); ctx.closePath(); ctx.fill();
+    if(diving){ctx.beginPath();ctx.moveTo(-2,-2);ctx.lineTo(-15,-3);ctx.lineTo(-20,1);ctx.lineTo(-6,4);ctx.closePath();ctx.fill();}
+    else{ctx.beginPath(); ctx.moveTo(-4,-2); ctx.lineTo(-18,-12+flap); ctx.lineTo(-6,2); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-4,2);  ctx.lineTo(-18, 12-flap); ctx.lineTo(-6,-2); ctx.closePath(); ctx.fill();}
     // Talons
     ctx.fillStyle="#FFB300";
     ctx.fillRect(-4,6,3,5); ctx.fillRect(2,6,3,5);
+    if(tell){ctx.fillStyle="#FFF0A4";ctx.fillRect(7,-11,2,2);}
     ctx.restore();
 }
 
@@ -3151,23 +3160,21 @@ function drawGoat(o){
     ctx.save();
     if(o.dir<0){ctx.translate(sx+o.w,sy);ctx.scale(-1,1);ctx.translate(-o.w,0);}
     else ctx.translate(sx,sy);
-    // Body
-    ctx.fillStyle="#E8E8DC"; ctx.fillRect(2,8,26,16);
-    // Head
-    ctx.fillStyle="#F0F0E0"; ctx.fillRect(22,2,12,14);
-    // Horns (curved)
-    ctx.strokeStyle="#C8B88A"; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.moveTo(26,2); ctx.quadraticCurveTo(24,-8,20,-6); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(30,2); ctx.quadraticCurveTo(32,-8,36,-6); ctx.stroke();
-    // Eye
-    ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(31,7,2,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(32,6,0.8,0,Math.PI*2); ctx.fill();
-    // Nose
-    ctx.fillStyle="#FFAAAA"; ctx.beginPath(); ctx.ellipse(34,10,3,2,0,0,Math.PI*2); ctx.fill();
-    // Legs — animate when charging
-    let ls = o.state==='charge' ? Math.sin(frameCount*0.35)*5 : Math.sin(frameCount*0.12)*3;
-    ctx.fillStyle="#D0D0C0";
-    ctx.fillRect(4,22+ls,6,8); ctx.fillRect(12,22-ls,6,8);
+    let charging=o.state==="charge"||o.state==="windup";
+    ctx.fillStyle="#827F75";ctx.fillRect(3,10,26,15);
+    ctx.fillStyle="#F0EEE1";ctx.fillRect(5,7,23,14);
+    ctx.fillStyle="#D5D2C3";ctx.fillRect(10,9,10,10);
+    ctx.fillStyle="#EEEBDD";ctx.fillRect(22,3,12,14);ctx.fillRect(25,1,8,4);
+    ctx.fillStyle="#C8B88A";
+    ctx.beginPath();ctx.moveTo(25,4);ctx.lineTo(22,-6);ctx.lineTo(27,0);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(30,4);ctx.lineTo(35,-6);ctx.lineTo(33,2);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#25231F";ctx.fillRect(30,7,3,3);ctx.fillStyle="#FFF";ctx.fillRect(31,7,1,1);
+    ctx.fillStyle="#D99291";ctx.fillRect(33,11,3,2);
+    let ls=charging?Math.sin(frameCount*.35)*3:Math.sin(frameCount*.12)*1.5;
+    ctx.fillStyle="#C9C4B3";
+    ctx.fillRect(5,22+ls,5,8);ctx.fillRect(13,22-ls,5,8);ctx.fillRect(22,21+ls,5,9);
+    ctx.fillStyle="#FFF0CE";ctx.fillRect(5,29+ls,6,2);ctx.fillRect(22,29+ls,6,2);
+    if(charging){ctx.fillStyle="#FFE28E";ctx.fillRect(18,0,3,2);}
     ctx.fillRect(20,22+ls,6,8);
     // Red eyes when charging
     if(o.state==='charge'){
@@ -3413,28 +3420,27 @@ function drawCyberGuardian(nAlpha) {
     let sx=cityBoss.x-cameraX, sy=cityBoss.y;
     if (sx>W+100||sx+cityBoss.w<-100) return;
     let flash=cityBoss.hitFlash>0&&frameCount%4<2;
-    let pulse=0.6+Math.sin(frameCount*0.15)*0.4;
+    let pulse=0.6+Math.sin(frameCount*0.15)*0.4, phase2=cityBoss.phase===2;
     ctx.save();
-    // Main body — armoured mech
-    ctx.fillStyle=flash?"#FFFFFF":cityBoss.phase===2?"#1A0033":"#0A1A33";
-    ctx.fillRect(sx+4,sy+28,60,62);
-    // Armour plates
-    ctx.strokeStyle=flash?"#FFFFFF":`rgba(0,255,255,${pulse})`;ctx.lineWidth=2;
-    ctx.strokeRect(sx+6,sy+30,56,58);
-    // Head visor
-    ctx.fillStyle=flash?"#FFFFFF":"#0A0A2A";ctx.fillRect(sx+10,sy,48,30);
-    ctx.fillStyle=flash?"#FF0000":cityBoss.phase===2?`rgba(255,0,100,${pulse})`:`rgba(0,200,255,${pulse})`;
-    ctx.fillRect(sx+14,sy+8,40,14); // visor slit
-    ctx.fillStyle="rgba(255,255,255,0.9)";ctx.fillRect(sx+14,sy+8,12,14); // glint
-    // Shoulder cannons
-    ctx.fillStyle=flash?"#FFFFFF":"#223344";
-    ctx.fillRect(sx-12,sy+28,16,28);ctx.fillRect(sx+cityBoss.w-4,sy+28,16,28);
-    ctx.fillStyle=flash?"#FFFFFF":`rgba(0,255,255,${pulse})`;
-    ctx.fillRect(sx-14,sy+32,5,8);ctx.fillRect(sx+cityBoss.w+9,sy+32,5,8);
-    // Legs animated
-    let leg=Math.sin(frameCount*0.12)*5;
-    ctx.fillStyle=flash?"#FFFFFF":"#112233";
-    ctx.fillRect(sx+8,sy+86+leg,20,16);ctx.fillRect(sx+40,sy+86-leg,20,16);
+    let wind=cityBoss.state==="windup"||cityBoss.state==="charge";
+    ctx.fillStyle=flash?"#FFFFFF":phase2?"#250F32":"#102337";ctx.fillRect(sx+7,sy+31,56,56);
+    ctx.fillStyle=flash?"#FFFFFF":phase2?"#622347":"#285066";ctx.fillRect(sx+12,sy+37,46,43);
+    ctx.fillStyle=flash?"#FFFFFF":"#0B101D";ctx.fillRect(sx+11,sy+4,48,29);
+    ctx.fillStyle=phase2?"#FF397D":"#24C9D4";ctx.fillRect(sx+16,sy+12,38,9);
+    ctx.fillStyle="#FFF1D0";ctx.fillRect(sx+17,sy+12,7,3);
+    ctx.fillStyle=phase2?"#A23255":"#1B3448";
+    ctx.fillRect(sx-8,sy+35+(wind?5:0),19,19);ctx.fillRect(sx+58,sy+35+(wind?5:0),19,19);
+    ctx.fillStyle=phase2?"#FF4778":"#44DCE0";ctx.fillRect(sx-10,sy+42,6,6);ctx.fillRect(sx+70,sy+42,6,6);
+    // Phase two opens the crown plates and exposes a hotter core.
+    if(phase2){ctx.fillStyle="#FF7A37";ctx.fillRect(sx+19,sy-3,8,8);ctx.fillRect(sx+43,sy-3,8,8);}
+    ctx.fillStyle=phase2?"#FF397D":"#74F1E9";ctx.fillRect(sx+24,sy+49,22,18);
+    ctx.fillStyle="#16212E";ctx.fillRect(sx+28,sy+53,14,10);
+    ctx.fillStyle=phase2?"#FFD36A":"#D9FFFF";ctx.fillRect(sx+32,sy+55,6,5);
+    let leg=Math.sin(frameCount*0.12)*3;
+    ctx.fillStyle=phase2?"#321B34":"#112638";
+    ctx.fillRect(sx+10,sy+84+leg,18,17);ctx.fillRect(sx+43,sy+84-leg,18,17);
+    ctx.fillStyle="#8295A5";ctx.fillRect(sx+11,sy+98+leg,15,3);ctx.fillRect(sx+44,sy+98-leg,15,3);
+    if(wind){ctx.fillStyle="#FFD36A";ctx.fillRect(sx+31,sy-7,5,3);}
     // Laser beam
     if (cityBoss.laser) {
         let la=cityBoss.laser.life/40;
@@ -3720,15 +3726,24 @@ function drawVolcanoPlatform(p) {
 
 function drawLavaGolem(g) {
     let sx=g.x-cameraX; if(sx<-120||sx>W+120)return;
-    let glow=(g.exposed>0)?0.7+Math.sin(frameCount*0.35)*0.25:0.35;
-    ctx.save();ctx.shadowColor="#FF4B22";ctx.shadowBlur=14;
-    ctx.fillStyle="#33252A";ctx.fillRect(sx+7,g.y+16,g.w-14,g.h-16);
-    ctx.fillStyle="#6C3430";ctx.fillRect(sx,g.y+22,g.w,34);
-    ctx.fillStyle="#302126";ctx.fillRect(sx+4,g.y+48,18,16);ctx.fillRect(sx+36,g.y+48,18,16);
-    ctx.fillStyle="#FF9A36";ctx.fillRect(sx+12,g.y+8,34,10);
-    ctx.fillStyle=`rgba(255,65,20,${glow})`;ctx.fillRect(sx+21,g.y+27,18,19);
-    ctx.fillStyle="#FFE27A";ctx.fillRect(sx+24,g.y+30,12,12);
-    ctx.restore();
+    let tell=g.state==="windup", slam=g.state==="slam", exposed=g.exposed>0;
+    let crouch=tell?4:slam?-2:Math.sin(frameCount*.07)*1;
+    ctx.fillStyle="#211D23";ctx.fillRect(sx+5,g.y+17+crouch,g.w-10,g.h-17-crouch);
+    ctx.fillStyle="#49343A";ctx.fillRect(sx+1,g.y+21+crouch,g.w-2,30);
+    ctx.fillStyle="#32242B";ctx.fillRect(sx+4,g.y+48,19,16);ctx.fillRect(sx+g.w-23,g.y+48,19,16);
+    ctx.fillStyle="#885246";ctx.fillRect(sx+8,g.y+19+crouch,8,4);ctx.fillRect(sx+g.w-16,g.y+19+crouch,8,4);
+    ctx.fillStyle="#32242B";ctx.fillRect(sx+11,g.y+3+crouch,36,20);
+    ctx.fillStyle="#5A3B3B";ctx.fillRect(sx+16,g.y+8+crouch,26,10);
+    ctx.fillStyle=exposed?"#FFF0A0":tell?"#FFD45D":"#FA592A";
+    ctx.fillRect(sx+19,g.y+11+crouch,5,4);ctx.fillRect(sx+34,g.y+11+crouch,5,4);
+    ctx.fillStyle=exposed?"#FFE77A":"#FF7B28";
+    ctx.fillRect(sx+21,g.y+29,18,18);
+    ctx.fillStyle="#4C2726";ctx.fillRect(sx+24,g.y+32,12,12);
+    ctx.fillStyle=exposed?"#FFF7B0":"#EF5D29";ctx.fillRect(sx+27,g.y+35,6,6);
+    // Cracked-rock seams and small ember marks replace the old broad glow.
+    ctx.strokeStyle="#D66A3A";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+9,g.y+31);ctx.lineTo(sx+16,g.y+36);ctx.lineTo(sx+12,g.y+42);ctx.moveTo(sx+45,g.y+31);ctx.lineTo(sx+39,g.y+36);ctx.stroke();
+    if(tell){ctx.fillStyle="#FFD36A";ctx.fillRect(sx+8,g.y-3,4,3);ctx.fillRect(sx+g.w-12,g.y-3,4,3);}
+    if(slam){ctx.fillStyle="#FF9B36";ctx.fillRect(sx+2,g.y+62,8,3);ctx.fillRect(sx+g.w-10,g.y+62,8,3);}
     if(g.exposed>0){
         ctx.fillStyle="#FFF0A0";ctx.font="bold 10px Arial";ctx.textAlign="center";
         ctx.fillText("CORE EXPOSED",sx+g.w/2,g.y-7);ctx.textAlign="left";
@@ -3827,9 +3842,16 @@ function updateDrawVolcano() {
         if(b.swoop>0)b.swoop--;
         if(b.timer<=0){b.timer=130;b.swoop=34;b.y=b.baseY;}
         b.shot--;if(b.shot<=0){b.shot=115;fireballs.push({x:b.x,y:b.y+18,vx:lynx.x<b.x?-2.5:2.5,vy:0.6,r:8});}
-        let sx=b.x-cameraX;ctx.fillStyle="#8B1E16";ctx.beginPath();ctx.ellipse(sx+20,b.y+12,21,11,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle="#FF9B32";ctx.beginPath();ctx.moveTo(sx+5,b.y+13);ctx.lineTo(sx-10,b.y+2);ctx.lineTo(sx+4,b.y+25);ctx.closePath();ctx.fill();
-        ctx.fillStyle="#FFE073";ctx.fillRect(sx+32,b.y+7,6,4);
+        let sx=b.x-cameraX, dive=b.swoop>0, flap=Math.sin(frameCount*.22)*4;
+        ctx.fillStyle="#551D1C";ctx.fillRect(sx+7,b.y+8,27,12);
+        ctx.fillStyle="#8B2D1D";ctx.fillRect(sx+13,b.y+5,17,16);
+        ctx.fillStyle="#C94A22";ctx.fillRect(sx+17,b.y+9,10,7);
+        ctx.fillStyle="#FF9B32";
+        ctx.fillRect(sx+4,b.y+8+flap,10,4);ctx.fillRect(sx+1,b.y+5+flap,7,4);
+        ctx.fillRect(sx+7,b.y+17-flap,9,4);
+        ctx.fillStyle="#FFE073";ctx.fillRect(sx+29,b.y+7,6,4);ctx.fillStyle="#3C1719";ctx.fillRect(sx+33,b.y+8,2,2);
+        ctx.fillStyle="#FF6B28";ctx.fillRect(sx+21,b.y+20,4,5);
+        if(dive){ctx.fillStyle="#FFE073";ctx.fillRect(sx+3,b.y+3,2,2);}
         let inv=lynx.starTimer>0||lynx.dashActive||lynx.airDashActive;
         if(!inv&&lynx.dy>0&&lynx.x+lynx.width>b.x&&lynx.x<b.x+b.w&&lynx.y+lynx.height>=b.y&&lynx.y+lynx.height<=b.y+14){lynx.dy=-9;b.dead=true;spawnParticles(b.x,b.y,"#FF7A32",12);}
     }
@@ -3851,11 +3873,17 @@ function updateDrawVolcano() {
             else if(b.state==="slam"&&b.timer<=0){b.state="recover";b.timer=95;}
             else if(b.state==="recover"&&b.timer<=0){b.state="patrol";b.timer=b.hp<Math.ceil(b.maxHp/2)?48:76;}
             let phase2=b.hp<=Math.ceil(b.maxHp/2);
-            ctx.fillStyle="#201B20";ctx.fillRect(b.x-cameraX,b.y+18,b.w,b.h-18);
-            ctx.fillStyle="#4E3B40";ctx.fillRect(b.x-cameraX+8,b.y,b.w-16,40);
-            ctx.fillStyle="#111";ctx.fillRect(b.x-cameraX+18,b.y+8,22,12);ctx.fillRect(b.x-cameraX+b.w-40,b.y+8,22,12);
+            let bx=b.x-cameraX, tele=b.state==="telegraph", slam=b.state==="slam", hurt=b.state==="hurt";
+            ctx.fillStyle=phase2?"#2D181B":"#201B20";ctx.fillRect(bx+7,b.y+23+(tele?5:0),b.w-14,b.h-23);
+            ctx.fillStyle=phase2?"#7B2B22":"#4E3B40";ctx.fillRect(bx+8,b.y+(tele?8:0),b.w-16,39);
+            ctx.fillStyle="#171416";ctx.fillRect(bx+13,b.y+34,24,30);ctx.fillRect(bx+b.w-37,b.y+34,24,30);
+            ctx.fillStyle=phase2?"#D25324":"#806252";ctx.fillRect(bx+16,b.y+4,19,7);ctx.fillRect(bx+b.w-35,b.y+4,19,7);
+            ctx.fillStyle="#111";ctx.fillRect(bx+18,b.y+8,22,12);ctx.fillRect(bx+b.w-40,b.y+8,22,12);
+            ctx.fillStyle=tele?"#FFD36A":phase2?"#FF552B":"#D89143";
+            ctx.fillRect(bx+24,b.y+11,10,4);ctx.fillRect(bx+b.w-34,b.y+11,10,4);
             let core=b.state==="recover";
-            ctx.fillStyle=core?"#FFF27A":phase2?"#FF3F20":"#A9231B";ctx.fillRect(b.x-cameraX+39,b.y+43,28,30);
+            ctx.fillStyle=hurt?"#FFF0AE":core?"#FFF27A":phase2?"#FF3F20":"#A9231B";ctx.fillRect(bx+39,b.y+43+(slam?-3:0),28,30);
+            ctx.fillStyle=core?"#FFF8BB":phase2?"#FF9B36":"#D4562E";ctx.fillRect(bx+45,b.y+49,16,17);
             if(b.state==="telegraph"){ctx.fillStyle="#FFD36A";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.fillText("CALDERA SLAM — SAFE PLATFORMS GLOW",W/2,70);ctx.textAlign="left";}
             if(core){ctx.fillStyle="#FFF2A6";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("CORE EXPOSED — STOMP OR SPIN DASH",b.x-cameraX+b.w/2,b.y-10);ctx.textAlign="left";}
             for(let i=0;i<volcanoPlatforms.length;i++){
@@ -3955,27 +3983,34 @@ function drawNightfallCrowds() {
         else c.offset*=0.94;
         let sx=c.x+c.offset-cameraX;if(sx<-20||sx>W+20)continue;
         let base=c.y;
+        const running=c.scatter>0, step=running?Math.sin(frameCount*.45+c.variant)*2:0;
+        ctx.fillStyle="#172131";ctx.fillRect(sx-4,base-17,8,17);
         ctx.fillStyle=["#A8C5D4","#D3A8C5","#A9D3B8","#D5C18F"][c.variant];
-        ctx.beginPath();ctx.arc(sx,base-13,4,0,Math.PI*2);ctx.fill();
-        ctx.fillRect(sx-3,base-9,6,9);
-        ctx.strokeStyle="rgba(210,230,240,0.7)";ctx.lineWidth=1.4;
-        ctx.beginPath();ctx.moveTo(sx-2,base);ctx.lineTo(sx-4,base+2);ctx.moveTo(sx+2,base);ctx.lineTo(sx+4,base+2);ctx.stroke();
-        if(c.scatter>0){ctx.strokeStyle="rgba(255,220,100,0.7)";ctx.beginPath();ctx.moveTo(sx,base-18);ctx.lineTo(sx-c.direction*9,base-22);ctx.stroke();}
+        ctx.fillRect(sx-3,base-19,6,6);ctx.fillRect(sx-4,base-12,8,8);
+        ctx.fillStyle="#E7D6B8";ctx.fillRect(sx-1,base-18,2,2);
+        ctx.strokeStyle="rgba(210,230,240,.72)";ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(sx-2,base-4);ctx.lineTo(sx-4-step,base);ctx.moveTo(sx+2,base-4);ctx.lineTo(sx+4+step,base);ctx.stroke();
+        if(running){ctx.strokeStyle="rgba(255,220,100,.8)";ctx.beginPath();ctx.moveTo(sx,base-22);ctx.lineTo(sx-c.direction*8,base-25);ctx.stroke();}
     }
 }
 
 function drawNightfallMech(mech,damaged) {
     let sx=mech.x-cameraX,sy=mech.y;
     if(sx<-220||sx>W+220)return;
-    ctx.save();ctx.shadowColor=damaged?"#FF2E72":"#00D9FF";ctx.shadowBlur=15;
-    ctx.fillStyle="#151C32";ctx.fillRect(sx+28,sy+27,mech.w-56,mech.h-30);
-    ctx.fillStyle="#293553";ctx.fillRect(sx+12,sy+32,28,43);ctx.fillRect(sx+mech.w-40,sy+32,28,43);
-    ctx.fillStyle="#070D1C";ctx.fillRect(sx+40,sy,mech.w-80,38);
-    ctx.fillStyle=damaged?"#FF496F":"#00E5FF";ctx.fillRect(sx+51,sy+12,mech.w-102,13);
-    ctx.fillStyle="#111827";ctx.fillRect(sx+36,sy+mech.h-26,32,28);ctx.fillRect(sx+mech.w-68,sy+mech.h-26,32,28);
-    ctx.fillStyle="#FFB34D";ctx.fillRect(sx+6,sy+50,14,8);ctx.fillRect(sx+mech.w-20,sy+50,14,8);
-    if(damaged){ctx.strokeStyle="#FF6A74";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx+30,sy+25);ctx.lineTo(sx+56,sy+65);ctx.moveTo(sx+mech.w-25,sy+18);ctx.lineTo(sx+mech.w-55,sy+53);ctx.stroke();}
-    ctx.restore();
+    const pursuing=currentLevel===16&&mech===chaseMech;
+    ctx.fillStyle="#111B2D";ctx.fillRect(sx+28,sy+26,mech.w-56,mech.h-27);
+    ctx.fillStyle=pursuing?"#38253A":"#263552";ctx.fillRect(sx+11,sy+31,31,46);ctx.fillRect(sx+mech.w-42,sy+31,31,46);
+    ctx.fillStyle="#080E1B";ctx.fillRect(sx+38,sy,mech.w-76,39);
+    ctx.fillStyle=pursuing?"#FF5865":damaged?"#FF496F":"#00D8E8";ctx.fillRect(sx+49,sy+12,mech.w-98,11);
+    ctx.fillStyle="#F3F1DC";ctx.fillRect(sx+54,sy+14,mech.w-115,3);
+    ctx.fillStyle="#172235";ctx.fillRect(sx+33,sy+mech.h-28,35,29);ctx.fillRect(sx+mech.w-68,sy+mech.h-28,35,29);
+    ctx.fillStyle="#D1B266";ctx.fillRect(sx+6,sy+48,15,9);ctx.fillRect(sx+mech.w-21,sy+48,15,9);
+    ctx.fillStyle="#FF6A52";ctx.fillRect(sx+mech.w/2-7,sy+47,14,7);
+    ctx.strokeStyle=pursuing?"#E95D62":damaged?"#FF6A74":"#546C85";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(sx+31,sy+29);ctx.lineTo(sx+20,sy+73);ctx.lineTo(sx+42,sy+83);
+    ctx.moveTo(sx+mech.w-30,sy+29);ctx.lineTo(sx+mech.w-19,sy+73);ctx.lineTo(sx+mech.w-42,sy+83);ctx.stroke();
+    // Pursuit reads as a wall of machinery closing in, not another duel pose.
+    if(pursuing){ctx.fillStyle="#FF555D";ctx.fillRect(sx+mech.w/2-4,sy-8,8,4);ctx.fillStyle="#DCE6F0";ctx.fillRect(sx+mech.w/2-1,sy-8,2,2);}
 }
 
 function updateDrawNightfall() {
@@ -4001,6 +4036,12 @@ function updateDrawNightfall() {
     drawNeonFlag(NIGHTFALL_LEN-100,260,0.9,currentLevel<STAGES.length?getStage(currentLevel+1).code:"EXIT");
     if(exitLocked)drawLockedGate(6200,"EXPOSE THE CORE");
     drawCheckpoint();drawProgressBar(lynx.x,NIGHTFALL_LEN);
+    if(currentLevel===16&&chaseMech.active){
+        ctx.fillStyle="rgba(12,18,32,.78)";ctx.fillRect(10,47,116,23);
+        ctx.fillStyle="#FF6870";ctx.fillRect(10,47,3,23);
+        ctx.fillStyle="#FFE0C1";ctx.font="bold 11px Arial";ctx.textAlign="left";
+        ctx.fillText("5.4  KEEP RUNNING",19,62);
+    }
 
     updateNewAbilityInput();
     let prevX=lynx.x;
@@ -4146,40 +4187,48 @@ function drawCitySilhouette(p,color,minH){
     }
 }
 function drawDrone(o,na){
-    let sx=o.x-cameraX,sy=o.y;
-    ctx.shadowColor="#00FFFF";ctx.shadowBlur=12;
-    ctx.fillStyle=`rgba(0,200,220,${na})`;ctx.fillRect(sx,sy+6,o.w,8);ctx.fillRect(sx+14,sy,8,o.h);
-    ctx.fillStyle=`rgba(0,255,255,${na})`;ctx.fillRect(sx-6,sy,10,4);ctx.fillRect(sx+o.w-4,sy,10,4);
-    ctx.fillStyle="#FF0055";ctx.beginPath();ctx.arc(sx+o.w/2,sy+10,4,0,Math.PI*2);ctx.fill();
-    ctx.shadowBlur=0;
+    let sx=o.x-cameraX,sy=o.y,wind=o.state==="windup"||o.state==="aim";
+    ctx.fillStyle="#102631";ctx.fillRect(sx+4,sy+5,o.w-8,9);
+    ctx.fillStyle=`rgba(0,200,220,${na})`;ctx.fillRect(sx+8,sy+2,o.w-16,3);ctx.fillRect(sx+14,sy+14,8,4);
+    ctx.fillStyle="#273D4A";ctx.fillRect(sx,sy+6,8,6);ctx.fillRect(sx+o.w-8,sy+6,8,6);
+    ctx.fillStyle="#54E5E7";ctx.fillRect(sx-5,sy+3,8,3);ctx.fillRect(sx+o.w-3,sy+3,8,3);
+    ctx.fillStyle=wind?"#FFD56A":"#FF5372";ctx.fillRect(sx+o.w/2-3,sy+8,6,3);
+    ctx.fillStyle="#DFFFFF";ctx.fillRect(sx+o.w/2-1,sy+8,2,1);
+    ctx.fillStyle="#17232D";ctx.fillRect(sx+3,sy+15,4,3);ctx.fillRect(sx+o.w-7,sy+15,4,3);
+    if(wind){ctx.fillStyle="#FFF0A4";ctx.fillRect(sx+o.w/2-1,sy-3,2,3);}
 }
 function drawBot(o,na){
     let sx=o.x-cameraX,sy=o.y;
-    ctx.shadowColor="#FF00FF";ctx.shadowBlur=10;
-    ctx.fillStyle="#2A2A4A";ctx.fillRect(sx,sy,o.w,o.h);
-    ctx.strokeStyle=`rgba(255,0,255,${na})`;ctx.lineWidth=2;ctx.strokeRect(sx,sy,o.w,o.h);
-    ctx.fillStyle=`rgba(0,255,200,${na})`;ctx.fillRect(sx+4,sy+6,20,8);
-    let ls=Math.sin(frameCount*.2)*3;
-    ctx.fillStyle="#1A1A3A";ctx.fillRect(sx+3,sy+o.h,8,8+ls);ctx.fillRect(sx+17,sy+o.h,8,8-ls);
-    ctx.shadowBlur=0;
+    let attack=o.state==="attack"||o.state==="active", wind=o.state==="windup"||o.state==="charge";
+    ctx.fillStyle="#171C34";ctx.fillRect(sx+2,sy+2,o.w-4,o.h-1);
+    ctx.fillStyle="#39445F";ctx.fillRect(sx+5,sy+4,o.w-10,4);
+    ctx.strokeStyle=`rgba(255,93,191,${na})`;ctx.lineWidth=2;ctx.strokeRect(sx+1,sy+1,o.w-2,o.h);
+    ctx.fillStyle="#0B1426";ctx.fillRect(sx+4,sy+9,o.w-8,10);
+    ctx.fillStyle=wind?"#FFD76C":attack?"#FF5C79":"#58E5D3";ctx.fillRect(sx+6,sy+11,o.w-12,4);
+    ctx.fillStyle="#F5FFFF";ctx.fillRect(sx+8,sy+11,3,2);
+    let ls=Math.sin(frameCount*.2)*2;
+    ctx.fillStyle="#202940";ctx.fillRect(sx+4,sy+o.h,7,7+ls);ctx.fillRect(sx+o.w-11,sy+o.h,7,7-ls);
+    ctx.fillStyle="#92A4B7";ctx.fillRect(sx+4,sy+o.h+6+ls,7,2);ctx.fillRect(sx+o.w-11,sy+o.h+6-ls,7,2);
+    if(wind){ctx.fillStyle="#FFE294";ctx.fillRect(sx+o.w/2-1,sy-4,2,3);}
 }
 function drawBarrier(o,na){
     let sx=o.x-cameraX;
     ctx.shadowColor="#FFFF00";ctx.shadowBlur=8;
-    ctx.fillStyle="#1A1A00";ctx.fillRect(sx,o.y,o.w,o.h);
-    for(let i=0;i<3;i++){ctx.fillStyle=(i%2===0)?`rgba(255,220,0,${na})`:"#333";ctx.fillRect(sx,o.y+i*(o.h/3),o.w,o.h/3);}
-    ctx.shadowBlur=0;
+    ctx.fillStyle="#211B12";ctx.fillRect(sx,o.y,o.w,o.h);
+    ctx.fillStyle="#5D4725";ctx.fillRect(sx,o.y,o.w,3);
+    for(let i=0;i<3;i++){ctx.fillStyle=(i%2===0)?`rgba(255,205,78,${na})`:"#302A20";ctx.fillRect(sx,o.y+i*(o.h/3),o.w,o.h/3);}
+    ctx.fillStyle="#FFF0A4";ctx.fillRect(sx+3,o.y+3,2,o.h-6);
 }
 function drawTurret(o,na){
     let sx=o.x-cameraX,sy=o.y;
-    // Base
-    ctx.fillStyle="#1A0A2A";ctx.fillRect(sx,sy+16,o.w,20);
-    // Body
-    ctx.fillStyle="#2A0A4A";ctx.fillRect(sx+2,sy+6,20,16);
-    ctx.strokeStyle=`rgba(255,0,100,${na})`;ctx.lineWidth=1.5;ctx.strokeRect(sx+2,sy+6,20,16);
+    // Angular turret shell and explicit charge bar.
+    ctx.fillStyle="#171426";ctx.fillRect(sx,sy+16,o.w,20);
+    ctx.fillStyle="#34213C";ctx.fillRect(sx+2,sy+6,20,16);
+    ctx.fillStyle="#594056";ctx.fillRect(sx+4,sy+7,15,3);
+    ctx.strokeStyle=`rgba(255,80,136,${na})`;ctx.lineWidth=1.5;ctx.strokeRect(sx+2,sy+6,20,16);
     // Barrel — points right
     ctx.fillStyle="#FF0055";ctx.shadowColor="#FF0055";ctx.shadowBlur=8;
-    ctx.fillRect(sx+22,sy+12,14,5);
+    ctx.fillRect(sx+22,sy+12,14,5);ctx.fillStyle="#FFC2D0";ctx.fillRect(sx+25,sy+13,8,2);
     ctx.shadowBlur=0;
     // Eye
     let eyePulse=0.5+Math.sin(frameCount*0.15)*0.5;
@@ -4248,111 +4297,109 @@ function checkHit(o){
     return false;
 }
 
-function drawLynx(){
-    let sx=lynx.x-cameraX, sy=lynx.y;
-    let hit=lynx.isHit&&frameCount%10<5;
-    let moving=keys.ArrowLeft||keys.ArrowRight||lynx.dashActive;
-
-    ctx.save();
-    if(currentLevel===3){ctx.shadowColor="#FF4500";ctx.shadowBlur=10;}
-    if(lynx.dashActive){ctx.shadowColor="#FF8C00";ctx.shadowBlur=20;}
-
-    let bodyCol  = hit?"#FF2200":lynx.color;       // #FF4500 orange
-    let darkCol  = hit?"#CC0000":"#CC3300";
-    let lightCol = hit?"#FF6666":"#FF7733";
-
-    // ── Tail (wagging behind) ──
-    let tailWag = moving ? Math.sin(frameCount*0.25)*18 : Math.sin(frameCount*0.06)*8;
-    ctx.strokeStyle=bodyCol; ctx.lineWidth=5; ctx.lineCap="round";
-    ctx.beginPath();
-    ctx.moveTo(sx+5, sy+18);
-    ctx.quadraticCurveTo(sx-14, sy+10+tailWag, sx-8, sy-4+tailWag*0.5);
-    ctx.stroke();
-    // Tail tip — lighter tuft
-    ctx.strokeStyle=lightCol; ctx.lineWidth=3;
-    ctx.beginPath();
-    ctx.moveTo(sx-8, sy-4+tailWag*0.5);
-    ctx.quadraticCurveTo(sx-18, sy-10+tailWag*0.3, sx-14, sy-16+tailWag*0.2);
-    ctx.stroke();
-
-    // ── Body with fur shading ──
-    // Base body
-    ctx.fillStyle=bodyCol;
-    ctx.beginPath(); ctx.roundRect(sx+4, sy+10, 22, 18, 5); ctx.fill();
-    // Belly highlight (lighter stripe)
-    ctx.fillStyle=lightCol;
-    ctx.beginPath(); ctx.ellipse(sx+15, sy+20, 7, 5, 0, 0, Math.PI*2); ctx.fill();
-    // Dark back stripe for fur depth
-    ctx.fillStyle=darkCol;
-    ctx.fillRect(sx+4, sy+10, 4, 12);
-    // Small fur marks
-    ctx.strokeStyle=darkCol; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(sx+10,sy+12); ctx.lineTo(sx+12,sy+14); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(sx+16,sy+11); ctx.lineTo(sx+18,sy+14); ctx.stroke();
-
-    // ── Head — rounded ──
-    ctx.fillStyle=darkCol;
-    ctx.beginPath(); ctx.arc(sx+21, sy+7, 10, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle=bodyCol;
-    ctx.beginPath(); ctx.arc(sx+20, sy+6, 10, 0, Math.PI*2); ctx.fill();
-    // Face lighter muzzle
-    ctx.fillStyle=lightCol;
-    ctx.beginPath(); ctx.ellipse(sx+24, sy+9, 5, 4, 0.2, 0, Math.PI*2); ctx.fill();
-
-    // ── Ears — pointed tufts ──
-    ctx.fillStyle=darkCol;
-    ctx.beginPath(); ctx.moveTo(sx+12,sy+0); ctx.lineTo(sx+9,sy-9); ctx.lineTo(sx+17,sy-1); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(sx+22,sy-1); ctx.lineTo(sx+26,sy-10); ctx.lineTo(sx+28,sy-1); ctx.closePath(); ctx.fill();
-    ctx.fillStyle=lightCol;
-    // Inner ear
-    ctx.beginPath(); ctx.moveTo(sx+13,sy+0); ctx.lineTo(sx+11,sy-6); ctx.lineTo(sx+16,sy-1); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(sx+23,sy-1); ctx.lineTo(sx+25,sy-7); ctx.lineTo(sx+27,sy-1); ctx.closePath(); ctx.fill();
-
-    // ── Eye — with blink animation ──
-    let blink = (frameCount % 180 < 6); // blink every 3 seconds
-    if (!blink) {
-        ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(sx+24,sy+5,3.5,0,Math.PI*2); ctx.fill();
-        ctx.fillStyle=hit?"#FF0000":"#222";
-        ctx.beginPath(); ctx.arc(sx+25,sy+5,2,0,Math.PI*2); ctx.fill();
-        // Eye shine
-        ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(sx+26,sy+4,0.8,0,Math.PI*2); ctx.fill();
-    } else {
-        // Closed eye
-        ctx.strokeStyle="#222"; ctx.lineWidth=1.5;
-        ctx.beginPath(); ctx.moveTo(sx+21,sy+5); ctx.lineTo(sx+27,sy+5); ctx.stroke();
+function drawLynxSprite(x,y,opts){
+    opts=opts||{};
+    const frame=opts.frame||0, dir=opts.dir||1, state=opts.state||"idle";
+    const scale=opts.scale||1, hit=!!opts.hit, moving=state==="run"||state==="dash";
+    const phase=opts.stridePhase!==undefined?opts.stridePhase:frame*(state==="dash"?.52:.25), cycle=Math.sin(phase);
+    const airborne=state==="jump"||state==="fall"||state==="airdash"||state==="slam";
+    let body=hit?"#FF5A39":"#F45A19", dark=hit?"#A82B20":"#9B3517";
+    const cream="#FFD08A", light="#FF9141";
+    let crouch=state==="brake"?4:state==="land"?6:state==="slam"?3:state==="hurt"?4:0;
+    let lift=state==="jump"?-2:state==="fall"?2:0;
+    let bodyY=state==="accelerate"?11:state==="brake"?17:state==="land"?18:state==="hurt"?17:14+(state==="idle"?Math.round((Math.sin(frame*.045)+1)*.5):0);
+    ctx.save();ctx.translate(x+(dir<0?32*scale:0),y);ctx.scale((dir<0?-1:1)*scale,scale);
+    if(hit&&frame%8<4)body="#FFE0A0";
+    // Small parallel speed marks, tightly kept to the sprite footprint.
+    if(state==="dash"||state==="airdash"){
+        ctx.fillStyle="rgba(255,224,154,.8)";
+        ctx.fillRect(-7,15,5,2);ctx.fillRect(-10,21,7,2);ctx.fillRect(-6,28,4,2);
     }
-    // Nose
-    ctx.fillStyle="#FF9999";
-    ctx.beginPath(); ctx.arc(sx+28,sy+8,1.5,0,Math.PI*2); ctx.fill();
-
-    // ── Legs — proper 4-leg walk cycle ──
-    let speed = lynx.dashActive ? 0.45 : 0.22;
-    let phase = frameCount * speed;
-    let onGround = (lynx.dy === 0);
-    let stride = onGround && moving ? 7 : 2;
-
-    ctx.fillStyle=darkCol;
-    // Front legs
-    let fl1 = sy+28 + Math.sin(phase)*stride;
-    let fl2 = sy+28 + Math.sin(phase + Math.PI)*stride;
-    ctx.beginPath(); ctx.roundRect(sx+16, fl1, 6, 10, 2); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(sx+22, fl2, 6, 10, 2); ctx.fill();
-    // Back legs
-    let bl1 = sy+28 + Math.sin(phase + Math.PI*0.5)*stride;
-    let bl2 = sy+28 + Math.sin(phase + Math.PI*1.5)*stride;
-    ctx.fillStyle=bodyCol;
-    ctx.beginPath(); ctx.roundRect(sx+4, bl1, 6, 10, 2); ctx.fill();
-    ctx.beginPath(); ctx.roundRect(sx+10, bl2, 6, 10, 2); ctx.fill();
-
-    // Climbing arms
-    if(lynx.isClimbing){
-        ctx.fillStyle=lightCol;
-        ctx.beginPath(); ctx.roundRect(sx-4,sy+8,8,6,2); ctx.fill();
-        ctx.beginPath(); ctx.roundRect(sx+26,sy+20,8,6,2); ctx.fill();
+    // Tufted tail, low at speed and upright at rest.
+    ctx.fillStyle=dark;
+    ctx.fillRect(1,18+Math.round(cycle*2),5,4);
+    ctx.fillRect(0,14+Math.round(cycle*2),3,5);
+    ctx.fillRect(-2,11+Math.round(cycle*2),4,4);
+    ctx.fillStyle=light;ctx.fillRect(-2,10+Math.round(cycle*2),3,3);
+    // Swing legs lift independently; stance feet stay on the same ground pixel.
+    const visualSpeed=opts.speed===undefined?(moving?3:0):opts.speed;
+    let stride=Math.min(5,Math.max(0,visualSpeed)*.8), legTop=29+lift;
+    let legPhases=[phase,phase+Math.PI,phase+Math.PI*.5,phase+Math.PI*1.5];
+    if(state==="brake"||state==="land"){legPhases=[Math.PI,Math.PI,Math.PI,Math.PI];}
+    if(airborne){stride=0;legTop=26+lift;}
+    ctx.fillStyle=dark;
+    const legXs=[5,19,9,15];
+    for(let i=0;i<legXs.length;i++){
+        let liftLeg=airborne?2:Math.max(0,Math.sin(legPhases[i]))*stride;
+        ctx.fillStyle=i<2?dark:body;
+        ctx.fillRect(legXs[i],legTop-liftLeg,5,9);
+        ctx.fillStyle=dark;ctx.fillRect(legXs[i]-1,legTop+6-liftLeg,7,2);
+        ctx.fillStyle=cream;ctx.fillRect(legXs[i],legTop+9-liftLeg,5,2);
     }
-
-    ctx.shadowBlur=0;
+    // Long, unmistakable feline torso with shoulder and haunch.
+    ctx.fillStyle=dark;ctx.fillRect(5,bodyY+lift,21,15-crouch);
+    ctx.fillStyle=body;ctx.fillRect(6,bodyY-1+lift,19,13-crouch);
+    ctx.fillStyle=light;ctx.fillRect(10,bodyY+7+lift,12,4);
+    ctx.fillStyle=cream;ctx.fillRect(17,bodyY+8+lift,6,3);
+    ctx.fillStyle=dark;ctx.fillRect(8,bodyY+1+lift,3,5);ctx.fillRect(13,bodyY+lift,2,2);ctx.fillRect(19,bodyY+lift,2,2);
+    // Head carried forward; lynx ear tufts and cheek ruff give a crisp profile.
+    const headY=state==="brake"?9:state==="land"?10:state==="accelerate"?4:state==="hurt"?10:6+lift;
+    let headX=state==="accelerate"?20:state==="hurt"?16:18;
+    ctx.fillStyle=dark;ctx.fillRect(headX,headY+2,12,12);ctx.fillRect(headX+3,headY,8,13);
+    ctx.fillStyle=body;ctx.fillRect(headX+1,headY+1,9,10);
+    ctx.fillStyle=dark;ctx.fillRect(headX+1,headY-4,3,6);ctx.fillRect(headX+7,headY-5,3,7);
+    ctx.fillStyle="#ECA34F";ctx.fillRect(headX+2,headY-2,1,3);ctx.fillRect(headX+8,headY-3,1,3);
+    ctx.fillStyle=light;ctx.fillRect(headX+8,headY+7,4,4);ctx.fillRect(headX+5,headY+10,5,2);
+    ctx.fillStyle="#33251E";ctx.fillRect(headX+10,headY+8,2,2);
+    ctx.fillStyle="#FFF2D5";ctx.fillRect(headX+6,headY+3,4,4);
+    ctx.fillStyle=hit?"#D10F24":"#2D201A";ctx.fillRect(headX+8,headY+4,2,3);ctx.fillStyle="#FFF";ctx.fillRect(headX+8,headY+4,1,1);
+    // State-specific silhouette accents, never extending outside the existing footprint.
+    if(state==="climb"){ctx.fillStyle=cream;ctx.fillRect(4,12,5,3);ctx.fillRect(24,19,5,3);ctx.fillRect(8,27,4,5);}
+    if(state==="slam"){ctx.fillStyle="#FFD46C";ctx.fillRect(8,34,15,2);}
+    if(state==="land"){ctx.fillStyle="#FFD46C";ctx.fillRect(2,38,8,2);ctx.fillRect(24,38,8,2);}
+    if(state==="accelerate"){ctx.fillStyle="#FFD08A";ctx.fillRect(-3,17,4,2);ctx.fillRect(-5,23,5,2);}
+    if(state==="brake"){ctx.fillStyle="#F4B75E";ctx.fillRect(2,32,5,2);ctx.fillRect(25,32,5,2);}
+    if(state==="hurt"){ctx.fillStyle="#FFF1D2";ctx.fillRect(headX+4,headY+2,5,1);ctx.fillStyle="#FFD46C";ctx.fillRect(-4,16,4,2);ctx.fillRect(-6,23,5,2);}
     ctx.restore();
+}
+
+const lynxVisual = {lastX:null,lastGrounded:null,lastDirection:0,speed:0,stridePhase:0,accelerate:0,brake:0,landing:0};
+function drawLynx(){
+    const grounded=lynx.dy===0;
+    const nowX=lynx.x, rawDx=lynxVisual.lastX===null?0:nowX-lynxVisual.lastX;
+    const dx=Math.abs(rawDx)<=20?rawDx:0;
+    const speed=Math.abs(dx), priorSpeed=lynxVisual.speed, direction=Math.sign(dx);
+    if(lynxVisual.lastX!==null){
+        if(grounded&&speed>priorSpeed+.35)lynxVisual.accelerate=6;
+        if(grounded&&((speed<priorSpeed-.45&&priorSpeed>.8)||(direction&&lynxVisual.lastDirection&&direction!==lynxVisual.lastDirection)))lynxVisual.brake=6;
+        if(lynxVisual.lastGrounded===false&&grounded)lynxVisual.landing=8;
+    }
+    lynxVisual.lastX=nowX;
+    lynxVisual.lastGrounded=grounded;
+    if(direction)lynxVisual.lastDirection=direction;
+    lynxVisual.speed=speed;
+    lynxVisual.stridePhase+=speed*.24;
+    if(lynxVisual.accelerate>0)lynxVisual.accelerate--;
+    if(lynxVisual.brake>0)lynxVisual.brake--;
+    if(lynxVisual.landing>0)lynxVisual.landing--;
+    const moving=speed>.25;
+    let state="idle";
+    if(lynx.isHit)state="hurt";
+    else if(lynx.isClimbing)state="climb";
+    else if(lynx.groundSlamActive)state="slam";
+    else if(lynx.airDashActive)state="airdash";
+    else if(lynx.dashActive)state="dash";
+    else if(!grounded)state=lynx.dy<0?"jump":"fall";
+    else if(lynxVisual.landing>0)state="land";
+    else if(lynxVisual.brake>0)state="brake";
+    else if(lynxVisual.accelerate>0)state="accelerate";
+    else if(moving)state="run";
+    drawLynxSprite(lynx.x-cameraX,lynx.y,{frame:frameCount,dir:lynx.facing||1,state,hit:lynx.isHit,
+        stridePhase:state==="idle"?frameCount*.04:lynxVisual.stridePhase,speed});
+    if(grounded&&(state==="run"||state==="brake")&&frameCount%9===0){
+        ctx.fillStyle="rgba(244,213,161,.46)";
+        ctx.fillRect(lynx.x-cameraX+(lynx.facing<0?24:2),lynx.y+36,2,2);
+    }
 }
 
 function drawFlag(wx,wy,color,label){
@@ -4721,86 +4768,21 @@ function drawGame(timestamp) {
             ctx.globalAlpha=1; ctx.shadowBlur=0;
 
             // ── ANIMATED LYNX RUNNER ──
-            ctx.save();
-            ctx.translate(menu.lynxX, 358);
-            // Shadow under lynx
-            ctx.fillStyle="rgba(0,0,0,0.2)";
-            ctx.beginPath(); ctx.ellipse(15,8,18,4,0,0,Math.PI*2); ctx.fill();
-            // Draw mini animated lynx (scaled up slightly)
-            ctx.scale(1.3,1.3);
-            let mhit=false, mframe=menu.lynxFrame;
-            let mbodyCol="#FF4500", mdarkCol="#CC3300", mlightCol="#FF7733";
-            // Tail wag
-            let mtailWag=Math.sin(mframe*0.25)*15;
-            ctx.strokeStyle=mbodyCol; ctx.lineWidth=4; ctx.lineCap="round";
-            ctx.beginPath();
-            ctx.moveTo(3,12); ctx.quadraticCurveTo(-10,8+mtailWag,-5,-2+mtailWag*0.5); ctx.stroke();
-            ctx.strokeStyle=mlightCol; ctx.lineWidth=2.5;
-            ctx.beginPath();
-            ctx.moveTo(-5,-2+mtailWag*0.5); ctx.quadraticCurveTo(-14,-8+mtailWag*0.3,-11,-13+mtailWag*0.2); ctx.stroke();
-            // Body
-            ctx.fillStyle=mbodyCol;
-            ctx.beginPath(); ctx.roundRect(3,8,18,14,4); ctx.fill();
-            ctx.fillStyle=mlightCol;
-            ctx.beginPath(); ctx.ellipse(12,16,5,3.5,0,0,Math.PI*2); ctx.fill();
-            ctx.fillStyle=mdarkCol; ctx.fillRect(3,8,3,9);
-            // Head
-            ctx.fillStyle=mdarkCol; ctx.beginPath(); ctx.arc(26,6,8,0,Math.PI*2); ctx.fill();
-            ctx.fillStyle=mbodyCol; ctx.beginPath(); ctx.arc(25,5,8,0,Math.PI*2); ctx.fill();
-            ctx.fillStyle=mlightCol; ctx.beginPath(); ctx.ellipse(29,7,4,3,0.2,0,Math.PI*2); ctx.fill();
-            // Ears
-            ctx.fillStyle=mdarkCol;
-            ctx.beginPath(); ctx.moveTo(19,0); ctx.lineTo(17,-7); ctx.lineTo(22,-1); ctx.closePath(); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(27,-1); ctx.lineTo(31,-8); ctx.lineTo(33,-1); ctx.closePath(); ctx.fill();
-            // Eye
-            let mblink=(mframe%180<6);
-            if(!mblink){
-                ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(29,4,2.5,0,Math.PI*2); ctx.fill();
-                ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(30,4,1.5,0,Math.PI*2); ctx.fill();
-            } else {
-                ctx.strokeStyle="#222"; ctx.lineWidth=1.5;
-                ctx.beginPath(); ctx.moveTo(27,4); ctx.lineTo(32,4); ctx.stroke();
-            }
-            // Legs walk cycle
-            let mphase=mframe*0.3, mstride=6;
-            ctx.fillStyle=mdarkCol;
-            ctx.beginPath(); ctx.roundRect(13,21+Math.sin(mphase)*mstride,4,8,2); ctx.fill();
-            ctx.beginPath(); ctx.roundRect(18,21+Math.sin(mphase+Math.PI)*mstride,4,8,2); ctx.fill();
-            ctx.fillStyle=mbodyCol;
-            ctx.beginPath(); ctx.roundRect(3,21+Math.sin(mphase+Math.PI*0.5)*mstride,4,8,2); ctx.fill();
-            ctx.beginPath(); ctx.roundRect(8,21+Math.sin(mphase+Math.PI*1.5)*mstride,4,8,2); ctx.fill();
-            ctx.restore();
+            ctx.fillStyle="rgba(0,0,0,.24)";
+            ctx.beginPath();ctx.ellipse(menu.lynxX+17,368,20,4,0,0,Math.PI*2);ctx.fill();
+            drawLynxSprite(menu.lynxX,337,{frame:menu.lynxFrame,dir:1,state:"run",scale:1.1});
 
             // ── TITLE ──
             ctx.textAlign="center";
             // Outer glow
-            ctx.shadowColor="#FF4400"; ctx.shadowBlur=40;
-            ctx.fillStyle="#FF2200"; ctx.font="bold 52px Arial";
-            ctx.fillText("HIGH SPEED LYNX", W/2, 68+menu.titleBounce);
-            ctx.shadowColor="#FFD700"; ctx.shadowBlur=20;
-            ctx.fillStyle="#FF8C00"; ctx.font="bold 52px Arial";
-            ctx.fillText("HIGH SPEED LYNX", W/2, 67+menu.titleBounce);
-            // White highlight pass
             ctx.shadowBlur=0;
-            ctx.fillStyle="rgba(255,255,255,0.18)";
-            ctx.fillText("HIGH SPEED LYNX", W/2, 66+menu.titleBounce);
+            ctx.font="bold 49px Arial";
+            ctx.fillStyle="#541C19";ctx.fillText("HIGH SPEED LYNX",W/2+3,69+menu.titleBounce);
+            ctx.fillStyle="#F05B1B";ctx.fillText("HIGH SPEED LYNX",W/2,66+menu.titleBounce);
+            ctx.fillStyle="#FFD37A";ctx.fillRect(W/2-236,29+menu.titleBounce,472,2);
+            ctx.fillStyle="rgba(255,245,200,.45)";ctx.fillRect(W/2-211,34+menu.titleBounce,422,1);
 
-            // Spinning coin in corner
-            ctx.save();
-            ctx.translate(W-38, 38);
-            let cSpin=menu.coinSpin;
-            let cScaleX=Math.abs(Math.cos(cSpin));
-            ctx.scale(cScaleX, 1);
-            ctx.fillStyle="#FFD700"; ctx.shadowColor="#FFD700"; ctx.shadowBlur=12;
-            ctx.beginPath(); ctx.arc(0,0,16,0,Math.PI*2); ctx.fill();
-            if(cScaleX>0.3){
-                ctx.fillStyle="#FFA500";
-                ctx.beginPath(); ctx.arc(-2,-2,6,0,Math.PI*2); ctx.fill();
-                ctx.fillStyle="#FFD700"; ctx.font="bold 14px Arial"; ctx.textAlign="center";
-                ctx.fillText("$",0,5);
-            }
-            ctx.shadowBlur=0;
-            ctx.restore();
+            drawSpinCoin(W-45,30,"gold",frameCount,menu.coinSpin*8);
             // Coin label
             ctx.fillStyle="#FFD700"; ctx.font="bold 11px Arial"; ctx.textAlign="center";
             ctx.fillText("COINS", W-38, 64);
