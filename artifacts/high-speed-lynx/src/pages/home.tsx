@@ -1,23 +1,104 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
-import { Play, Trophy, Info, Crown, Users, Flag } from "lucide-react";
+import { Play, Trophy, Info, Crown, Users, Flag, Maximize, Minimize, Keyboard, Smartphone, ShieldAlert } from "lucide-react";
 import { useGetLeaderboardSummary, getGetLeaderboardSummaryQueryKey } from "@workspace/api-client-react";
 import { Page, usePlayerName } from "@/components/shell";
 
 export default function Home() {
   const [name, setName] = usePlayerName();
   const [err, setErr] = useState("");
+  const [tab, setTab] = useState<"menu" | "controls">(() => new URLSearchParams(window.location.search).get("tab") === "controls" ? "controls" : "menu");
+  const [playtest, setPlaytest] = useState(false);
+  const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
+  const [fullscreenMessage, setFullscreenMessage] = useState("");
   const [, nav] = useLocation();
   const { data, isLoading, isError, refetch } = useGetLeaderboardSummary({ query: { queryKey: getGetLeaderboardSummaryQueryKey(), refetchInterval: 15000 } });
+
+  useEffect(() => {
+    const update = () => setFullscreen(Boolean(document.fullscreenElement));
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.code === "KeyF" || event.code === "F11") && !event.repeat) {
+        event.preventDefault();
+        void toggleFullscreen();
+      }
+    };
+    document.addEventListener("fullscreenchange", update);
+    window.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("fullscreenchange", update); window.removeEventListener("keydown", onKey); };
+  }, [fullscreen]);
+
+  const toggleFullscreen = async () => {
+    setFullscreenMessage("");
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      setFullscreenMessage("Browser fullscreen is unavailable here. Use the browser's full-window control instead.");
+    }
+  };
 
   const start = (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) { setErr("Enter a name to start your run."); return; }
-    setName(name.trim()); nav("/play");
+    setName(name.trim()); nav(playtest && import.meta.env.DEV ? "/play?playtest=1" : "/play");
   };
 
   return (
     <Page>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
+        <div role="tablist" aria-label="Main menu sections" className="inline-flex rounded-xl border-2 border-secondary bg-card p-1">
+          <button role="tab" aria-selected={tab === "menu"} onClick={() => { setTab("menu"); nav("/"); }}
+            className={`px-5 py-2 rounded-lg font-arcade text-sm ${tab === "menu" ? "bg-secondary text-secondary-foreground" : "hover:bg-muted"}`}>Menu</button>
+          <button role="tab" aria-selected={tab === "controls"} onClick={() => { setTab("controls"); nav("/?tab=controls"); }}
+            className={`px-5 py-2 rounded-lg font-arcade text-sm ${tab === "controls" ? "bg-secondary text-secondary-foreground" : "hover:bg-muted"}`}>Controls</button>
+        </div>
+        <button type="button" onClick={() => void toggleFullscreen()} aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          className="chunky px-4 py-2.5 rounded-xl bg-secondary text-secondary-foreground font-bold flex items-center gap-2">
+          {fullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+          {fullscreen ? "Exit fullscreen" : "Fullscreen"}
+        </button>
+      </div>
+      {fullscreenMessage && <p role="status" className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-2 text-sm">{fullscreenMessage}</p>}
+      {tab === "controls" ? (
+        <section aria-labelledby="controls-title" className="panel p-6 md:p-8">
+          <p className="font-mono text-xs uppercase tracking-[.25em] text-primary font-bold">Field guide</p>
+          <h1 id="controls-title" className="font-arcade text-3xl md:text-4xl mt-2">Controls</h1>
+          <p className="mt-3 text-muted-foreground">Air Dash and Ground Slam stay locked until earned in the campaign. Buttons remain available on touch devices; locked moves do nothing until unlocked.</p>
+          <div className="grid md:grid-cols-2 gap-6 mt-7">
+            <ControlGroup icon={<Keyboard className="w-5 h-5" />} title="Keyboard">
+              <ControlRow input="← / →" action="Move left / right" />
+              <ControlRow input="↑ / ↓" action="Climb or use stage-specific movement" />
+              <ControlRow input="Space" action="Jump; start, continue, or advance menus" />
+              <ControlRow input="Z" action="Dash (after collecting 10 coins)" />
+              <ControlRow input="X" action="Air Dash (earned in Volcano 4.1)" />
+              <ControlRow input="C" action="Ground Slam (earned by defeating the Caldera boss in 4.3)" />
+              <ControlRow input="Esc / P" action="Pause or resume" />
+              <ControlRow input="↑ / ↓, Enter" action="Choose a pause-menu action" />
+              <ControlRow input="R" action="Respawn at an activated checkpoint after game over" />
+              <ControlRow input="C on title" action="Continue the saved campaign" />
+              <ControlRow input="S" action="Save the current act and checkpoint" />
+              <ControlRow input="F" action="Toggle fullscreen" />
+              <ControlRow input="Space / Enter / Esc" action="Skip a world-transition scene" />
+            </ControlGroup>
+            <ControlGroup icon={<Smartphone className="w-5 h-5" />} title="Touch">
+              <ControlRow input="◀ / ▶" action="Move left / right" />
+              <ControlRow input="⬆" action="Climb or stage-specific movement" />
+              <ControlRow input="Jump" action="Jump; tap again to advance menus" />
+              <ControlRow input="Dash" action="Dash (after collecting 10 coins)" />
+              <ControlRow input="Air Dash ↗" action="Air Dash (earned in Volcano 4.1)" />
+              <ControlRow input="Ground Slam ⬇" action="Ground Slam (earned after the 4.3 boss)" />
+              <ControlRow input="Pause" action="Open the pause menu" />
+              <ControlRow input="Save Game" action="Save the current act and checkpoint" />
+              <ControlRow input="Fullscreen" action="Toggle fullscreen or fit-to-window fallback" />
+              <ControlRow input="Tap the scene" action="Skip a world-transition scene" />
+            </ControlGroup>
+          </div>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <button onClick={() => { setTab("menu"); nav("/"); }} className="chunky px-5 py-3 rounded-xl bg-primary text-primary-foreground font-bold">Back to menu</button>
+            <Link href="/play" className="chunky px-5 py-3 rounded-xl bg-accent text-accent-foreground font-bold">Play</Link>
+          </div>
+        </section>
+      ) : (
       <section className="grid lg:grid-cols-[1.3fr_1fr] gap-10 items-center">
         <div>
           <p className="rise font-mono text-xs uppercase tracking-[.3em] text-primary font-bold">Insert coin <span className="blink">_</span></p>
@@ -43,9 +124,19 @@ export default function Home() {
               <span className="text-muted-foreground">{name.length}/15</span>
             </div>
           </form>
-          <div className="rise mt-6 flex gap-3" style={{ animationDelay: ".32s" }}>
+          {import.meta.env.DEV && (
+            <label className="rise mt-5 flex items-start gap-3 max-w-md rounded-xl border-2 border-dashed border-primary/60 bg-primary/5 p-4 cursor-pointer">
+              <input type="checkbox" checked={playtest} onChange={e => setPlaytest(e.target.checked)} className="mt-1 accent-orange-500" />
+              <span>
+                <span className="flex items-center gap-2 font-bold"><ShieldAlert className="w-4 h-4 text-primary" /> Enable Playtest menu</span>
+                <span className="block mt-1 font-mono text-xs text-muted-foreground">Development Preview only. Starts isolated practice runs; it never saves campaign progress or submits scores.</span>
+              </span>
+            </label>
+          )}
+          <div className="rise mt-6 flex flex-wrap gap-3" style={{ animationDelay: ".32s" }}>
             <Link href="/leaderboard" data-testid="link-leaderboard" className="chunky px-4 py-2.5 rounded-xl bg-accent text-accent-foreground font-bold flex items-center gap-2"><Trophy className="w-4 h-4" /> Leaderboard</Link>
             <Link href="/about" data-testid="link-about" className="chunky px-4 py-2.5 rounded-xl bg-card font-bold flex items-center gap-2"><Info className="w-4 h-4" /> About</Link>
+            <button type="button" onClick={() => { setTab("controls"); nav("/?tab=controls"); }} className="chunky px-4 py-2.5 rounded-xl bg-card font-bold flex items-center gap-2"><Keyboard className="w-4 h-4" /> Controls</button>
           </div>
         </div>
 
@@ -73,6 +164,7 @@ export default function Home() {
           )}
         </aside>
       </section>
+      )}
     </Page>
   );
 }
@@ -84,4 +176,18 @@ function Stat({ icon, label, value, id }: { icon: React.ReactNode; label: string
       <p className="font-arcade text-2xl" data-testid={`text-${id}`}>{value.toLocaleString()}</p>
     </div>
   );
+}
+
+function ControlGroup({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+  return <section className="rounded-xl border-2 border-secondary/25 bg-background p-4">
+    <h2 className="font-arcade text-lg flex items-center gap-2">{icon}{title}</h2>
+    <dl className="mt-4 divide-y divide-secondary/15">{children}</dl>
+  </section>;
+}
+
+function ControlRow({ input, action }: { input: string; action: string }) {
+  return <div className="py-2.5 grid grid-cols-[minmax(7rem,auto)_1fr] gap-3 items-start text-sm">
+    <dt><kbd className="rounded bg-secondary px-2 py-1 font-mono text-xs text-secondary-foreground">{input}</kbd></dt>
+    <dd className="text-muted-foreground">{action}</dd>
+  </div>;
 }

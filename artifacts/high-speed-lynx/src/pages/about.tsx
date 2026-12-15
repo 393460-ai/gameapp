@@ -1,8 +1,7 @@
 import { Link } from "wouter";
-import { Sparkles, Bot, Code2, Mail, Play } from "lucide-react";
+import { Sparkles, Bot, Code2, Mail, Play, Keyboard } from "lucide-react";
 import { Page } from "@/components/shell";
 
-const CONTROLS: [string, string][] = [["Right / Left Arrows", "Move"], ["SPACE", "Jump"], ["Z", "Dash"], ["X (after 4.1)", "Air Dash"], ["C (after 4.3)", "Ground Slam"], ["ESC / P", "Pause"], ["R", "Respawn at checkpoint"], ["C on menu", "Continue save"]];
 const BUILT = [
   { icon: Sparkles, t: "Google Gemini", d: "Game mechanics, level structure, enemy behavior" },
   { icon: Bot, t: "Claude AI", d: "Game code, debug logic, polish" },
@@ -24,16 +23,11 @@ export default function About() {
 
       <section className="mt-12 grid md:grid-cols-[200px_1fr] gap-6">
         <h2 className="font-arcade text-xl">How to play</h2>
-        <div>
-          <div className="grid sm:grid-cols-2 gap-3">
-            {CONTROLS.map(([k, a]) => (
-              <div key={k} className="flex items-center justify-between gap-3 rounded-xl border-[2.5px] border-secondary bg-card px-4 py-3 hover:-translate-y-0.5 transition-transform">
-                <kbd className="font-mono font-bold text-sm px-2.5 py-1 rounded-md bg-secondary text-secondary-foreground">{k}</kbd>
-                <span className="font-semibold">{a}</span>
-              </div>
-            ))}
-          </div>
-          <p className="mt-4 rounded-xl bg-primary text-primary-foreground p-4 font-semibold">Run 16 acts across five worlds. Unlock DASH with coins, AIR DASH in 4.1, and GROUND SLAM after the Caldera in 4.3. Mobile touch buttons appear for unlocked abilities.</p>
+        <div className="space-y-4">
+          <p className="rounded-xl bg-primary text-primary-foreground p-4 font-semibold">Run 16 acts across five worlds. Unlock DASH with coins, AIR DASH in 4.1, and GROUND SLAM after the Caldera in 4.3.</p>
+          <Link href="/?tab=controls" className="chunky inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-card font-bold">
+            <Keyboard className="w-4 h-4" /> Open complete keyboard and touch Controls
+          </Link>
         </div>
       </section>
 

@@ -1,14 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Trophy, UserPen, ArrowLeft } from "lucide-react";
+import { Trophy, UserPen, ArrowLeft, Maximize, Minimize, Keyboard } from "lucide-react";
 import { Logo, usePlayerName } from "@/components/shell";
-
-const CONTROLS: [string, string][] = [["← →", "Move"], ["Space", "Jump"], ["Z", "Dash"], ["X", "Air Dash (from 4.1)"], ["C", "Ground Slam (from 4.3)"], ["Esc / P", "Pause"], ["R", "Respawn"], ["C on menu", "Continue"]];
 
 export default function Play() {
   const [name] = usePlayerName();
   const [, nav] = useLocation();
   const ref = useRef<HTMLIFrameElement>(null);
+  const surfaceRef = useRef<HTMLDivElement>(null);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [fitWindow, setFitWindow] = useState(false);
+  const [fullscreenMessage, setFullscreenMessage] = useState("");
 
   useEffect(() => { if (!name.trim()) nav("/"); }, [name, nav]);
   const focus = () => { ref.current?.focus(); ref.current?.contentWindow?.focus(); };
@@ -23,11 +25,69 @@ export default function Play() {
     };
   }, []);
 
+  useEffect(() => {
+    const update = () => {
+      const active = document.fullscreenElement === surfaceRef.current || document.fullscreenElement === ref.current;
+      setFullscreen(active);
+      ref.current?.contentWindow?.postMessage({ type:"HSL_PARENT_FULLSCREEN_STATE", active }, window.location.origin);
+    };
+    const onMessage = (event: MessageEvent) => {
+      if (event.source !== ref.current?.contentWindow || event.origin !== window.location.origin) return;
+      if (event.data?.type === "HSL_FIT_WINDOW_REQUEST") {
+        setFitWindow(true);
+        setFullscreenMessage("The embedded game cannot enter browser fullscreen here. Fit-to-window is active; the game keeps its 2:1 aspect ratio. Press Esc or use Exit fit-to-window to return.");
+      } else if (event.data?.type === "HSL_EXIT_FIT_WINDOW") {
+        setFitWindow(false);
+        setFullscreenMessage("");
+      } else if (event.data?.type === "HSL_EXIT_PARENT_FULLSCREEN") {
+        if (document.fullscreenElement === surfaceRef.current) void document.exitFullscreen();
+      }
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.code === "KeyF" && !event.repeat) { event.preventDefault(); void toggleFullscreen(); }
+    };
+    document.addEventListener("fullscreenchange", update);
+    window.addEventListener("message", onMessage);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("fullscreenchange", update);
+      window.removeEventListener("message", onMessage);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [fitWindow, fullscreen]);
+
+  const toggleFullscreen = async () => {
+    if (fitWindow) {
+      setFitWindow(false);
+      setFullscreenMessage("");
+      return;
+    }
+    setFullscreenMessage("");
+    try {
+      if (document.fullscreenElement === surfaceRef.current || document.fullscreenElement === ref.current) await document.exitFullscreen();
+      else if (surfaceRef.current?.requestFullscreen) {
+        await surfaceRef.current.requestFullscreen();
+        setFitWindow(false);
+      } else throw new Error("Fullscreen API unavailable");
+    } catch {
+      setFitWindow(true);
+      setFullscreenMessage("Browser fullscreen was blocked. Fit-to-window mode preserves the game’s 2:1 aspect ratio; press Esc or use Exit fit-to-window to return.");
+    }
+  };
+
+  useEffect(() => {
+    if (!fitWindow) return;
+    const onKey = (event: KeyboardEvent) => { if (event.code === "Escape") setFitWindow(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fitWindow]);
+
   if (!name.trim()) return null;
-  const src = `${import.meta.env.BASE_URL}game.html?embed=1&player=${encodeURIComponent(name)}`;
+  const playtestRequested = import.meta.env.DEV && new URLSearchParams(window.location.search).get("playtest") === "1";
+  const src = `${import.meta.env.BASE_URL}game.html?embed=1&player=${encodeURIComponent(name)}${playtestRequested ? "&playtest=1" : ""}`;
 
   return (
-    <div className="min-h-[100dvh] bg-secondary text-secondary-foreground flex flex-col">
+    <div id="playSurface" ref={surfaceRef} className={`min-h-[100dvh] bg-secondary text-secondary-foreground flex flex-col ${fitWindow ? "fixed inset-0 z-[100] overflow-auto" : ""}`}>
       <header className="border-b-2 border-primary/60">
         <div className="max-w-[1000px] mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -42,18 +102,26 @@ export default function Play() {
           </div>
         </div>
       </header>
-      <main className="flex-1 w-full max-w-[1000px] mx-auto px-4 py-6">
-        <div onClick={focus} className="rounded-xl overflow-hidden border-[3px] border-primary shadow-[8px_8px_0_0_hsl(186_85%_42%)] bg-black/40" style={{ aspectRatio: "2 / 1" }}>
-          <iframe ref={ref} src={src} title="High Speed Lynx" data-testid="iframe-game" onLoad={focus} tabIndex={0} className="w-full h-full block border-0" />
+      <main className={`flex-1 w-full mx-auto px-4 py-6 ${fullscreen || fitWindow ? "max-w-none flex flex-col items-center justify-center" : "max-w-[1000px]"}`}>
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 w-full max-w-[1000px]">
+          <p className="font-mono text-xs opacity-75">2:1 game view · Click the stage if keys stop responding.</p>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => void toggleFullscreen()} aria-label={fullscreen ? "Exit fullscreen" : fitWindow ? "Exit fit-to-window" : "Enter fullscreen"}
+              className="px-3 py-2 rounded-lg bg-primary text-primary-foreground font-bold text-sm flex items-center gap-2">
+              {fullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}
+              {fullscreen ? "Exit fullscreen" : fitWindow ? "Exit fit-to-window" : "Fullscreen"}
+            </button>
+            {fitWindow && <button type="button" onClick={() => setFitWindow(false)} className="px-3 py-2 rounded-lg border border-white/25 font-mono text-xs">Exit fit-to-window</button>}
+          </div>
         </div>
-        <div className="mt-5 flex flex-wrap gap-2 justify-center">
-          {CONTROLS.map(([k, a]) => (
-            <span key={a} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 font-mono text-xs">
-              <kbd className="px-2 py-0.5 rounded bg-primary text-primary-foreground font-bold">{k}</kbd>{a}
-            </span>
-          ))}
+        {fullscreenMessage && <p role="status" className="mb-3 max-w-[1000px] w-full rounded-lg border border-amber-200/40 bg-amber-200/10 px-4 py-2 text-sm">{fullscreenMessage}</p>}
+        <div onClick={focus} className="rounded-xl overflow-hidden border-[3px] border-primary shadow-[8px_8px_0_0_hsl(186_85%_42%)] bg-black/40 mx-auto"
+          style={fullscreen || fitWindow ? { width:"min(100vw, 200vh)", height:"min(50vw, 100vh)", aspectRatio:"2 / 1" } : { aspectRatio:"2 / 1", width:"100%" }}>
+          <iframe ref={ref} src={src} title="High Speed Lynx" data-testid="iframe-game" onLoad={focus} tabIndex={0} allow="fullscreen" allowFullScreen className="w-full h-full block border-0" />
         </div>
-        <p className="mt-3 text-center font-mono text-[11px] opacity-50">Click the stage if keys stop responding.</p>
+        <Link href="/?tab=controls" className="mt-5 mx-auto inline-flex items-center gap-2 rounded-lg border border-white/20 px-4 py-2 font-mono text-xs hover:border-primary">
+          <Keyboard className="w-4 h-4" /> Open complete Controls reference
+        </Link>
       </main>
     </div>
   );

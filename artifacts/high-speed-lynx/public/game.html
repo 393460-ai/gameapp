@@ -37,6 +37,28 @@
         body.embedded { background: transparent; margin: 0; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; box-sizing: border-box; overflow: hidden; }
         body.embedded h1, body.embedded .back-btn, body.embedded br { display: none; }
         body.embedded canvas { max-width: 100%; height: auto; aspect-ratio: 2 / 1; }
+        body:fullscreen { width:100vw; height:100vh; margin:0; padding:0; display:grid; place-items:center; box-sizing:border-box; background:#11131b; overflow:hidden; }
+        body:fullscreen canvas, body.fit-window canvas { width:min(100vw, 200vh); height:min(50vw, 100vh); max-width:100vw; max-height:100vh; object-fit:contain; border:0; border-radius:0; box-shadow:none; }
+        body.fit-window { width:100vw; height:100vh; margin:0; padding:0; display:grid; place-items:center; box-sizing:border-box; background:#11131b; overflow:hidden; }
+        body.fit-window h1, body.fit-window .back-btn, body.fit-window br { display:none; }
+        #gameActionBar { position:fixed; z-index:1001; top:10px; right:12px; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; max-width:min(96vw,660px); }
+        #gameActionBar button, #playtestPanel button { color:#fff7df; background:rgba(24,18,34,.92); border:2px solid #ff9b3d; border-radius:8px; padding:8px 11px; font:bold 12px Arial,sans-serif; cursor:pointer; box-shadow:0 2px 0 #5a2d18; }
+        #gameActionBar button:hover, #playtestPanel button:hover { background:#9d401d; }
+        #gameActionBar button:disabled { opacity:.55; cursor:not-allowed; }
+        #gameStatus { position:fixed; z-index:1002; top:54px; right:12px; max-width:min(94vw,420px); padding:8px 12px; border-radius:8px; background:rgba(16,22,34,.96); color:#fff4cf; border:1px solid #ffbc62; font:12px/1.4 Arial,sans-serif; display:none; text-align:left; }
+        #playtestPanel { position:fixed; z-index:1100; inset:0; display:grid; place-items:center; padding:16px; background:rgba(6,9,17,.82); }
+        #playtestPanel[hidden] { display:none; }
+        #playtestPanel .panel { width:min(96vw,620px); max-height:90vh; overflow:auto; padding:20px; border:3px solid #ff9b3d; border-radius:16px; background:#171522; color:#fff4dc; text-align:left; }
+        #playtestPanel h2 { margin:0; font:bold 22px Arial,sans-serif; color:#ffb04c; }
+        #playtestPanel p { font:13px/1.45 Arial,sans-serif; color:#d8d1dc; }
+        #playtestPanel .runGroup { margin-top:16px; display:flex; flex-wrap:wrap; gap:8px; }
+        #playtestPanel .runGroup button { flex:1 1 150px; min-height:42px; }
+        #playtestPanel .warning { padding:10px; border-left:4px solid #ff9b3d; background:rgba(255,155,61,.1); }
+        @media (max-width:640px) {
+            #gameActionBar { top:6px; right:6px; gap:4px; max-width:98vw; }
+            #gameActionBar button { padding:7px 8px; font-size:10px; }
+            #gameStatus { top:48px; right:6px; }
+        }
     </style>
 </head>
 <body>
@@ -66,6 +88,37 @@
         <div class="tc-btn" id="tc-airdash" aria-label="Air Dash, X, one midair burst per jump" title="Air Dash (X)">↗</div>
         <div class="tc-btn" id="tc-slam" aria-label="Ground Slam, C, dive down" title="Ground Slam (C)">⬇</div>
     </div>
+</div>
+
+<div id="gameActionBar" aria-label="Game actions">
+  <button type="button" id="saveGameButton" aria-label="Save Game">Save Game</button>
+  <button type="button" id="pauseGameButton" aria-label="Pause game">Pause</button>
+  <button type="button" id="fullscreenGameButton" aria-label="Enter fullscreen">Fullscreen</button>
+  <button type="button" id="playtestMenuButton" hidden aria-label="Open development Playtest menu">Playtest</button>
+</div>
+<div id="gameStatus" role="status" aria-live="polite"></div>
+<div id="playtestPanel" hidden role="dialog" aria-modal="true" aria-labelledby="playtestTitle">
+  <div class="panel">
+    <h2 id="playtestTitle">Development Playtest</h2>
+    <p class="warning"><strong>PRACTICE ONLY — NO CAMPAIGN SAVES, UNLOCKS, OR LEADERBOARD SCORES.</strong> Progress and rewards exist only in memory for this tab. Returning to title or closing the tab restores access to your original Continue save.</p>
+    <p>Volcano 4.1–4.3 earns Air Dash naturally in 4.1 and Ground Slam only after the 4.3 boss. Nightfall starts with Dash, Air Dash, and Ground Slam as already earned campaign abilities.</p>
+    <h3>World runs</h3>
+    <div class="runGroup">
+      <button type="button" data-practice-start="10" data-practice-end="12">Run Volcano 4.1–4.3</button>
+      <button type="button" data-practice-start="13" data-practice-end="16">Run Nightfall 5.1–5.4</button>
+    </div>
+    <h3>Individual act shortcuts</h3>
+    <div class="runGroup">
+      <button type="button" data-practice-start="10" data-practice-end="10">Start Act 4.1</button>
+      <button type="button" data-practice-start="11" data-practice-end="11">Start Act 4.2</button>
+      <button type="button" data-practice-start="12" data-practice-end="12">Start Act 4.3</button>
+      <button type="button" data-practice-start="13" data-practice-end="13">Start Act 5.1</button>
+      <button type="button" data-practice-start="14" data-practice-end="14">Start Act 5.2</button>
+      <button type="button" data-practice-start="15" data-practice-end="15">Start Act 5.3</button>
+      <button type="button" data-practice-start="16" data-practice-end="16">Start Act 5.4</button>
+    </div>
+    <div class="runGroup"><button type="button" id="closePlaytestMenu">Close</button></div>
+  </div>
 </div>
 
 
@@ -691,6 +744,7 @@ let _prevState   = "playing"; // state to return to when unpausing
 // ── Pause menu ───────────────────────────────────────────────
 const PAUSE_ITEMS = [
     { label:"▶  Resume",         key:"resume"   },
+    { label:"💾  Save Game",      key:"save"     },
     { label:"🔁  Restart Stage",  key:"restart"  },
     { label:"🏠  Main Menu",      key:"menu"     },
 ];
@@ -891,8 +945,14 @@ function drawCheckpointFlag(flag) {
 
 // ─── SAVE / LOAD GAME ────────────────────────────────────────
 const SAVE_KEY = 'hsl_savegame';
+const devPreviewHost = location.hostname === "localhost" || location.hostname === "127.0.0.1" ||
+    location.hostname.endsWith(".replit.dev");
+const playtestAvailable = devPreviewHost && new URLSearchParams(location.search).get("playtest") === "1";
+let practiceMode = false;
+let practiceRun = null;
 
 function saveGame() {
+    if (practiceMode) return { ok:true, practice:true };
     try {
         let nextLevel = (gameState === "levelclear")
             ? Math.min(STAGES.length, currentLevel + 1)
@@ -908,17 +968,31 @@ function saveGame() {
             groundSlamUnlocked: lynx.groundSlamUnlocked,
             levelScores: {...levelScores},
             seenCutscenes: seenCutscenes.slice(),
+            checkpointResume: {
+                stageId:currentLevel,
+                active:Boolean(checkpoint.active),
+                x:checkpoint.active ? checkpoint.x : 80,
+                hp:checkpoint.active ? checkpoint.respawnHp : lynx.hp,
+                dashUnlocked:checkpoint.active ? checkpoint.dashUnlocked : lynx.dashUnlocked
+            },
             pendingTransition: gameState === "cutscene" && cutsceneState.active
                 ? { fromWorld:cutsceneState.fromWorld, toWorld:cutsceneState.toWorld, nextStageId:cutsceneState.nextStageId }
                 : null,
             difficulty,
             savedAt: new Date().toISOString()
         };
-        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-    } catch(e){}
+        const serialized = JSON.stringify(data);
+        localStorage.setItem(SAVE_KEY, serialized);
+        if (localStorage.getItem(SAVE_KEY) !== serialized) throw new Error("Save could not be verified");
+        savedGame = data;
+        return { ok:true, data };
+    } catch(e) {
+        return { ok:false, error:e };
+    }
 }
 
 function loadGame() {
+    if (practiceMode) return null;
     try {
         let raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return null;
@@ -927,7 +1001,40 @@ function loadGame() {
 }
 
 function deleteSave() {
+    if (practiceMode) return;
     try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+}
+
+let gameStatusTimer = null;
+function showGameStatus(message, isError) {
+    const status = document.getElementById("gameStatus");
+    if (!status) return;
+    status.textContent = message;
+    status.style.display = "block";
+    status.style.borderColor = isError ? "#ff665f" : "#ffbc62";
+    if (gameStatusTimer) clearTimeout(gameStatusTimer);
+    gameStatusTimer = setTimeout(() => { status.style.display = "none"; }, 5200);
+}
+
+function saveCampaignManually() {
+    if (practiceMode) {
+        showGameStatus("Practice run — campaign saves are disabled. Your original Continue save is untouched.", true);
+        return;
+    }
+    if (gameState !== "playing" && gameState !== "paused") {
+        showGameStatus("Save Game is available during gameplay or from the pause menu.", true);
+        return;
+    }
+    const result = saveGame();
+    if (!result.ok) {
+        showGameStatus("Save failed: browser storage is unavailable or full. Your campaign was not saved.", true);
+        return;
+    }
+    const st = getStage(currentLevel);
+    const cp = checkpoint.active
+        ? `checkpoint at ${Math.round(checkpoint.x).toLocaleString()}`
+        : "start of this act (no checkpoint activated)";
+    showGameStatus(`Saved. Continue will resume Act ${st.code} from the ${cp}; exact midair position is not saved.`, false);
 }
 
 // Auto-save on level clear and win
@@ -1284,6 +1391,7 @@ function drawPowerUpHUD() {
 //  HELPERS
 // ═══════════════════════════════════════════════════════════════
 function saveScore(score) {
+    if (practiceMode) return false;
     let ts = new Date().toISOString();
     // Primary: server — send JSON to match save_score.php's json_decode expectation
     fetch('/api/scores', {
@@ -1300,6 +1408,7 @@ function saveScore(score) {
         localStorage.setItem('hsl_scores', JSON.stringify(saved));
         if(score > personalBest) personalBest = score;
     } catch(e){}
+    return true;
 }
 
 function spawnParticles(x, y, color, count) {
@@ -4413,7 +4522,108 @@ function groundAtVolcano(x) {
     return p ? p.y : 350;
 }
 
+function startPracticeRun(startStage, endStage, label) {
+    if (!playtestAvailable || startStage < 10 || startStage > 16 || endStage < startStage || endStage > 16) return false;
+    practiceMode = true;
+    practiceRun = { startStage, endStage, label:label || `${getStage(startStage).worldName} practice` };
+    document.getElementById("playtestPanel").hidden = true;
+    resetAll();
+    loadStage(startStage);
+    lynx.score = 0;
+    lynx.coins = startStage >= 11 ? 10 : 0;
+    lynx.dashUnlocked = startStage >= 11;
+    lynx.airDashUnlocked = startStage >= 11;
+    lynx.airDashAvailable = true;
+    lynx.groundSlamUnlocked = startStage >= 13;
+    lynx.groundSlamActive = false;
+    gameState = "intro";
+    const st = getStage(startStage);
+    startIntro(getStageIntroLabel(startStage), st.introBg);
+    playMusic(st.music);
+    return true;
+}
+
+function exitPracticeToTitle() {
+    practiceMode = false;
+    practiceRun = null;
+    document.getElementById("playtestPanel").hidden = true;
+    stopMusic();
+    resetAll();
+    savedGame = loadGame();
+    gameState = "start";
+}
+
+let parentFullscreen = false;
+async function toggleGameFullscreen() {
+    const body = document.body;
+    if (parentFullscreen && !document.fullscreenElement) {
+        window.parent.postMessage({ type:"HSL_EXIT_PARENT_FULLSCREEN" }, location.origin);
+        return;
+    }
+    if (body.classList.contains("fit-window")) {
+        body.classList.remove("fit-window");
+        window.parent.postMessage({ type:"HSL_EXIT_FIT_WINDOW" }, location.origin);
+        showGameStatus("Fit-to-window mode ended.", false);
+        updateGameActionBar();
+        return;
+    }
+    try {
+        if (document.fullscreenElement === body) {
+            await document.exitFullscreen();
+        } else {
+            if (!body.requestFullscreen) throw new Error("Fullscreen API unavailable");
+            await body.requestFullscreen();
+        }
+        showGameStatus("Fullscreen is active. Press Esc or select Exit fullscreen to leave.", false);
+    } catch {
+        body.classList.add("fit-window");
+        window.parent.postMessage({ type:"HSL_FIT_WINDOW_REQUEST" }, location.origin);
+        showGameStatus("Browser fullscreen is blocked in this embed. Fit-to-window is active at the game’s 2:1 aspect ratio; use Exit fit-to-window to return.", true);
+    }
+    updateGameActionBar();
+}
+
+function updateGameActionBar() {
+    const saveButton = document.getElementById("saveGameButton");
+    const pauseButton = document.getElementById("pauseGameButton");
+    const fullButton = document.getElementById("fullscreenGameButton");
+    const testButton = document.getElementById("playtestMenuButton");
+    if (!saveButton) return;
+    const saveAvailable = gameState === "playing" || gameState === "paused";
+    saveButton.hidden = !saveAvailable;
+    saveButton.disabled = practiceMode;
+    saveButton.textContent = practiceMode ? "Save Game (Practice Disabled)" : "Save Game";
+    saveButton.title = practiceMode ? "Practice never writes campaign saves." : "Save this act and its latest activated checkpoint.";
+    pauseButton.hidden = gameState !== "playing" && gameState !== "paused";
+    pauseButton.textContent = gameState === "paused" ? "Resume" : "Pause";
+    fullButton.textContent = document.fullscreenElement === document.body || parentFullscreen
+        ? "Exit fullscreen"
+        : document.body.classList.contains("fit-window") ? "Exit fit-to-window" : "Fullscreen";
+    fullButton.setAttribute("aria-label", fullButton.textContent);
+    testButton.hidden = !playtestAvailable || practiceMode || gameState !== "start";
+}
+
+function drawPracticeStatus() {
+    if (!practiceMode) return;
+    ctx.save();
+    ctx.fillStyle = "rgba(12,14,22,.88)";
+    ctx.fillRect(10,H-25,Math.min(W-20,380),20);
+    ctx.strokeStyle = "#FFB04C"; ctx.lineWidth=1; ctx.strokeRect(10,H-25,Math.min(W-20,380),20);
+    ctx.fillStyle = "#FFF0D2"; ctx.font = "bold 10px Arial"; ctx.textAlign="left";
+    ctx.fillText("PRACTICE ONLY — NO CAMPAIGN SAVES OR SCORES",18,H-11);
+    ctx.restore();
+}
+
 function finishCampaignStage() {
+    if (practiceMode) {
+        if (currentLevel >= (practiceRun?.endStage || currentLevel)) {
+            gameState = "practicecomplete";
+            playSfx('win', 0.5);
+        } else {
+            gameState = "levelclear";
+        }
+        return;
+    }
     levelScores[currentLevel] = Math.max(0, lynx.score - getPrevStagesScoreSum(currentLevel));
     if (currentLevel < STAGES.length) {
         gameState = "levelclear";
@@ -5308,7 +5518,7 @@ function drawPauseMenu() {
     ctx.fillStyle = "rgba(0,0,0,0.62)";
     ctx.fillRect(0, 0, W, H);
 
-    let pw=340, ph=268, px=W/2-pw/2, py=H/2-ph/2;
+    let pw=370, ph=324, px=W/2-pw/2, py=H/2-ph/2;
     ctx.fillStyle = "rgba(20,10,5,0.94)";
     ctx.beginPath(); ctx.roundRect(px,py,pw,ph,16); ctx.fill();
     ctx.strokeStyle = "#FF8C00"; ctx.lineWidth = 3;
@@ -5331,7 +5541,7 @@ function drawPauseMenu() {
         +" "+difficulty.toUpperCase(), W/2, py+96);
 
     PAUSE_ITEMS.forEach((item, i) => {
-        let iy = py + 112 + i * 50;
+        let iy = py + 110 + i * 46;
         let iw = pw-56, ix = W/2-iw/2;
         let isHov = pauseHover === i;
 
@@ -5343,17 +5553,18 @@ function drawPauseMenu() {
 
         ctx.fillStyle = isHov ? "white" : "rgba(255,255,255,0.82)";
         ctx.font = isHov ? "bold 16px Arial" : "16px Arial";
-        ctx.fillText(item.label, W/2, iy+24);
+        let label = item.key === "save" && practiceMode ? "Practice only — no campaign save" : item.label;
+        ctx.fillText(label, W/2, iy+24);
     });
 
-    ctx.fillStyle = "rgba(255,255,255,0.28)"; ctx.font = "11px Arial";
-    ctx.fillText("ESC / P = resume   ↑↓ = navigate   ENTER = select", W/2, py+ph-12);
+    ctx.fillStyle = "rgba(255,255,255,0.55)"; ctx.font = "10px Arial";
+    ctx.fillText("ESC / P = resume  •  ↑↓ + ENTER = choose", W/2, py+ph-12);
     ctx.textAlign = "left";
 }
 
 function getPauseItemRect(i) {
-    let pw=340, ph=268, px=W/2-pw/2, py=H/2-ph/2;
-    let iw=pw-56, ix=W/2-iw/2, iy=py+112+i*50;
+    let pw=370, ph=324, px=W/2-pw/2, py=H/2-ph/2;
+    let iw=pw-56, ix=W/2-iw/2, iy=py+110+i*46;
     return {x:ix, y:iy, w:iw, h:38};
 }
 
@@ -5361,13 +5572,16 @@ function activatePauseItem(key) {
     if (key==="resume") {
         gameState = _prevState;
         playSfx('coin', 0.3);
+    } else if (key==="save") {
+        saveCampaignManually();
     } else if (key==="restart") {
         let st = getStage(currentLevel);
         if (currentLevel === 1) resetAll();
         else loadStage(currentLevel);
         startIntro(getStageIntroLabel(currentLevel), st.introBg);
     } else if (key==="menu") {
-        stopMusic(); resetAll(); gameState="start";
+        if (practiceMode) exitPracticeToTitle();
+        else { stopMusic(); resetAll(); gameState="start"; savedGame=loadGame(); }
     }
 }
 
@@ -5736,6 +5950,18 @@ function drawGame(timestamp) {
             drawRouteMap(st.world, nextSt.world, 0, 12);
             drawOverlay("✅  "+st.code+" CLEAR!","#00EE55","Score: "+lynx.score+"  •  HP: "+"❤️".repeat(lynx.hp)+"  •  Coins: 🪙"+lynx.coins,"SPACE  →  "+nextSt.code+" "+nextSt.name+" ("+nextSt.worldName+")");
 
+        } else if(gameState==="practicecomplete"){
+            ctx.fillStyle="#111421";ctx.fillRect(0,0,W,H);
+            drawRouteMap(getStage(currentLevel).world,getStage(currentLevel).world,0,10);
+            ctx.fillStyle="rgba(8,12,20,.88)";ctx.fillRect(95,130,610,175);
+            ctx.strokeStyle="#FFB04C";ctx.lineWidth=3;ctx.strokeRect(95,130,610,175);
+            ctx.textAlign="center";
+            ctx.fillStyle="#FFB04C";ctx.font="bold 29px Arial";ctx.fillText("PRACTICE RUN COMPLETE",W/2,178);
+            ctx.fillStyle="#FFF4DC";ctx.font="bold 16px Arial";ctx.fillText(practiceRun?.label || "Practice run",W/2,212);
+            ctx.fillStyle="#D5D8E2";ctx.font="13px Arial";ctx.fillText("No campaign save, ability unlock, or leaderboard score was recorded.",W/2,240);
+            ctx.fillStyle="#7FE0D2";ctx.font="bold 14px Arial";ctx.fillText("SPACE / TAP — RETURN TO TITLE AND CONTINUE YOUR CAMPAIGN",W/2,277);
+            ctx.textAlign="left";
+
         } else if(gameState==="win"){
             let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#041018");sky.addColorStop(1,"#071527");
             ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
@@ -5769,6 +5995,8 @@ function drawGame(timestamp) {
         }
     }
 
+    if (practiceMode) drawPracticeStatus();
+    updateGameActionBar();
     requestAnimationFrame(drawGame);
 }
 
@@ -5845,6 +6073,19 @@ function continueFromSave(){
     lynx.airDashUnlocked = Boolean(sg.airDashUnlocked);
     lynx.groundSlamUnlocked = Boolean(sg.groundSlamUnlocked);
     let st = getStage(targetStage);
+    const resume = sg.checkpointResume;
+    if (resume && resume.stageId === targetStage && resume.active && Number.isFinite(resume.x)) {
+        checkpoint.x = Math.max(80, Math.min(st.len - lynx.width, resume.x));
+        checkpoint.active = true;
+        checkpoint.respawnHp = Math.max(1, Number(resume.hp) || lynx.hp);
+        checkpoint.dashUnlocked = Boolean(resume.dashUnlocked || lynx.dashUnlocked);
+        routeCheckpoints.forEach(flag => { if (flag.x <= checkpoint.x) flag.active = true; });
+        respawnAtCheckpoint();
+        lynx.score = sg.score || 0;
+        lynx.coins = sg.coins || 0;
+        lynx.airDashUnlocked = Boolean(sg.airDashUnlocked);
+        lynx.groundSlamUnlocked = Boolean(sg.groundSlamUnlocked);
+    }
     const pending = sg.pendingTransition;
     if (pending && pending.nextStageId === targetStage &&
         pending.toWorld === st.world && pending.fromWorld === st.world-1) {
@@ -5872,7 +6113,11 @@ try {
 //  INPUT
 // ═══════════════════════════════════════════════════════════════
 function handleSpaceAction() {
-    if (gameState === "start" || gameState === "gameover") {
+    if (gameState === "practicecomplete") {
+        exitPracticeToTitle();
+    } else if (gameState === "gameover" && practiceMode && practiceRun) {
+        startPracticeRun(currentLevel, practiceRun.endStage, practiceRun.label);
+    } else if (gameState === "start" || gameState === "gameover") {
         resetAll();
         let st = getStage(1);
         playMusic(st.music);
@@ -5900,6 +6145,11 @@ function handleSpaceAction() {
 }
 
 document.addEventListener("keydown",function(e){
+    if (playtestAvailable && !document.getElementById("playtestPanel").hidden && e.code === "Escape") {
+        e.preventDefault();
+        document.getElementById("playtestPanel").hidden = true;
+        return;
+    }
     if(gameState==="cutscene" && (e.code==="Space"||e.code==="Enter"||e.code==="Escape")){
         e.preventDefault();
         if(!e.repeat) finishWorldCutscene();
@@ -5914,6 +6164,16 @@ document.addEventListener("keydown",function(e){
             gameState=_prevState;
             playSfx('coin',0.3);
         }
+        return;
+    }
+    if(e.code==="KeyF"){
+        e.preventDefault();
+        if(!e.repeat) void toggleGameFullscreen();
+        return;
+    }
+    if(e.code==="KeyS"){
+        e.preventDefault();
+        if(!e.repeat) saveCampaignManually();
         return;
     }
     if(gameState==="paused"){
@@ -5964,6 +6224,10 @@ canvas.addEventListener("click",function(e){
     let mx=(e.clientX-rect.left)*scaleX;
     let my=(e.clientY-rect.top)*scaleY;
 
+    if(gameState==="practicecomplete"){
+        exitPracticeToTitle();
+        return;
+    }
     if(gameState==="cutscene"){
         finishWorldCutscene();
         return;
@@ -6034,6 +6298,42 @@ bindTouchControls();
 if ('ontouchstart' in window) {
     document.getElementById('touchControls').style.display='flex';
 }
+
+document.getElementById("saveGameButton").addEventListener("click", saveCampaignManually);
+document.getElementById("pauseGameButton").addEventListener("click", () => {
+    if (gameState === "playing") { _prevState="playing"; gameState="paused"; pauseHover=0; }
+    else if (gameState === "paused") gameState=_prevState;
+});
+document.getElementById("fullscreenGameButton").addEventListener("click", () => void toggleGameFullscreen());
+document.getElementById("playtestMenuButton").hidden = !playtestAvailable;
+document.getElementById("playtestMenuButton").addEventListener("click", () => {
+    if (playtestAvailable && gameState === "start" && !practiceMode) document.getElementById("playtestPanel").hidden = false;
+});
+document.getElementById("closePlaytestMenu").addEventListener("click", () => {
+    document.getElementById("playtestPanel").hidden = true;
+});
+document.querySelectorAll("[data-practice-start]").forEach(button => {
+    button.addEventListener("click", () => {
+        const start = Number(button.getAttribute("data-practice-start"));
+        const end = Number(button.getAttribute("data-practice-end"));
+        if (playtestAvailable && startPracticeRun(start, end)) showGameStatus(`Practice run started: Acts ${getStage(start).code}–${getStage(end).code}. Campaign saves and scores are disabled.`, false);
+    });
+});
+document.addEventListener("fullscreenchange", () => {
+    if (document.fullscreenElement !== document.body) {
+        parentFullscreen = false;
+        if (!document.body.classList.contains("fit-window")) showGameStatus("Fullscreen ended.", false);
+    }
+    updateGameActionBar();
+});
+window.addEventListener("message", event => {
+    if (event.origin !== location.origin || event.source !== window.parent) return;
+    if (event.data?.type === "HSL_PARENT_FULLSCREEN_STATE") {
+        parentFullscreen = Boolean(event.data.active);
+        updateGameActionBar();
+    }
+});
+updateGameActionBar();
 
 // Lightweight inspection handle for verification
 window.__HSL__ = {
@@ -6140,7 +6440,8 @@ window.__HSL__ = {
     setCalderaState(state,timer) { calderaBoss.active=true;calderaBoss.state=state;if(typeof timer==="number")calderaBoss.timer=timer; },
     setMechaState(state,timer) { mechBoss.active=true;mechBoss.state=state;if(typeof timer==="number")mechBoss.timer=timer; },
     setDifficulty(value) { if(["easy","normal","hard"].includes(value))difficulty=value; },
-    saveGame() { saveGame(); },
+    saveGame() { return saveGame(); },
+    getPracticeState() { return { enabled:playtestAvailable, active:practiceMode, run:practiceRun ? {...practiceRun} : null }; },
     getSave() { return loadGame(); },
 };
 </script>
