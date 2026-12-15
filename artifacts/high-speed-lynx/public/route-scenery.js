@@ -10,7 +10,7 @@
     2: ["#5E7D9C", "#4A6784", "#3A536C", "#9DBAD3", "#C9DCEB"],
     3: ["#3A2450", "#2C1B40", "#201432", "#8A3F86", "#B96AB0"],
     4: ["#5A2A20", "#46201A", "#331612", "#A4492A", "#D77A3E"],
-    5: ["#1C3248", "#152739", "#0F1D2B", "#2F7A8C", "#6FC3CF"]
+    5: ["#293640", "#202C35", "#19242C", "#9A7458", "#D9B078"]
   };
   // kind per sector, names per act
   var ACTS = {
@@ -26,10 +26,10 @@
     10: [["forge", "Cinder Smelter"], ["observatory", "Ash Seismograph"], ["bridge", "Basalt Causeway"], ["relay", "Vent Monitor"]],
     11: [["forge", "Deep Foundry"], ["aqueduct", "Magma Flume"], ["gate", "Ember Portal"], ["forge", "Slag Works"]],
     12: [["observatory", "Rim Station"], ["bridge", "Crater Span"], ["forge", "Crucible Hall"], ["keep", "Caldera Bastion"]],
-    13: [["metro", "Grid Avenue Line"], ["canal", "Lowtide Canal"], ["tower", "Night Market"], ["relay", "Signal Block"]],
-    14: [["tower", "Water Tower Row"], ["relay", "Pirate Antenna"], ["metro", "Overpass Rail"], ["bridge", "Skyway Link"]],
-    15: [["forge", "Mech Assembly"], ["canal", "Coolant Channel"], ["relay", "Command Relay"], ["keep", "Hangar Keep"]],
-    16: [["bridge", "Evacuation Bridge"], ["metro", "Final Express"], ["canal", "Harbor Lock"], ["observatory", "Dawn Lighthouse"]]
+    13: [["night_market", "Amber Night Market"], ["tram", "Rainline Tram"], ["market", "Canopy Walk"], ["signal", "Lantern Signal"]],
+    14: [["balcony", "Rain-Slick Balconies"], ["water_tower", "Water Tower Row"], ["stairwell", "Roof Stairwell"], ["bridge", "Skyway Link"]],
+    15: [["mech_plaza", "Assembly Plaza"], ["coolant", "Coolant Channel"], ["searchlights", "Command Searchlights"], ["hangar", "Hangar Keep"]],
+    16: [["evac_bridge", "Evacuation Bridge"], ["emergency", "Emergency Line"], ["harbor", "Harbor Lock"], ["dawn", "Dawn Lighthouse"]]
   };
 
   function R(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
@@ -114,6 +114,112 @@
       for (var i = 0; i < 6; i++) R(c, x - 55 + i * 20, 152, 10, 8, p[1]);
       for (var j = 0; j < 3; j++) R(c, x - 22 + j * 17, 110, 10, 8, p[2]);
       R(c, x - 6, 130, 12, 18, (f >> 5) % 2 ? p[4] : p[3]); R(c, x - 12, 200, 24, 30, p[0]);
+    },
+    night_market: function (c, x, p, f) {
+      R(c, x - 78, 176, 156, 54, "#382D38");
+      R(c, x - 84, 166, 168, 12, "#774936");
+      R(c, x - 78, 174, 156, 4, "#F4B85F");
+      R(c, x - 62, 188, 44, 34, "#201D2A"); R(c, x + 18, 188, 44, 34, "#201D2A");
+      R(c, x - 56, 194, 32, 21, "#F0A852"); R(c, x + 24, 194, 32, 21, "#E28D45");
+      R(c, x - 72, 158, 144, 7, (f >> 5) % 2 ? "#D58A4B" : "#B56D43");
+      for (var i = 0; i < 7; i++) R(c, x - 72 + i * 24, 158, 12, 7, i % 2 ? "#E2A65A" : "#9A5540");
+      R(c, x - 18, 138, 36, 16, "#282434"); R(c, x - 14, 142, 28, 2, "#FFD18A");
+    },
+    tram: function (c, x, p, f) {
+      R(c, x - 108, 174, 216, 5, "#394451");
+      for (var i = 0; i < 5; i++) R(c, x - 92 + i * 46, 179, 5, 50, "#34414D");
+      var tx = ((f * 0.38) % 220) - 110;
+      R(c, x + tx, 157, 64, 19, "#4A4750"); R(c, x + tx + 5, 161, 9, 8, "#F1B769");
+      R(c, x + tx + 18, 161, 10, 8, "#F1B769"); R(c, x + tx + 34, 161, 10, 8, "#DB9256");
+      R(c, x + tx + 3, 175, 57, 2, "#D2A06A");
+    },
+    market: function (c, x, p, f) {
+      R(c, x - 70, 201, 140, 7, "#4B3A40");
+      R(c, x - 65, 170, 7, 33, "#54414A"); R(c, x + 58, 170, 7, 33, "#54414A");
+      R(c, x - 72, 164, 144, 9, (f >> 6) % 2 ? "#C98253" : "#A85E49");
+      for (var i = 0; i < 6; i++) R(c, x - 68 + i * 24, 173, 12, 4, "#E7A75F");
+      R(c, x - 50, 188, 100, 4, "#F3C076");
+      R(c, x - 44, 192, 3, 10, "#D9904E"); R(c, x + 41, 192, 3, 10, "#D9904E");
+    },
+    signal: function (c, x, p, f) {
+      R(c, x - 3, 128, 6, 102, "#4B4650");
+      R(c, x - 28, 150, 56, 6, "#59505A");
+      R(c, x - 25, 138, 50, 12, "#312D37");
+      R(c, x - 20, 141, 8, 6, "#FFBF69");
+      R(c, x - 5, 141, 8, 6, (f >> 5) % 2 ? "#F4D9A4" : "#C37D4F");
+      R(c, x + 10, 141, 8, 6, "#E8A44E");
+    },
+    balcony: function (c, x, p, f) {
+      R(c, x - 74, 143, 148, 87, "#172535"); R(c, x - 65, 151, 130, 8, "#35444D");
+      R(c, x - 58, 171, 34, 38, "#253039"); R(c, x + 24, 171, 34, 38, "#253039");
+      R(c, x - 54, 177, 26, 27, "#E0A86C"); R(c, x + 28, 177, 26, 27, "#B77D5A");
+      R(c, x - 78, 207, 156, 5, "#73808A");
+      for (var i = 0; i < 8; i++) R(c, x - 72 + i * 20, 197, 3, 15, "#697781");
+      R(c, x - 76, 194, 152, 4, "#A7A6A0");
+      if ((f >> 6) % 3 === 0) R(c, x - 7, 181, 14, 8, "#DAB47B");
+    },
+    water_tower: function (c, x, p) {
+      R(c, x - 48, 154, 96, 34, "#263440"); R(c, x - 55, 150, 110, 9, "#56616A");
+      R(c, x - 36, 188, 6, 42, "#52606A"); R(c, x + 30, 188, 6, 42, "#52606A");
+      R(c, x - 31, 164, 62, 3, "#89A0A6"); R(c, x - 28, 174, 56, 2, "#DDA66B");
+      R(c, x - 4, 129, 8, 21, "#434C57"); R(c, x - 20, 130, 40, 4, "#6C7378");
+    },
+    stairwell: function (c, x, p) {
+      R(c, x - 68, 224, 136, 6, "#4B5159");
+      for (var i = 0; i < 7; i++) R(c, x - 66 + i * 18, 222 - i * 11, 20, 5, "#66727A");
+      R(c, x - 67, 144, 5, 80, "#39444C"); R(c, x + 61, 144, 5, 80, "#39444C");
+      R(c, x - 20, 137, 40, 6, "#9A7861"); R(c, x - 8, 171, 16, 3, "#DAA46F");
+    },
+    mech_plaza: function (c, x, p, f) {
+      R(c, x - 88, 165, 176, 65, "#222C39"); R(c, x - 98, 156, 196, 10, "#56636D");
+      R(c, x - 76, 174, 14, 56, "#65717A"); R(c, x + 62, 174, 14, 56, "#65717A");
+      R(c, x - 48, 183, 96, 35, "#141D29"); R(c, x - 40, 187, 80, 4, "#E5AA61");
+      R(c, x - 15, 198, 30, 18, "#3A4650"); R(c, x - 7, 201, 14, 8, (f >> 5) % 2 ? "#FFCF75" : "#E0834D");
+      R(c, x - 106, 226, 18, 4, "#DF9F57"); R(c, x + 88, 226, 18, 4, "#DF9F57");
+    },
+    coolant: function (c, x, p, f) {
+      R(c, x - 104, 205, 208, 18, "#172D39"); R(c, x - 104, 201, 208, 4, "#64777D");
+      for (var i = 0; i < 8; i++) R(c, x - 96 + i * 27 + ((f >> 3) % 9), 209, 12, 2, "#D6A45E");
+      R(c, x - 82, 174, 18, 27, "#36434A"); R(c, x + 61, 167, 20, 34, "#36434A");
+      R(c, x - 64, 184, 128, 4, "#9A7253");
+    },
+    searchlights: function (c, x, p, f) {
+      R(c, x - 60, 224, 120, 6, "#454B54");
+      R(c, x - 42, 151, 8, 73, "#5A626B"); R(c, x + 34, 151, 8, 73, "#5A626B");
+      var drift = Math.sin(f * 0.02) * 18;
+      c.fillStyle = "rgba(255,207,132,0.09)";
+      c.beginPath(); c.moveTo(x - 38, 154); c.lineTo(x - 92 + drift, 102); c.lineTo(x - 8 + drift, 102); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(x + 38, 154); c.lineTo(x + 14 - drift, 102); c.lineTo(x + 98 - drift, 102); c.closePath(); c.fill();
+      R(c, x - 46, 147, 16, 6, "#F6C77E"); R(c, x + 30, 147, 16, 6, "#F6C77E");
+    },
+    hangar: function (c, x, p) {
+      R(c, x - 80, 165, 160, 65, "#1F2935"); R(c, x - 92, 156, 184, 10, "#505B64");
+      for (var i = 0; i < 5; i++) R(c, x - 64 + i * 32, 169, 16, 5, i % 2 ? "#DCA260" : "#879096");
+      R(c, x - 45, 187, 90, 43, "#131C27"); R(c, x - 34, 196, 68, 34, "#8A654C");
+      R(c, x - 26, 200, 52, 30, "#25313A");
+    },
+    evac_bridge: function (c, x, p, f) {
+      R(c, x - 104, 206, 208, 8, "#5A6064"); R(c, x - 88, 148, 10, 82, "#49525A"); R(c, x + 78, 148, 10, 82, "#49525A");
+      for (var i = 0; i < 9; i++) R(c, x - 74 + i * 18, 183 + Math.abs(i - 4) * 4, 3, 34, "#7A8080");
+      R(c, x - 48, 193, 34, 8, "#E7A64E"); R(c, x + 14, 193, 34, 8, "#E7A64E");
+      R(c, x - 31, 172, 62, 12, "#262D35"); R(c, x - 24, 176, 48, 3, "#FFD079");
+      R(c, x - 11, 181, 22, 2, "#F5E8CC");
+    },
+    emergency: function (c, x, p, f) {
+      R(c, x - 60, 225, 120, 5, "#4C5257");
+      R(c, x - 4, 128, 8, 97, "#56616A"); R(c, x - 32, 145, 64, 8, "#353D46");
+      var pulse = (f >> 4) % 2;
+      R(c, x - 28, 137, 18, 9, pulse ? "#FF6B59" : "#A84A48");
+      R(c, x + 10, 137, 18, 9, pulse ? "#A84A48" : "#FF6B59");
+      R(c, x - 36, 184, 72, 24, "#242C34");
+      R(c, x - 29, 190, 58, 4, "#D49A5D");
+    },
+    dawn: function (c, x, p, f) {
+      R(c, x - 34, 156, 68, 74, "#35424A"); R(c, x - 48, 148, 96, 10, "#6E7779");
+      R(c, x - 24, 128, 48, 20, "#4C5B62"); R(c, x - 5, 117, 10, 11, "#D6A66B");
+      R(c, x - 12, 176, 24, 36, "#16232B");
+      var pulse = (f >> 4) % 2;
+      R(c, x - 42, 137, 84, 4, pulse ? "#F2C27C" : "#BF8258");
     }
   };
 
@@ -142,5 +248,81 @@
     }
     ctx.restore();
   }
-  window.HSLRouteScenery = { draw: draw, sectors: ACTS };
+
+  function drawNightfall(ctx, stage, cameraX, frameCount) {
+    if (!ctx || !stage || stage.world !== 5) return;
+    var W = ctx.canvas ? ctx.canvas.width : 800;
+    var f = frameCount | 0;
+    var offset = -cameraX * 0.78;
+    ctx.save();
+    ctx.lineCap = "round";
+    if (stage.id === 13) {
+      // Amber shops and low street lamps make the market read at the start of the run.
+      for (var i = -2; i < 8; i++) {
+        var x = ((i * 156 + offset) % (W + 180) + W + 180) % (W + 180) - 80;
+        R(ctx, x, 258, 132, 85, i % 2 ? "#292631" : "#302A32");
+        R(ctx, x + 8, 272, 116, 6, "#68433C");
+        R(ctx, x + 13, 282, 38, 36, "#181C24"); R(ctx, x + 62, 282, 54, 36, "#171C25");
+        R(ctx, x + 16, 287, 32, 24, "#D48D4E"); R(ctx, x + 67, 287, 44, 24, "#E3A45D");
+        R(ctx, x + 5, 262, 122, 10, "#B46546");
+        for (var aw = 0; aw < 6; aw++) R(ctx, x + 7 + aw * 20, 272, 10, 8, aw % 2 ? "#D39156" : "#9D5745");
+        R(ctx, x + 48, 250, 42, 10, "#211F29"); R(ctx, x + 53, 253, 32, 2, "#F3C27A");
+        R(ctx, x + 133, 236, 4, 106, "#56515A"); R(ctx, x + 124, 244, 22, 3, "#D5A06A");
+        R(ctx, x + 128, 245, 8, 9, "#FFD18A");
+        for (var r = 0; r < 5; r++) {
+          ctx.globalAlpha = 0.14 + r * 0.015;
+          R(ctx, x + 8 + r * 24 + ((f >> 3) % 7), 356, 18, 2, "#E0A763");
+        }
+        ctx.globalAlpha = 1;
+      }
+    } else if (stage.id === 14) {
+      // Rooftop parapets, visible stair flights, occupied-looking balconies, and rain glints.
+      for (var j = -1; j < 8; j++) {
+        var bx = ((j * 174 + offset) % (W + 210) + W + 210) % (W + 210) - 100;
+        var top = 244 + (j % 3) * 14;
+        R(ctx, bx, top, 142, 9, "#59616A"); R(ctx, bx + 11, top - 34, 5, 34, "#474F58");
+        R(ctx, bx + 16, top - 34, 62, 4, "#77797A");
+        for (var rail = 0; rail < 5; rail++) R(ctx, bx + 18 + rail * 13, top - 31, 2, 25, "#68737B");
+        R(ctx, bx + 88, top - 22, 42, 19, "#1A222A"); R(ctx, bx + 94, top - 17, 30, 12, "#D4A56C");
+        R(ctx, bx + 84, top - 25, 50, 4, "#A78567");
+        for (var step = 0; step < 6; step++) R(ctx, bx + 4 + step * 8, top - 6 - step * 7, 12, 3, "#7A8185");
+        R(ctx, bx + 16, top - 49, 16, 12, "#171E27"); R(ctx, bx + 20, top - 46, 8, 7, "#D7A86F");
+      }
+      for (var rain = 0; rain < 16; rain++) {
+        var rx = (rain * 71 + f * 2) % W, ry = 220 + (rain * 29 % 108);
+        ctx.strokeStyle = "rgba(185,205,214,0.34)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 8); ctx.stroke();
+      }
+    } else if (stage.id === 15) {
+      // Hard-lit arena geometry; keep the boss silhouette and telegraphs unobstructed.
+      R(ctx, 0, 320, W, 30, "#1A222D");
+      for (var p = 0; p < 5; p++) {
+        var px = ((p * 212 + offset * 0.56) % (W + 250) + W + 250) % (W + 250) - 120;
+        R(ctx, px, 170, 16, 150, "#333D47"); R(ctx, px + 5, 178, 6, 130, "#66717A");
+        R(ctx, px - 18, 166, 52, 6, "#D2A261");
+        ctx.fillStyle = "rgba(245,189,112,0.075)";
+        ctx.beginPath(); ctx.moveTo(px - 8, 170); ctx.lineTo(px - 72, 316); ctx.lineTo(px + 105, 316); ctx.closePath(); ctx.fill();
+      }
+      for (var mark = 0; mark < 7; mark++) {
+        var mx = ((mark * 139 + offset) % (W + 140) + W + 140) % (W + 140) - 70;
+        R(ctx, mx, 345, 54, 3, mark % 2 ? "#9A6847" : "#DDA45F");
+      }
+    } else {
+      // Evacuation route with amber wayfinding and alternating emergency beacons.
+      for (var e = -1; e < 7; e++) {
+        var ex = ((e * 184 + offset) % (W + 220) + W + 220) % (W + 220) - 100;
+        R(ctx, ex, 248, 6, 96, "#535D65"); R(ctx, ex - 10, 256, 26, 4, "#C68D57");
+        R(ctx, ex - 7, 259, 20, 12, (e + (f >> 5)) % 2 ? "#E36157" : "#B24D4C");
+        R(ctx, ex + 32, 282, 66, 30, "#212932"); R(ctx, ex + 37, 287, 56, 3, "#D3A063");
+        R(ctx, ex + 40, 293, 15, 3, "#F1C37B"); R(ctx, ex + 61, 293, 24, 3, "#F1C37B");
+        R(ctx, ex + 104, 324, 52, 4, "#8C634A");
+        for (var stripe = 0; stripe < 4; stripe++) R(ctx, ex + 105 + stripe * 13, 316, 7, 8, "#D99A50");
+        ctx.globalAlpha = 0.18;
+        R(ctx, ex - 23, 352, 54, 2, "#E16A57");
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.restore();
+  }
+  window.HSLRouteScenery = { draw: draw, drawNightfall: drawNightfall, sectors: ACTS };
 })();

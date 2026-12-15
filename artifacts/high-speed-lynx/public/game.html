@@ -705,10 +705,10 @@ const STAGES = [
     { id:10, world:4, worldName:"Volcano",        code:"4.1", name:"Ash Ridge",        len:22000, accent:"#FF6B24", introBg:"#7A2412", music:"desert",   checkpointX:11000 },
     { id:11, world:4, worldName:"Volcano",        code:"4.2", name:"Ember Caverns",    len:22000, accent:"#FF3B19", introBg:"#54140E", music:"desert",   checkpointX:11000 },
     { id:12, world:4, worldName:"Volcano",        code:"4.3", name:"The Caldera",      len:17600, accent:"#FF2E14", introBg:"#3D0C0C", music:"desert",   checkpointX:15200, bossX:16100, lockX:17160, bossType:"caldera" },
-    { id:13, world:5, worldName:"Nightfall City", code:"5.1", name:"Street Grid",      len:23000, accent:"#00E5FF", introBg:"#071527", music:"city",     checkpointX:11500 },
-    { id:14, world:5, worldName:"Nightfall City", code:"5.2", name:"Rooftop Breakout", len:24000, accent:"#FF38B8", introBg:"#160A2B", music:"city",     checkpointX:12000 },
-    { id:15, world:5, worldName:"Nightfall City", code:"5.3", name:"Mecha Showdown",   len:18200, accent:"#FF4C76", introBg:"#230A20", music:"city",     checkpointX:16100, bossX:16850, lockX:17800, bossType:"mecha" },
-    { id:16, world:5, worldName:"Nightfall City", code:"5.4", name:"Last Run",         len:18000, accent:"#00FFD1", introBg:"#071A24", music:"city",     checkpointX:8800 },
+    { id:13, world:5, worldName:"Nightfall City", code:"5.1", name:"Street Grid",      len:23000, accent:"#D7A35C", introBg:"#101A26", music:"city",     checkpointX:11500 },
+    { id:14, world:5, worldName:"Nightfall City", code:"5.2", name:"Rooftop Breakout", len:24000, accent:"#C1B7A7", introBg:"#111923", music:"city",     checkpointX:12000 },
+    { id:15, world:5, worldName:"Nightfall City", code:"5.3", name:"Mecha Showdown",   len:18200, accent:"#E59D5F", introBg:"#24191A", music:"city",     checkpointX:16100, bossX:16850, lockX:17800, bossType:"mecha" },
+    { id:16, world:5, worldName:"Nightfall City", code:"5.4", name:"Last Run",         len:18000, accent:"#D96E5C", introBg:"#141B23", music:"city",     checkpointX:8800 },
 ];
 function getStage(n) {
     let idx = Math.max(1, Math.min(STAGES.length, n || currentLevel)) - 1;
@@ -1740,10 +1740,10 @@ let cutsceneState = {
 };
 
 function getWorldCutsceneMeta(fromWorld, toWorld) {
-    if (fromWorld === 1 && toWorld === 2) return { id:"1-2", title:"DUNES TO FOOTHILLS", subtitle:"Leaving the Sunbaked Desert for the Alpine Peaks" };
-    if (fromWorld === 2 && toWorld === 3) return { id:"2-3", title:"RIDGE TO SKYLINE", subtitle:"Descending from Eagle's Peak toward Neon City" };
-    if (fromWorld === 3 && toWorld === 4) return { id:"3-4", title:"NEON TO ASH", subtitle:"Crossing the City Border into the Volcanic Approach" };
-    return { id:"4-5", title:"EMBER TO NIGHTFALL", subtitle:"Emerging from the Lava Caves into Nightfall City" };
+    if (fromWorld === 1 && toWorld === 2) return { id:"1-2", title:"DUNES TO FOOTHILLS", subtitle:"Speed leaves the Sunbaked Desert for the Alpine Peaks" };
+    if (fromWorld === 2 && toWorld === 3) return { id:"2-3", title:"RIDGE TO SKYLINE", subtitle:"Speed descends from Eagle's Peak toward Neon City" };
+    if (fromWorld === 3 && toWorld === 4) return { id:"3-4", title:"NEON TO ASH", subtitle:"Speed crosses the City Border into the Volcanic Approach" };
+    return { id:"4-5", title:"EMBER TO NIGHTFALL", subtitle:"Speed emerges from the Lava Caves into Nightfall City" };
 }
 
 function startWorldCutscene(fromWorld, toWorld, nextStageId) {
@@ -1961,19 +1961,26 @@ function drawWorldCutscene() {
         for (let i = 0; i < 9; i++) {
             let bx = 310 + i * 58 - p * 90;
             let bh = 85 + ((i * 41) % 115);
-            ctx.fillStyle = i % 2 ? "#0D1E38" : "#141536";
+            ctx.fillStyle = i % 2 ? "#112237" : "#1B2937";
             ctx.fillRect(bx, groundY - bh, 44, bh);
-            ctx.fillStyle = i % 2 ? "#00E5FF" : "#FF38B8";
+            ctx.fillStyle = i % 2 ? "#DDAA6A" : "#C17B55";
             for (let wy = groundY - bh + 14; wy < groundY - 12; wy += 20) ctx.fillRect(bx + 10, wy, 22, 4);
+            ctx.fillStyle = "#9D694B";ctx.fillRect(bx-4,groundY-bh+7,52,4);
         }
         // Obsidian cave mouth framing the left side
         ctx.fillStyle = "#261214";
         ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(290 - p*140, 0); ctx.quadraticCurveTo(180 - p*140, 195, 250 - p*140, groundY); ctx.lineTo(0, groundY); ctx.closePath(); ctx.fill();
-        // Ground shifting from magma-lit rock to Nightfall cyan street
+        // Ground shifts from magma-lit rock to rain-dark Nightfall asphalt.
         let gGrad = ctx.createLinearGradient(0, 0, W, 0);
-        gGrad.addColorStop(0, "#4B1914"); gGrad.addColorStop(Math.max(0.1, 0.55 - p*0.4), "#212036"); gGrad.addColorStop(1, "#111A2A");
+        gGrad.addColorStop(0, "#4B1914"); gGrad.addColorStop(Math.max(0.1, 0.55 - p*0.4), "#26252C"); gGrad.addColorStop(1, "#141E29");
         ctx.fillStyle = gGrad; ctx.fillRect(0, groundY, W, H - groundY);
-        ctx.fillStyle = "#00E5FF"; ctx.fillRect(Math.max(0, 260 - p*220), groundY, W, 4);
+        ctx.fillStyle = "#A87854"; ctx.fillRect(Math.max(0, 260 - p*220), groundY, W, 4);
+        for(let i=0;i<6;i++){
+            let lx=420+i*72-p*125;
+            ctx.fillStyle="#342D32";ctx.fillRect(lx,groundY-38,5,38);
+            ctx.fillStyle="#D9A96C";ctx.beginPath();ctx.arc(lx+2,groundY-41,4,0,Math.PI*2);ctx.fill();
+            ctx.fillStyle="rgba(218,164,100,.08)";ctx.beginPath();ctx.moveTo(lx-2,groundY-41);ctx.lineTo(lx-36,groundY);ctx.lineTo(lx+40,groundY);ctx.closePath();ctx.fill();
+        }
     }
 
     // Lynx actively running across the transition scene
@@ -3245,6 +3252,10 @@ function drawDesertObj(o) {
         ctx.fillRect(7, 6 + Math.max(0, gait), 4, 5);
         ctx.restore();
         if (windup) {
+            let arrowY=o.y+o.h+4, arrowStart=sx+o.w/2+facing*14, arrowEnd=arrowStart+facing*30;
+            ctx.strokeStyle="rgba(255,221,90,.9)";ctx.lineWidth=2;ctx.beginPath();
+            ctx.moveTo(arrowStart,arrowY);ctx.lineTo(arrowEnd,arrowY);
+            ctx.moveTo(arrowEnd-facing*6,arrowY-4);ctx.lineTo(arrowEnd,arrowY);ctx.lineTo(arrowEnd-facing*6,arrowY+4);ctx.stroke();
             ctx.fillStyle = "#FFDD44"; ctx.font = "bold 11px Arial"; ctx.textAlign = "center";
             ctx.fillText("CHARGE!", sx + o.w/2, o.y - 6);
             ctx.textAlign = "left";
@@ -4639,14 +4650,34 @@ function finishCampaignStage() {
 
 function drawVolcanoBackdrop() {
     let sky=ctx.createLinearGradient(0,0,0,H);
-    sky.addColorStop(0,"#220B16");sky.addColorStop(0.55,"#7D2414");sky.addColorStop(1,"#F06A21");
+    if(currentLevel===10){sky.addColorStop(0,"#241019");sky.addColorStop(.55,"#78301F");sky.addColorStop(1,"#E46B32");}
+    else if(currentLevel===11){sky.addColorStop(0,"#110E16");sky.addColorStop(.58,"#48232A");sky.addColorStop(1,"#9A3D25");}
+    else{sky.addColorStop(0,"#160B14");sky.addColorStop(.5,"#4D1D20");sky.addColorStop(1,"#CF4A22");}
     ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
     for(let i=0;i<5;i++){
         let x=((i*210-cameraX*0.16)%1200+1200)%1200-180;
-        ctx.fillStyle="rgba(35,15,22,0.72)";
-        ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x+95,145+(i%2)*30);ctx.lineTo(x+210,350);ctx.closePath();ctx.fill();
-        ctx.fillStyle="rgba(255,135,50,0.6)";
-        ctx.beginPath();ctx.moveTo(x+68,205+(i%2)*30);ctx.lineTo(x+95,145+(i%2)*30);ctx.lineTo(x+123,205+(i%2)*30);ctx.closePath();ctx.fill();
+        if(currentLevel===11){
+            // Low cave vaults and teeth-like stalactites give Ember Caverns a closed silhouette.
+            ctx.fillStyle="rgba(25,18,28,.9)";
+            ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x+18,300);ctx.lineTo(x+45,278);ctx.lineTo(x+78,294);ctx.lineTo(x+110,276);ctx.lineTo(x+150,305);ctx.lineTo(x+210,350);ctx.closePath();ctx.fill();
+            for(let tooth=0;tooth<4;tooth++){
+                let tx=x+24+tooth*43,th=18+(tooth%2)*14;
+                ctx.fillStyle="rgba(19,16,24,.92)";ctx.beginPath();ctx.moveTo(tx,0);ctx.lineTo(tx+14,th);ctx.lineTo(tx+28,0);ctx.closePath();ctx.fill();
+            }
+            ctx.fillStyle="rgba(255,119,58,.45)";ctx.fillRect(x+72,306,52,3);
+        }else if(currentLevel===12){
+            // The Caldera's inward-facing rim and central furnace distinguish the final arena.
+            ctx.fillStyle="rgba(31,12,22,.84)";
+            ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x+22,274);ctx.lineTo(x+68,220);ctx.lineTo(x+97,252);ctx.lineTo(x+122,290);ctx.lineTo(x+151,244);ctx.lineTo(x+184,220);ctx.lineTo(x+210,290);ctx.lineTo(x+210,350);ctx.closePath();ctx.fill();
+            ctx.fillStyle="rgba(255,122,48,.52)";ctx.beginPath();ctx.ellipse(x+106,302,48,9,0,0,Math.PI*2);ctx.fill();
+            ctx.fillStyle="rgba(255,204,94,.38)";ctx.fillRect(x+98,250,12,52);
+        }else{
+            // Open Ash Ridge vents and angular basalt shelves.
+            ctx.fillStyle="rgba(35,15,22,0.72)";
+            ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x+56,250);ctx.lineTo(x+95,145+(i%2)*30);ctx.lineTo(x+133,235);ctx.lineTo(x+210,350);ctx.closePath();ctx.fill();
+            ctx.fillStyle="rgba(255,135,50,0.6)";
+            ctx.beginPath();ctx.moveTo(x+68,205+(i%2)*30);ctx.lineTo(x+95,145+(i%2)*30);ctx.lineTo(x+123,205+(i%2)*30);ctx.closePath();ctx.fill();
+        }
     }
     ctx.fillStyle="#3A1714";ctx.fillRect(0,350,W,50);
     ctx.fillStyle="#FF662B";ctx.fillRect(0,350,W,5);
@@ -4668,30 +4699,88 @@ function drawVolcanoPlatform(p) {
 function drawLavaGolem(g) {
     let sx=g.x-cameraX; if(sx<-120||sx>W+120)return;
     let tell=g.state==="windup", slam=g.state==="slam", exposed=g.exposed>0;
-    let crouch=tell?4:slam?-2:Math.sin(frameCount*.07)*1;
-    ctx.fillStyle="#211D23";ctx.fillRect(sx+5,g.y+17+crouch,g.w-10,g.h-17-crouch);
-    ctx.fillStyle="#49343A";ctx.fillRect(sx+1,g.y+21+crouch,g.w-2,30);
-    ctx.fillStyle="#32242B";ctx.fillRect(sx+4,g.y+48,19,16);ctx.fillRect(sx+g.w-23,g.y+48,19,16);
-    ctx.fillStyle="#885246";ctx.fillRect(sx+8,g.y+19+crouch,8,4);ctx.fillRect(sx+g.w-16,g.y+19+crouch,8,4);
-    ctx.fillStyle="#32242B";ctx.fillRect(sx+11,g.y+3+crouch,36,20);
-    ctx.fillStyle="#5A3B3B";ctx.fillRect(sx+16,g.y+8+crouch,26,10);
-    ctx.fillStyle=exposed?"#FFF0A0":tell?"#FFD45D":"#FA592A";
-    ctx.fillRect(sx+19,g.y+11+crouch,5,4);ctx.fillRect(sx+34,g.y+11+crouch,5,4);
-    ctx.fillStyle=exposed?"#FFE77A":"#FF7B28";
-    ctx.fillRect(sx+21,g.y+29,18,18);
-    ctx.fillStyle="#4C2726";ctx.fillRect(sx+24,g.y+32,12,12);
-    ctx.fillStyle=exposed?"#FFF7B0":"#EF5D29";ctx.fillRect(sx+27,g.y+35,6,6);
-    // Cracked-rock seams and small ember marks replace the old broad glow.
-    ctx.strokeStyle="#D66A3A";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+9,g.y+31);ctx.lineTo(sx+16,g.y+36);ctx.lineTo(sx+12,g.y+42);ctx.moveTo(sx+45,g.y+31);ctx.lineTo(sx+39,g.y+36);ctx.stroke();
-    if(tell){ctx.fillStyle="#FFD36A";ctx.fillRect(sx+8,g.y-3,4,3);ctx.fillRect(sx+g.w-12,g.y-3,4,3);}
-    if(slam){ctx.fillStyle="#FF9B36";ctx.fillRect(sx+2,g.y+62,8,3);ctx.fillRect(sx+g.w-10,g.y+62,8,3);}
+    let crouch=tell?4:slam?-1:Math.sin(frameCount*.07);
+    const cx=sx+g.w/2,bodyY=g.y+24+crouch;
+    ctx.fillStyle="rgba(19,12,15,.28)";ctx.beginPath();ctx.ellipse(cx,g.y+g.h+1,31,4,0,0,Math.PI*2);ctx.fill();
+    // Split basalt legs and feet establish a heavy two-legged silhouette.
+    ctx.fillStyle="#211D23";ctx.beginPath();ctx.moveTo(sx+12,g.y+43);ctx.lineTo(sx+29,g.y+43);ctx.lineTo(sx+27,g.y+59);ctx.lineTo(sx+7,g.y+62);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(sx+g.w-29,g.y+43);ctx.lineTo(sx+g.w-12,g.y+43);ctx.lineTo(sx+g.w-7,g.y+62);ctx.lineTo(sx+g.w-27,g.y+59);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#72453C";ctx.fillRect(sx+5,g.y+57,23,7);ctx.fillRect(sx+g.w-28,g.y+57,23,7);
+    // Broad rock shoulders rise during wind-up and compress before the ground slam.
+    ctx.fillStyle="#30252A";ctx.beginPath();ctx.moveTo(sx+9,bodyY+3);ctx.lineTo(sx+1,bodyY-3+(tell?-5:0));ctx.lineTo(sx+8,bodyY-12+(tell?-6:0));ctx.lineTo(sx+21,bodyY-9);ctx.lineTo(sx+g.w-21,bodyY-9);ctx.lineTo(sx+g.w-8,bodyY-12+(tell?-6:0));ctx.lineTo(sx+g.w-1,bodyY-3+(tell?-5:0));ctx.lineTo(sx+g.w-9,bodyY+3);ctx.lineTo(sx+g.w-12,bodyY+25);ctx.lineTo(sx+12,bodyY+25);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#65423D";ctx.beginPath();ctx.moveTo(sx+11,bodyY+1);ctx.lineTo(sx+8,bodyY-5);ctx.lineTo(sx+18,bodyY-8);ctx.lineTo(sx+g.w-18,bodyY-8);ctx.lineTo(sx+g.w-8,bodyY-5);ctx.lineTo(sx+g.w-11,bodyY+20);ctx.lineTo(sx+13,bodyY+20);ctx.closePath();ctx.fill();
+    // Arm plates make the attack pose readable without changing the collision box.
+    ctx.fillStyle="#392B30";
+    if(tell){
+        ctx.beginPath();ctx.moveTo(sx+8,bodyY+2);ctx.lineTo(sx+1,bodyY-12);ctx.lineTo(sx+7,bodyY-17);ctx.lineTo(sx+16,bodyY-4);ctx.closePath();ctx.fill();
+        ctx.beginPath();ctx.moveTo(sx+g.w-8,bodyY+2);ctx.lineTo(sx+g.w-1,bodyY-12);ctx.lineTo(sx+g.w-7,bodyY-17);ctx.lineTo(sx+g.w-16,bodyY-4);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#FFD36A";ctx.fillRect(sx+3,bodyY-16,6,3);ctx.fillRect(sx+g.w-9,bodyY-16,6,3);
+    }else{
+        ctx.beginPath();ctx.moveTo(sx+8,bodyY);ctx.lineTo(sx+1,bodyY+14);ctx.lineTo(sx+7,bodyY+21);ctx.lineTo(sx+17,bodyY+8);ctx.closePath();ctx.fill();
+        ctx.beginPath();ctx.moveTo(sx+g.w-8,bodyY);ctx.lineTo(sx+g.w-1,bodyY+14);ctx.lineTo(sx+g.w-7,bodyY+21);ctx.lineTo(sx+g.w-17,bodyY+8);ctx.closePath();ctx.fill();
+    }
+    // Cracked face, wedge-shaped brow and two hot eyes.
+    ctx.fillStyle="#282126";ctx.beginPath();ctx.moveTo(cx-19,g.y+4+crouch);ctx.lineTo(cx-13,g.y-2+crouch);ctx.lineTo(cx-4,g.y+2+crouch);ctx.lineTo(cx+4,g.y+2+crouch);ctx.lineTo(cx+13,g.y-2+crouch);ctx.lineTo(cx+19,g.y+4+crouch);ctx.lineTo(cx+17,g.y+20+crouch);ctx.lineTo(cx+8,g.y+25+crouch);ctx.lineTo(cx-8,g.y+25+crouch);ctx.lineTo(cx-17,g.y+20+crouch);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#8B574A";ctx.fillRect(cx-13,g.y+7+crouch,26,10);
+    ctx.fillStyle=exposed?"#FFF3AF":tell?"#FFE17A":"#F98542";
+    ctx.beginPath();ctx.ellipse(cx-8,g.y+13+crouch,4,2.3,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(cx+8,g.y+13+crouch,4,2.3,0,0,Math.PI*2);ctx.fill();
+    // Core stays the brightest readable cue; tell and recovery preserve the original vulnerability timing.
+    ctx.fillStyle=exposed?"#FFF0A0":tell?"#FFD45D":"#F36A31";
+    ctx.beginPath();ctx.moveTo(cx,g.y+26);ctx.lineTo(cx+12,g.y+32);ctx.lineTo(cx+10,g.y+45);ctx.lineTo(cx,g.y+50);ctx.lineTo(cx-10,g.y+45);ctx.lineTo(cx-12,g.y+32);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#4C2726";ctx.beginPath();ctx.moveTo(cx,g.y+30);ctx.lineTo(cx+6,g.y+34);ctx.lineTo(cx+5,g.y+43);ctx.lineTo(cx,g.y+46);ctx.lineTo(cx-5,g.y+43);ctx.lineTo(cx-6,g.y+34);ctx.closePath();ctx.fill();
+    ctx.fillStyle=exposed?"#FFF7B0":"#EF5D29";ctx.beginPath();ctx.arc(cx,g.y+38,3.8,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#D66A3A";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+10,g.y+29);ctx.lineTo(sx+17,g.y+34);ctx.lineTo(sx+13,g.y+40);ctx.moveTo(sx+g.w-10,g.y+29);ctx.lineTo(sx+g.w-17,g.y+34);ctx.lineTo(sx+g.w-13,g.y+40);ctx.stroke();
+    if(slam){ctx.strokeStyle="#FF9B36";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+3,g.y+63);ctx.lineTo(sx-2,g.y+66);ctx.moveTo(sx+g.w-3,g.y+63);ctx.lineTo(sx+g.w+2,g.y+66);ctx.stroke();}
     if(g.exposed>0){
         ctx.fillStyle="#FFF0A0";ctx.font="bold 10px Arial";ctx.textAlign="center";
-        ctx.fillText("CORE EXPOSED",sx+g.w/2,g.y-7);ctx.textAlign="left";
+        ctx.fillText("CORE EXPOSED",cx,g.y-7);ctx.textAlign="left";
     } else if(g.state==="windup"){
         ctx.fillStyle="#FFD34F";ctx.font="bold 10px Arial";ctx.textAlign="center";
-        ctx.fillText("SLAM!",sx+g.w/2,g.y-7);ctx.textAlign="left";
+        ctx.fillText("SLAM!",cx,g.y-7);ctx.textAlign="left";
     }
+}
+
+function drawVolcanoFirebird(bird) {
+    const sx=bird.x-cameraX,sy=bird.y;
+    if(sx<-70||sx>W+70)return;
+    const diving=bird.swoop>0,warning=!diving&&bird.timer<30;
+    const flap=diving?8:Math.sin(frameCount*.22+(bird.phase||bird.x*.01))*8;
+    ctx.save();
+    // Tail feathers point behind the bird; a dark outline keeps the hot silhouette readable over lava.
+    ctx.strokeStyle="#4A1B1A";ctx.lineWidth=5;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(sx+11,sy+13);ctx.lineTo(sx+3,sy+8);ctx.lineTo(sx-2,sy+3);
+    ctx.moveTo(sx+12,sy+16);ctx.lineTo(sx+3,sy+18);ctx.lineTo(sx-2,sy+22);ctx.stroke();
+    ctx.strokeStyle="#F47B32";ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(sx+9,sy+13);ctx.lineTo(sx+1,sy+8);ctx.lineTo(sx-2,sy+4);ctx.moveTo(sx+10,sy+16);ctx.lineTo(sx+1,sy+18);ctx.lineTo(sx-2,sy+21);ctx.stroke();
+    // Two swept wings visibly change from a broad glide to a tucked dive.
+    ctx.fillStyle="#4A1B1A";ctx.beginPath();
+    ctx.moveTo(sx+14,sy+11);ctx.quadraticCurveTo(sx+3,sy+flap-2,sx-1,sy+flap-6);
+    ctx.lineTo(sx+5,sy+flap+2);ctx.lineTo(sx+2,sy+flap+6);ctx.lineTo(sx+15,sy+17);ctx.closePath();ctx.fill();
+    ctx.fillStyle=warning?"#FFD36A":"#D34D27";ctx.beginPath();
+    ctx.moveTo(sx+14,sy+11);ctx.quadraticCurveTo(sx+4,sy+flap-1,sx+1,sy+flap-4);
+    ctx.lineTo(sx+8,sy+flap+3);ctx.lineTo(sx+15,sy+16);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#4A1B1A";ctx.beginPath();
+    ctx.moveTo(sx+19,sy+13);ctx.quadraticCurveTo(sx+29,sy-flap+2,sx+35,sy-flap-3);
+    ctx.lineTo(sx+31,sy-flap+6);ctx.lineTo(sx+36,sy-flap+9);ctx.lineTo(sx+22,sy+19);ctx.closePath();ctx.fill();
+    ctx.fillStyle=warning?"#FFE18A":"#F08B36";ctx.beginPath();
+    ctx.moveTo(sx+20,sy+13);ctx.quadraticCurveTo(sx+29,sy-flap+2,sx+33,sy-flap-1);
+    ctx.lineTo(sx+29,sy-flap+7);ctx.lineTo(sx+21,sy+17);ctx.closePath();ctx.fill();
+    // Chest, long neck, hooked beak, crown feathers, eye, and talons.
+    ctx.fillStyle="#4A1B1A";ctx.beginPath();ctx.ellipse(sx+21,sy+15,12,8,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#B94124";ctx.beginPath();ctx.ellipse(sx+21,sy+14,9.5,5.7,-.12,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#F3A247";ctx.beginPath();ctx.ellipse(sx+22,sy+17,5,3.5,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#4A1B1A";ctx.beginPath();ctx.moveTo(sx+27,sy+12);ctx.lineTo(sx+31,sy+5);ctx.lineTo(sx+37,sy+7);ctx.lineTo(sx+35,sy+13);ctx.lineTo(sx+29,sy+16);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#F1A345";ctx.beginPath();ctx.moveTo(sx+35,sy+8);ctx.lineTo(sx+42,sy+11);ctx.lineTo(sx+35,sy+13);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#FFE46F";ctx.beginPath();ctx.ellipse(sx+33,sy+8,2,1.7,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#251619";ctx.fillRect(sx+33,sy+7,1,3);
+    ctx.fillStyle="#C83E23";ctx.beginPath();ctx.moveTo(sx+27,sy+6);ctx.lineTo(sx+28,sy);ctx.lineTo(sx+31,sy+5);ctx.lineTo(sx+34,sy+1);ctx.lineTo(sx+34,sy+8);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#4A1B1A";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+18,sy+20);ctx.lineTo(sx+16,sy+24);ctx.lineTo(sx+19,sy+22);ctx.moveTo(sx+24,sy+20);ctx.lineTo(sx+23,sy+25);ctx.lineTo(sx+27,sy+22);ctx.stroke();
+    if(warning){
+        ctx.strokeStyle="rgba(255,219,115,.85)";ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(sx+23,sy+13,20,Math.PI*1.12,Math.PI*1.88);ctx.stroke();
+        ctx.fillStyle="#FFF0A2";ctx.fillRect(sx+19,sy-12,3,3);
+    }
+    if(diving){ctx.strokeStyle="#FFD66F";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+33,sy+14);ctx.lineTo(sx+39,sy+19);ctx.stroke();}
+    ctx.restore();
 }
 
 function drawShockwaves(waves) {
@@ -4785,16 +4874,8 @@ function updateDrawVolcano() {
         if(b.swoop>0)b.swoop--;
         if(b.timer<=0){b.timer=130;b.swoop=34;b.y=b.baseY;}
         b.shot--;if(b.shot<=0){b.shot=115;fireballs.push({x:b.x,y:b.y+18,vx:lynx.x<b.x?-2.5:2.5,vy:0.6,r:8});}
-        let sx=b.x-cameraX, dive=b.swoop>0, flap=Math.sin(frameCount*.22)*4;
-        ctx.fillStyle="#551D1C";ctx.fillRect(sx+7,b.y+8,27,12);
-        ctx.fillStyle="#8B2D1D";ctx.fillRect(sx+13,b.y+5,17,16);
-        ctx.fillStyle="#C94A22";ctx.fillRect(sx+17,b.y+9,10,7);
-        ctx.fillStyle="#FF9B32";
-        ctx.fillRect(sx+4,b.y+8+flap,10,4);ctx.fillRect(sx+1,b.y+5+flap,7,4);
-        ctx.fillRect(sx+7,b.y+17-flap,9,4);
-        ctx.fillStyle="#FFE073";ctx.fillRect(sx+29,b.y+7,6,4);ctx.fillStyle="#3C1719";ctx.fillRect(sx+33,b.y+8,2,2);
-        ctx.fillStyle="#FF6B28";ctx.fillRect(sx+21,b.y+20,4,5);
-        if(dive){ctx.fillStyle="#FFE073";ctx.fillRect(sx+3,b.y+3,2,2);}
+        let dive=b.swoop>0;
+        drawVolcanoFirebird(b);
         let inv=lynx.starTimer>0||lynx.dashActive||lynx.airDashActive;
         if(!inv&&lynx.dy>0&&lynx.x+lynx.width>b.x&&lynx.x<b.x+b.w&&lynx.y+lynx.height>=b.y&&lynx.y+lynx.height<=b.y+14){lynx.dy=-9;b.dead=true;spawnParticles(b.x,b.y,"#FF7A32",12);}
     }
@@ -4868,6 +4949,7 @@ const MECHA_BOSS_X=STAGES[14].bossX;
 const MECHA_LOCK_X=STAGES[14].lockX;
 let nightfallTerrain=[];
 let nightfallDrones=[];
+let nightfallGroundEnemies=[];
 let nightfallCrowds=[];
 let mechBoss={active:false,defeated:false,x:MECHA_BOSS_X+150,y:240,w:150,h:110,hp:8,maxHp:8,state:"patrol",timer:70,dir:-1,phase:1,hitCooldown:0,hitByDash:false};
 let chaseMech={active:false,x:-230,y:208,w:156,h:126,speed:3.7,catchTimer:0};
@@ -4879,18 +4961,45 @@ function resetNightfallStage(stageId,preserveCheckpoint) {
     let st=getStage(stageId);
     const safeNf=(x)=>x<480||nearRouteCheckpoint(x,st)||(stageId===15&&x>st.checkpointX-320)||x>NIGHTFALL_LEN-460;
     nightfallDrones=[];
+    nightfallGroundEnemies=[];
     brokenStreetFloors=0;
     nightfallScanPhase=0;
-    for(let c of nightfallCrowds){c.scatter=0;c.offset=0;}
+    for(let c of nightfallCrowds){
+        c.offset=0;c.reactionState="idle";c.reactionTimer=0;c.reactionDelay=0;c.cooldown=0;
+        c.reactionTotal=0;c.followTimer=0;c.armed=true;c.reactedToSpeed=false;
+        c.speedReactionDone=false;c.fleeTimer=0;c.fleeCooldown=0;
+    }
     let hp=Math.max(6,d.bossHp);
     mechBoss={active:false,defeated:false,x:MECHA_BOSS_X+150,y:240,w:150,h:110,hp,maxHp:hp,state:"patrol",timer:70,dir:-1,phase:1,hitCooldown:0,hitByDash:false};
     chaseMech={active:stageId===16,x:-250,y:208,w:156,h:126,speed:3.8,catchTimer:0};
+    const populateMix=(start,end,spacing,airY)=>{
+        let index=0;
+        for(let x=start;x<end;x+=spacing,index++){
+            if(safeNf(x))continue;
+            if(index%4===3){
+                let variant=stageId===13?"street":stageId===14?"roof":"security";
+                nightfallGroundEnemies.push({
+                    x,y:groundAtNightfall(x)-27,w:38,h:27,baseX:x,
+                    patrolMin:Math.max(480,x-92),patrolMax:Math.min(end-80,x+92),
+                    dir:index%2?1:-1,speed:stageId===13?1.05:1.2,
+                    type:stageId===13?"patrol":"charger",variant,state:"patrol",
+                    timer:46+(index%3)*11,cooldown:100,dead:false
+                });
+            }else{
+                nightfallDrones.push({
+                    x,y:airY+(index%3)*11,w:38,h:22,baseX:x,
+                    phase:x%150,dir:index%2?1:-1,
+                    variant:stageId===13?"market":stageId===14?"roof":"security"
+                });
+            }
+        }
+    };
     if(stageId===13){
-        for(let x=520;x<NIGHTFALL_LEN-520;x+=540)if(!safeNf(x))nightfallDrones.push({x,y:165+(x%3)*10,w:38,h:22,baseX:x,phase:x%150,dir:1});
+        populateMix(520,NIGHTFALL_LEN-520,540,164);
     }else if(stageId===14){
-        for(let x=460;x<NIGHTFALL_LEN-480;x+=360)if(!safeNf(x))nightfallDrones.push({x,y:150+(x%4)*12,w:38,h:22,baseX:x,phase:x%140,dir:1});
+        populateMix(460,NIGHTFALL_LEN-480,360,144);
     }else if(stageId===15){
-        for(let x=560;x<st.checkpointX-450;x+=460)if(!safeNf(x))nightfallDrones.push({x,y:158+(x%3)*12,w:38,h:22,baseX:x,phase:x%140,dir:1});
+        populateMix(560,st.checkpointX-450,460,154);
     }
     if(!preserveCheckpoint)resetCheckpoint(NIGHTFALL_LEN,()=>350,st.checkpointX);
 }
@@ -4916,9 +5025,20 @@ function buildNightfallStage(stageId) {
         for(let x=300,i=0;x<NIGHTFALL_LEN-300;x+=420,i++)nightfallTerrain.push({x,y:260+(i%2)*25,w:150,isRoof:true,weak:false,broken:false});
     }
     nightfallCrowds=[];
-    // Small background-only civilians across the full route; crowd agents never enter collision checks.
-    for(let x=150,i=0;x<NIGHTFALL_LEN-100;x+=210,i++){
-        nightfallCrowds.push({x,y:347,variant:i%4,scatter:0,offset:0,direction:i%2?1:-1});
+    // Visible decorative groups sit on sidewalks, balcony landings, and plaza stands.
+    const crowdStep=stageId===13?590:stageId===14?610:stageId===15?560:540;
+    // Keep the first sidewalk group clear of the fixed HUD and the player spawn.
+    for(let x=480,group=0;x<NIGHTFALL_LEN-120;x+=crowdStep,group++){
+        let y=stageId===14?[246,270,232,258][group%4]:stageId===15?330:345;
+        for(let member=0;member<3;member++){
+            nightfallCrowds.push({
+                x:x+(member-1)*14,y,variant:(group+member)%5,
+                offset:0,direction:member===1?0:member===0?-1:1,
+                group,member,armed:true,reactedToSpeed:false,speedReactionDone:false,
+                reactionState:"idle",reactionTimer:0,reactionDelay:member*5,
+                reactionTotal:0,followTimer:0,cooldown:0,fleeTimer:0,fleeCooldown:0
+            });
+        }
     }
     resetNightfallStage(stageId,false);
     placeLevelCoins(200,(stageId===15?st.checkpointX-240:NIGHTFALL_LEN-260),x=>groundAtNightfall(x),stageId===15?110:136);
@@ -4930,61 +5050,268 @@ function groundAtNightfall(x) {
     return p?p.y:350;
 }
 
-function drawNightfallCrowds() {
-    let threatX=currentLevel===16&&chaseMech.active?chaseMech.x:-99999;
-    for(let c of nightfallCrowds){
-        if(currentLevel===16&&Math.abs(threatX-c.x)<270&&c.scatter<=0)c.scatter=55;
-        if(c.scatter>0){c.offset+=c.direction*1.1;c.scatter--;}
-        else c.offset*=0.94;
-        let sx=c.x+c.offset-cameraX;if(sx<-20||sx>W+20)continue;
-        let base=c.y;
-        const running=c.scatter>0, step=running?Math.sin(frameCount*.45+c.variant)*2:0;
-        ctx.fillStyle="#172131";ctx.fillRect(sx-4,base-17,8,17);
-        ctx.fillStyle=["#A8C5D4","#D3A8C5","#A9D3B8","#D5C18F"][c.variant];
-        ctx.fillRect(sx-3,base-19,6,6);ctx.fillRect(sx-4,base-12,8,8);
-        ctx.fillStyle="#E7D6B8";ctx.fillRect(sx-1,base-18,2,2);
-        ctx.strokeStyle="rgba(210,230,240,.72)";ctx.lineWidth=1.5;
-        ctx.beginPath();ctx.moveTo(sx-2,base-4);ctx.lineTo(sx-4-step,base);ctx.moveTo(sx+2,base-4);ctx.lineTo(sx+4+step,base);ctx.stroke();
-        if(running){ctx.strokeStyle="rgba(255,220,100,.8)";ctx.beginPath();ctx.moveTo(sx,base-22);ctx.lineTo(sx-c.direction*8,base-25);ctx.stroke();}
+function drawNightfallGroundEnemy(e) {
+    if(e.dead)return;
+    const sx=e.x-cameraX,cy=e.y+e.h/2;
+    if(sx<-70||sx>W+70)return;
+    const windup=e.state==="windup",charge=e.state==="charge",recover=e.state==="recover";
+    const bob=Math.sin(frameCount*.12+e.baseX*.01)*1.2;
+    const facing=e.dir<0?-1:1;
+    const outline="#151D28",metal=e.variant==="roof"?"#52616A":e.variant==="security"?"#51464C":"#394B57";
+    const trim=e.variant==="security"?"#D56C52":"#D09A5E";
+    ctx.save();ctx.translate(sx+e.w/2,cy+bob+(windup?3:0));ctx.scale(facing,1);
+    if(e.variant==="street"){
+        // Patrol sentry: upright coat-like armor, shoulder plates, visor and visible legs.
+        ctx.fillStyle=outline;ctx.beginPath();ctx.moveTo(-12,-12);ctx.lineTo(-9,-18);ctx.lineTo(8,-18);ctx.lineTo(13,-11);ctx.lineTo(12,7);ctx.lineTo(8,11);ctx.lineTo(-9,11);ctx.lineTo(-13,4);ctx.closePath();ctx.fill();
+        ctx.fillStyle=metal;ctx.fillRect(-9,-12,18,20);ctx.fillRect(-15,-9,6,10);ctx.fillRect(9,-9,6,10);
+        ctx.fillStyle="#202A34";ctx.beginPath();ctx.moveTo(-7,-19);ctx.lineTo(-5,-25);ctx.lineTo(7,-25);ctx.lineTo(10,-18);ctx.closePath();ctx.fill();
+        ctx.fillStyle=trim;ctx.fillRect(-6,-18,13,4);ctx.fillStyle="#FFF0C8";ctx.fillRect(2,-17,3,2);
+        ctx.strokeStyle=outline;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-6,8);ctx.lineTo(-7,16);ctx.moveTo(6,8);ctx.lineTo(8,16);ctx.stroke();
+        ctx.fillStyle="#D0B18B";ctx.fillRect(-11,14,8,3);ctx.fillRect(4,14,8,3);
+        ctx.fillStyle=trim;ctx.fillRect(-3,-5,6,3);ctx.fillRect(-4,2,8,2);
+    }else if(e.variant==="roof"){
+        // Rooftop charger: low, wide chassis with two articulated legs and an exposed horn.
+        ctx.fillStyle=outline;ctx.beginPath();ctx.moveTo(-18,5);ctx.lineTo(-15,-7);ctx.lineTo(-6,-12);ctx.lineTo(8,-12);ctx.lineTo(16,-6);ctx.lineTo(19,4);ctx.lineTo(11,10);ctx.lineTo(-12,10);ctx.closePath();ctx.fill();
+        ctx.fillStyle=metal;ctx.beginPath();ctx.moveTo(-14,4);ctx.lineTo(-11,-6);ctx.lineTo(-4,-9);ctx.lineTo(8,-9);ctx.lineTo(14,-4);ctx.lineTo(16,3);ctx.lineTo(9,7);ctx.lineTo(-10,7);ctx.closePath();ctx.fill();
+        ctx.fillStyle=trim;ctx.fillRect(4,-5,10,4);ctx.fillStyle="#FFF2CF";ctx.fillRect(10,-5,3,2);
+        ctx.fillStyle=windup?"#FFD27C":"#A8B3AE";ctx.beginPath();ctx.moveTo(12,-7);ctx.lineTo(21,-13);ctx.lineTo(17,-4);ctx.closePath();ctx.fill();
+        ctx.strokeStyle=outline;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-10,7);ctx.lineTo(-15,13);ctx.lineTo(-9,15);ctx.moveTo(8,7);ctx.lineTo(13,13);ctx.lineTo(18,14);ctx.stroke();
+        ctx.fillStyle="#26323D";ctx.fillRect(-16,12,7,4);ctx.fillRect(12,12,8,4);
+        ctx.fillStyle="#E8B56D";ctx.fillRect(-5,-4,5,3);
+    }else{
+        // Security unit: shield-faced sentry with a readable scanner lens and visible feet.
+        ctx.fillStyle=outline;ctx.beginPath();ctx.moveTo(-13,-11);ctx.lineTo(-9,-18);ctx.lineTo(8,-18);ctx.lineTo(14,-10);ctx.lineTo(11,9);ctx.lineTo(6,13);ctx.lineTo(-10,10);ctx.closePath();ctx.fill();
+        ctx.fillStyle=metal;ctx.beginPath();ctx.moveTo(-10,-10);ctx.lineTo(-7,-15);ctx.lineTo(7,-15);ctx.lineTo(11,-9);ctx.lineTo(9,5);ctx.lineTo(4,9);ctx.lineTo(-8,7);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#222832";ctx.fillRect(-8,-22,16,8);
+        ctx.fillStyle=windup?"#FFD16F":"#E6745C";ctx.fillRect(-6,-19,12,3);
+        ctx.fillStyle="#FFF1D2";ctx.fillRect(2,-19,3,2);
+        ctx.strokeStyle=outline;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-7,9);ctx.lineTo(-9,16);ctx.moveTo(7,9);ctx.lineTo(10,16);ctx.stroke();
+        ctx.fillStyle="#1D2732";ctx.fillRect(-14,14,8,3);ctx.fillRect(6,14,9,3);
+        ctx.fillStyle=trim;ctx.fillRect(-3,-4,7,10);
     }
+    if(windup||charge){
+        ctx.strokeStyle=windup?"#FFD16F":"#F0825A";ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(0,-28);ctx.lineTo(0,-23);ctx.moveTo(-4,-27);ctx.lineTo(0,-23);ctx.lineTo(4,-27);ctx.stroke();
+        if(windup){ctx.fillStyle="rgba(255,204,112,.2)";ctx.beginPath();ctx.ellipse(0,0,24,18,0,0,Math.PI*2);ctx.fill();}
+    }else if(recover){
+        ctx.fillStyle="rgba(255,214,148,.65)";ctx.fillRect(-2,-25,4,2);
+    }
+    ctx.restore();
+}
+
+function updateNightfallGroundEnemies() {
+    for(const e of nightfallGroundEnemies){
+        if(e.dead)continue;
+        e.y=groundAtNightfall(e.x+e.w/2)-e.h;
+        if(e.cooldown>0)e.cooldown--;
+        if(e.state==="patrol"){
+            e.x+=e.dir*e.speed;
+            if(e.x<e.patrolMin){e.x=e.patrolMin;e.dir=1;}
+            if(e.x>e.patrolMax){e.x=e.patrolMax;e.dir=-1;}
+            if(e.type==="charger"&&e.cooldown<=0&&Math.abs(lynx.x-(e.x+e.w/2))<240){
+                e.dir=lynx.x<e.x+e.w/2?-1:1;e.state="windup";e.timer=30;e.cooldown=132;
+            }
+        }else if(e.state==="windup"){
+            if(--e.timer<=0){e.state="charge";e.timer=36;}
+        }else if(e.state==="charge"){
+            e.x+=e.dir*5.2;
+            if(e.x<e.patrolMin-70||e.x>e.patrolMax+70||--e.timer<=0){
+                e.x=Math.max(e.patrolMin-70,Math.min(e.patrolMax+70,e.x));e.state="recover";e.timer=28;
+            }
+        }else if(e.state==="recover"){
+            if(--e.timer<=0)e.state="patrol";
+        }
+        e.y=groundAtNightfall(e.x+e.w/2)-e.h;
+        drawNightfallGroundEnemy(e);
+        const overlaps=lynx.x<e.x+e.w&&lynx.x+lynx.width>e.x&&lynx.y<e.y+e.h&&lynx.y+lynx.height>e.y;
+        const invincible=lynx.starTimer>0||lynx.dashActive||lynx.dashSafeTimer>0||lynx.airDashActive;
+        if(lynx.dashActive&&checkDashAttack(e)){
+            e.dead=true;lynx.score+=65*combo.multiplier;registerComboHit(e.x,e.y);
+            spawnDeath(e.variant==="roof"?"bot_fizzle":"drone_spark",e.x+e.w/2,e.y+e.h/2);
+            spawnParticles(e.x+e.w/2,e.y+e.h/2,"#DFA562",10);continue;
+        }
+        const stomp=!invincible&&lynx.dy>0&&lynx.x+lynx.width>e.x+4&&lynx.x<e.x+e.w-4&&lynx.y+lynx.height>=e.y&&lynx.y+lynx.height<=e.y+14;
+        if(stomp){
+            e.dead=true;lynx.dy=-9;lynx.score+=75*combo.multiplier;registerComboHit(e.x,e.y);
+            spawnDeath(e.variant==="roof"?"bot_fizzle":"drone_spark",e.x+e.w/2,e.y+e.h/2);
+            spawnParticles(e.x+e.w/2,e.y,"#FFD28A",10);playSfx("stomp",.45);continue;
+        }
+        if(overlaps&&!lynx.isHit&&!invincible){
+            lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();triggerShake(4);playSfx("hit",.35);
+            if(lynx.hp<=0)gameState="gameover";
+        }
+    }
+}
+
+function drawNightfallCrowds() {
+    const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||false;
+    const threatX=currentLevel===16&&chaseMech.active?chaseMech.x+chaseMech.w/2:-99999;
+    for(const c of nightfallCrowds){
+        const distance=Math.abs(lynx.x+lynx.width/2-c.x);
+        if(c.cooldown>0)c.cooldown--;
+        if(c.fleeCooldown>0)c.fleeCooldown--;
+        if(!c.armed&&distance>255&&c.cooldown===0)c.armed=true;
+        if(c.armed&&c.cooldown===0&&distance<155){
+            c.armed=false;c.reactedToSpeed=true;c.reactionState="anticipate";
+            c.reactionTimer=34+c.member*5;c.reactionTotal=c.reactionTimer;
+            c.reactionDelay=c.member*6;c.followTimer=0;c.speedReactionDone=false;
+            c.direction=c.x<lynx.x?1:-1;
+        }
+        if(c.reactionDelay>0)c.reactionDelay--;
+        else if(c.reactionTimer>0){
+            c.reactionTimer--;
+            const reactionAge=c.reactionTotal-c.reactionTimer;
+            c.reactionState=reactionAge<7?"anticipate":reactionAge<22?"cheer":"follow";
+            if(c.reactionTimer===0){
+                c.reactionState="follow";c.followTimer=60;c.speedReactionDone=true;c.cooldown=200;
+            }
+        }else if(c.reactionState==="follow"&&c.followTimer>0){
+            c.followTimer--;
+            if(c.followTimer===0){c.reactionState="idle";c.cooldown=200;}
+        }
+        const mechNear=currentLevel===16&&c.speedReactionDone&&c.fleeCooldown===0&&Math.abs(threatX-c.x)<190;
+        if(mechNear&&c.reactionState!=="flee"){
+            c.reactionState="flee";c.fleeTimer=42;c.fleeCooldown=210;
+            c.fleeDirection=c.x<threatX?-1:1;
+        }
+        if(c.reactionState==="flee"&&c.fleeTimer>0){
+            c.offset+=c.fleeDirection*(reduced?.32:1.1);c.fleeTimer--;
+            if(c.fleeTimer===0)c.reactionState="idle";
+        }else c.offset*=.94;
+        const sx=c.x+c.offset-cameraX;if(sx<-30||sx>W+30)continue;
+        const base=c.y;
+        const age=c.reactionTotal-c.reactionTimer;
+        const cheering=c.reactionState==="cheer"||c.reactionState==="follow";
+        const fleeing=c.reactionState==="flee";
+        const hop=reduced?0:cheering&&age>6&&age<19?-Math.sin((age-6)/13*Math.PI)*7:0;
+        const facing=c.direction<0?-1:1;
+        const coats=["#B7624C","#D0A15E","#758C84","#8D7792","#C07F57"];
+        const skin=["#D9AE8D","#E7C3A0","#B88971","#E0B590","#C99476"];
+        ctx.save();ctx.translate(sx,base+hop);ctx.scale(facing,1);
+        // Head, neck, shoulders and coat remain separate shapes at gameplay scale.
+        ctx.fillStyle="#141D28";ctx.beginPath();ctx.ellipse(0,-25,4.4,5,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=skin[c.variant];ctx.beginPath();ctx.ellipse(.5,-26,3.1,3.6,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#262D36";ctx.fillRect(-1.5,-21,3,3);
+        ctx.fillStyle=coats[c.variant];ctx.beginPath();ctx.moveTo(-5,-19);ctx.lineTo(-3,-21);ctx.lineTo(3,-21);ctx.lineTo(5,-18);ctx.lineTo(4,-8);ctx.lineTo(-4,-8);ctx.closePath();ctx.fill();
+        ctx.strokeStyle="#17202A";ctx.lineWidth=1.2;ctx.stroke();
+        ctx.fillStyle="#E1C18D";ctx.fillRect(-1,-19,2,7);
+        const armsUp=cheering||fleeing,armWave=(!reduced&&cheering)?Math.sin(frameCount*.22+c.member)*2:0;
+        ctx.strokeStyle="#E8C7A1";ctx.lineWidth=2.6;ctx.lineCap="round";
+        ctx.beginPath();
+        ctx.moveTo(-4,-18);ctx.lineTo(armsUp?-7:-7,-13+(armsUp?-6:0)-armWave);
+        ctx.moveTo(4,-18);ctx.lineTo(7,-13+(armsUp?-6:0)+armWave);
+        ctx.stroke();
+        ctx.strokeStyle="#17202A";ctx.lineWidth=2.3;
+        const run=fleeing&&!reduced?Math.sin(frameCount*.4+c.group)*2:0;
+        ctx.beginPath();ctx.moveTo(-2,-8);ctx.lineTo(-3-run,0);ctx.moveTo(2,-8);ctx.lineTo(3+run,0);ctx.stroke();
+        ctx.fillStyle="#29343D";ctx.fillRect(-5,-1,4,2);ctx.fillRect(2,-1,4,2);
+        if(c.reactionState==="anticipate"){
+            ctx.strokeStyle="#F3D293";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(7,-27);ctx.lineTo(10,-30);ctx.stroke();
+        }
+        ctx.restore();
+    }
+}
+
+function drawNightfallDrone(d,scanOn,telegraph) {
+    const sx=d.x-cameraX,sy=d.y;
+    if(sx<-60||sx>W+60)return;
+    const scan=d.variant==="security"?"#D76A58":"#E3AD67";
+    ctx.save();
+    if(d.variant==="market"){
+        // Low market camera: boxy housing, hanging mount and a warm rotating lens.
+        ctx.strokeStyle="#6A655E";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx+19,sy-5);ctx.lineTo(sx+19,sy+2);ctx.stroke();
+        ctx.fillStyle="#252C35";ctx.beginPath();ctx.roundRect(sx+3,sy+2,32,18,5);ctx.fill();
+        ctx.strokeStyle="#A98A69";ctx.lineWidth=1.5;ctx.stroke();
+        ctx.fillStyle="#8F664B";ctx.fillRect(sx+7,sy+6,12,3);ctx.fillRect(sx+7,sy+12,8,2);
+        ctx.fillStyle=telegraph?"#FFE4A0":scan;ctx.beginPath();ctx.ellipse(sx+27,sy+10,4.3,4.3,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#FFF3D7";ctx.fillRect(sx+26,sy+8,2,2);
+        ctx.fillStyle="#333B42";ctx.fillRect(sx+9,sy+20,20,2);
+    }else if(d.variant==="roof"){
+        // Roof rotor: broad crossed blades and a narrow cabin with side lamps.
+        const rotor=Math.sin(frameCount*.55+d.phase)*5;
+        ctx.strokeStyle="#7C8588";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(sx+19,sy+3);ctx.lineTo(sx+19+rotor,sy-4);ctx.moveTo(sx+9,sy-4);ctx.lineTo(sx+29,sy-4);ctx.stroke();
+        ctx.fillStyle="#252F38";ctx.beginPath();ctx.moveTo(sx+7,sy+6);ctx.lineTo(sx+12,sy+1);ctx.lineTo(sx+26,sy+1);ctx.lineTo(sx+32,sy+7);ctx.lineTo(sx+27,sy+18);ctx.lineTo(sx+10,sy+18);ctx.closePath();ctx.fill();
+        ctx.strokeStyle="#AAB1AE";ctx.lineWidth=1.4;ctx.stroke();
+        ctx.fillStyle=telegraph?"#FFE1A0":"#C79E70";ctx.fillRect(sx+13,sy+5,12,4);
+        ctx.fillStyle="#D4D0C2";ctx.fillRect(sx+1,sy+11,7,3);ctx.fillRect(sx+30,sy+11,7,3);
+        ctx.fillStyle="#D77761";ctx.fillRect(sx+16,sy+13,7,3);
+    }else{
+        // Security sentinel: split shield body, twin rotors and a strong red scanner bar.
+        ctx.fillStyle="#202B35";ctx.beginPath();ctx.moveTo(sx+19,sy);ctx.lineTo(sx+34,sy+7);ctx.lineTo(sx+31,sy+19);ctx.lineTo(sx+19,sy+22);ctx.lineTo(sx+7,sy+19);ctx.lineTo(sx+4,sy+7);ctx.closePath();ctx.fill();
+        ctx.strokeStyle="#869095";ctx.lineWidth=1.5;ctx.stroke();
+        ctx.fillStyle="#39454D";ctx.fillRect(sx+9,sy+5,20,10);
+        ctx.fillStyle=telegraph?"#FFE1A0":scan;ctx.fillRect(sx+11,sy+8,16,4);
+        ctx.fillStyle="#FFF0CF";ctx.fillRect(sx+14,sy+9,3,2);
+        ctx.fillStyle="#A9A29A";ctx.fillRect(sx,sy+8,5,4);ctx.fillRect(sx+33,sy+8,5,4);
+        ctx.strokeStyle="#808A8D";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx+12,sy+19);ctx.lineTo(sx+8,sy+22);ctx.moveTo(sx+26,sy+19);ctx.lineTo(sx+30,sy+22);ctx.stroke();
+    }
+    if(telegraph){
+        ctx.strokeStyle="#F1C778";ctx.lineWidth=1.4;ctx.setLineDash([3,3]);
+        ctx.beginPath();ctx.moveTo(sx+d.w/2,sy+d.h+2);ctx.lineTo(sx+d.w/2,344);ctx.stroke();ctx.setLineDash([]);
+    }else if(scanOn){
+        ctx.strokeStyle="rgba(208,105,84,.58)";ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(sx+d.w/2,sy+d.h);ctx.lineTo(sx+d.w/2,350);ctx.stroke();
+        ctx.strokeStyle="rgba(255,218,167,.65)";ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(sx+d.w/2,sy+d.h);ctx.lineTo(sx+d.w/2,350);ctx.stroke();
+    }
+    ctx.restore();
 }
 
 function drawNightfallMech(mech,damaged) {
     let sx=mech.x-cameraX,sy=mech.y;
     if(sx<-220||sx>W+220)return;
     const pursuing=currentLevel===16&&mech===chaseMech;
-    ctx.fillStyle="#111B2D";ctx.fillRect(sx+28,sy+26,mech.w-56,mech.h-27);
-    ctx.fillStyle=pursuing?"#38253A":"#263552";ctx.fillRect(sx+11,sy+31,31,46);ctx.fillRect(sx+mech.w-42,sy+31,31,46);
-    ctx.fillStyle="#080E1B";ctx.fillRect(sx+38,sy,mech.w-76,39);
-    ctx.fillStyle=pursuing?"#FF5865":damaged?"#FF496F":"#00D8E8";ctx.fillRect(sx+49,sy+12,mech.w-98,11);
-    ctx.fillStyle="#F3F1DC";ctx.fillRect(sx+54,sy+14,mech.w-115,3);
-    ctx.fillStyle="#172235";ctx.fillRect(sx+33,sy+mech.h-28,35,29);ctx.fillRect(sx+mech.w-68,sy+mech.h-28,35,29);
-    ctx.fillStyle="#D1B266";ctx.fillRect(sx+6,sy+48,15,9);ctx.fillRect(sx+mech.w-21,sy+48,15,9);
-    ctx.fillStyle="#FF6A52";ctx.fillRect(sx+mech.w/2-7,sy+47,14,7);
-    ctx.strokeStyle=pursuing?"#E95D62":damaged?"#FF6A74":"#546C85";ctx.lineWidth=2;
+    const core=pursuing?"#D85D54":damaged?"#D75B4E":"#D7A45F";
+    ctx.fillStyle="#171F28";ctx.fillRect(sx+28,sy+26,mech.w-56,mech.h-27);
+    ctx.fillStyle=pursuing?"#3A3030":"#34404A";ctx.fillRect(sx+11,sy+31,31,46);ctx.fillRect(sx+mech.w-42,sy+31,31,46);
+    ctx.fillStyle="#0B1118";ctx.fillRect(sx+38,sy,mech.w-76,39);
+    ctx.fillStyle=core;ctx.fillRect(sx+49,sy+12,mech.w-98,11);
+    ctx.fillStyle="#F5E7C9";ctx.fillRect(sx+54,sy+14,mech.w-115,3);
+    ctx.fillStyle="#202A32";ctx.fillRect(sx+33,sy+mech.h-28,35,29);ctx.fillRect(sx+mech.w-68,sy+mech.h-28,35,29);
+    ctx.fillStyle="#B98A5B";ctx.fillRect(sx+6,sy+48,15,9);ctx.fillRect(sx+mech.w-21,sy+48,15,9);
+    ctx.fillStyle="#C66B53";ctx.fillRect(sx+mech.w/2-7,sy+47,14,7);
+    ctx.strokeStyle=pursuing?"#B95350":damaged?"#CB6551":"#66747A";ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(sx+31,sy+29);ctx.lineTo(sx+20,sy+73);ctx.lineTo(sx+42,sy+83);
     ctx.moveTo(sx+mech.w-30,sy+29);ctx.lineTo(sx+mech.w-19,sy+73);ctx.lineTo(sx+mech.w-42,sy+83);ctx.stroke();
     // Pursuit reads as a wall of machinery closing in, not another duel pose.
-    if(pursuing){ctx.fillStyle="#FF555D";ctx.fillRect(sx+mech.w/2-4,sy-8,8,4);ctx.fillStyle="#DCE6F0";ctx.fillRect(sx+mech.w/2-1,sy-8,2,2);}
+    if(pursuing){ctx.fillStyle="#DB6558";ctx.fillRect(sx+mech.w/2-4,sy-8,8,4);ctx.fillStyle="#F6D7A7";ctx.fillRect(sx+mech.w/2-1,sy-8,2,2);}
 }
 
 function updateDrawNightfall() {
     let st=getStage(currentLevel);
-    let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#030B19");sky.addColorStop(1,"#18243A");
+    let sky=ctx.createLinearGradient(0,0,0,H);
+    if(currentLevel===13){sky.addColorStop(0,"#081522");sky.addColorStop(.62,"#1A2734");sky.addColorStop(1,"#453332");}
+    else if(currentLevel===14){sky.addColorStop(0,"#0B1525");sky.addColorStop(.58,"#1B2636");sky.addColorStop(1,"#30313B");}
+    else if(currentLevel===15){sky.addColorStop(0,"#111923");sky.addColorStop(.58,"#29313A");sky.addColorStop(1,"#4A3A33");}
+    else{sky.addColorStop(0,"#06131F");sky.addColorStop(.58,"#182735");sky.addColorStop(1,"#392D31");}
     ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
     for(let i=0;i<10;i++){
         let bx=((i*155-cameraX*0.22)%1500+1500)%1500-200;
-        let bh=100+(i*31%115);ctx.fillStyle=i%2?"#0B1830":"#10152B";ctx.fillRect(bx,350-bh,105,bh);
-        ctx.fillStyle=i%3?"#00C9D8":"#FF3DA7";
-        for(let wy=350-bh+18;wy<335;wy+=25)for(let wx=bx+14;wx<bx+95;wx+=25)ctx.fillRect(wx,wy,8,4);
+        let bh=100+(i*31%115);
+        ctx.fillStyle=i%2?"#122130":"#1C2631";ctx.fillRect(bx,350-bh,105,bh);
+        ctx.fillStyle=currentLevel===16?(i%3?"#D2745A":"#E6B16E"):currentLevel===14?(i%3?"#C39568":"#7F8C93"):"#D49A5E";
+        for(let wy=350-bh+18;wy<335;wy+=25)for(let wx=bx+14;wx<bx+95;wx+=25)if((i+wy+wx)%4!==0)ctx.fillRect(wx,wy,8,4);
+        if(currentLevel===13){
+            ctx.fillStyle="#A95D43";ctx.fillRect(bx+4,350-bh+8,92,4);
+            ctx.fillStyle="#E7B66F";ctx.fillRect(bx+15,350-bh+13,24,2);ctx.fillRect(bx+55,350-bh+13,28,2);
+        }
     }
     HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
+    HSLRouteScenery.drawNightfall(ctx, st, cameraX, frameCount);
     ctx.fillStyle="#111A2A";ctx.fillRect(0,350,W,50);
-    ctx.fillStyle="#00D9D2";ctx.fillRect(0,350,W,4);
+    ctx.fillStyle=currentLevel===16?"#B85A51":currentLevel===15?"#D3A261":"#9C8067";ctx.fillRect(0,350,W,4);
+    if(currentLevel===13){
+        for(let reflect=0;reflect<12;reflect++){
+            let rx=((reflect*83-cameraX*.9)%W+W)%W;
+            ctx.globalAlpha=.1+(reflect%3)*.035;ctx.fillStyle=reflect%2?"#DCA56A":"#8799A0";
+            ctx.fillRect(rx,358+(reflect%4)*7,18+(reflect%3)*9,2);
+        }
+        ctx.globalAlpha=1;
+    }
     for(let t of nightfallTerrain){
         if(!t.isRoof||t.broken)continue;let sx=t.x-cameraX;if(sx<-30||sx>W+30)continue;
-        ctx.fillStyle="#25273F";ctx.fillRect(sx,t.y,t.w,12);
-        ctx.strokeStyle=t.weak?"#FF8A44":"#FF36B8";ctx.lineWidth=t.weak?3:2;ctx.beginPath();ctx.moveTo(sx,t.y);ctx.lineTo(sx+t.w,t.y);ctx.stroke();
+        ctx.fillStyle=currentLevel===14?"#39434B":currentLevel===15?"#343A40":"#30343B";ctx.fillRect(sx,t.y,t.w,12);
+        ctx.strokeStyle=t.weak?"#F0B05D":currentLevel===16?"#C96B58":"#B59673";ctx.lineWidth=t.weak?3:2;ctx.beginPath();ctx.moveTo(sx,t.y);ctx.lineTo(sx+t.w,t.y);ctx.stroke();
         if(t.weak){ctx.fillStyle="#FFD366";ctx.font="bold 8px Arial";ctx.fillText("WEAK FLOOR — C",sx+4,t.y-4);}
     }
     drawNightfallCrowds();
@@ -5024,13 +5351,13 @@ function updateDrawNightfall() {
     nightfallScanPhase=(nightfallScanPhase+1)%150;
     for(let d of nightfallDrones){
         d.x=d.baseX+Math.sin((frameCount+d.phase)*0.025)*85;
-        let sx=d.x-cameraX;ctx.fillStyle="#10273A";ctx.fillRect(sx,d.y,d.w,d.h);
-        ctx.strokeStyle="#00E5FF";ctx.strokeRect(sx,d.y,d.w,d.h);ctx.fillStyle="#FF3DA7";ctx.fillRect(sx+15,d.y+7,8,5);
         let scanOn=nightfallScanPhase>76&&nightfallScanPhase<116;
-        if(scanOn){ctx.strokeStyle="rgba(255,55,155,.62)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx+d.w/2,d.y+d.h);ctx.lineTo(sx+d.w/2,350);ctx.stroke();}
+        let telegraph=nightfallScanPhase>=57&&nightfallScanPhase<=76;
+        drawNightfallDrone(d,scanOn,telegraph);
         let danger=scanOn&&lynx.x+lynx.width> d.x+d.w/2-12&&lynx.x<d.x+d.w/2+12&&lynx.y+lynx.height>d.y+20&&!lynx.isHit&&!lynx.airDashActive&&!lynx.dashActive;
         if(danger){lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";}
     }
+    updateNightfallGroundEnemies();
     let inv=lynx.starTimer>0||lynx.dashActive||lynx.airDashActive;
     if(currentLevel===15){
         let b=mechBoss;if(lynx.x>MECHA_BOSS_X-580)b.active=true;
@@ -5047,8 +5374,8 @@ function updateDrawNightfall() {
             }else if(b.state==="recover"&&b.timer<=0){b.state="patrol";b.timer=b.phase===2?42:68;}
             drawNightfallMech(b,b.hp<b.maxHp);
             let vulnerable=b.state==="recover";
-            if(b.state==="telegraph"){ctx.fillStyle="#FFD366";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.fillText(b.phase===2?"CORE CHARGE — AIR DASH OR JUMP!":"MECH CHARGE — DODGE OR AIR DASH!",W/2,72);ctx.textAlign="left";let ax=b.x-cameraX+b.w/2;ctx.strokeStyle="#FF5577";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ax,205);ctx.lineTo(ax+b.dir*100,205);ctx.stroke();}
-            if(vulnerable){ctx.fillStyle="#BDFBFF";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("CORE EXPOSED — STOMP / SPIN DASH / GROUND SLAM",b.x-cameraX+b.w/2,b.y-8);ctx.textAlign="left";}
+            if(b.state==="telegraph"){ctx.fillStyle="#FFD366";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.fillText(b.phase===2?"CORE CHARGE — AIR DASH OR JUMP!":"MECH CHARGE — DODGE OR AIR DASH!",W/2,72);ctx.textAlign="left";let ax=b.x-cameraX+b.w/2;ctx.strokeStyle="#D66A54";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(ax,205);ctx.lineTo(ax+b.dir*100,205);ctx.stroke();}
+            if(vulnerable){ctx.fillStyle="#F3D19B";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText("CORE EXPOSED — STOMP / SPIN DASH / GROUND SLAM",b.x-cameraX+b.w/2,b.y-8);ctx.textAlign="left";}
             let hitDash=vulnerable&&lynx.dashActive&&!b.hitByDash&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y;
             let hitSlam=vulnerable&&lynx.groundSlamActive&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y;
             let hitStomp=vulnerable&&!lynx.dashActive&&!lynx.groundSlamActive&&lynx.dy>0&&lynx.x+lynx.width>b.x+12&&lynx.x<b.x+b.w-12&&lynx.y+lynx.height>=b.y&&lynx.y+lynx.height<=b.y+24;
@@ -5056,7 +5383,7 @@ function updateDrawNightfall() {
                 b.hp--;b.hitCooldown=54;b.hitByDash=hitDash;b.state="hurt";b.timer=34;lynx.dy=-10;spawnParticles(b.x+b.w/2,b.y+48,"#00F4F0",24);playSfx('boss',0.7);
                 if(b.hp<=0){b.defeated=true;b.active=false;lynx.score+=1200;playSfx('win',0.7);}
             }else if(b.state==="hurt"&&b.timer>0){b.timer--;if(b.timer===0){b.state="patrol";b.timer=b.phase===2?42:68;}}
-            let bw=220;ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(W/2-bw/2,42,bw,18);ctx.fillStyle=b.phase===2?"#FF3B76":"#00DCEB";ctx.fillRect(W/2-bw/2,42,bw*(b.hp/b.maxHp),18);ctx.strokeStyle="#FF52B8";ctx.strokeRect(W/2-bw/2,42,bw,18);
+            let bw=220;ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(W/2-bw/2,42,bw,18);ctx.fillStyle=b.phase===2?"#D65755":"#D4A260";ctx.fillRect(W/2-bw/2,42,bw*(b.hp/b.maxHp),18);ctx.strokeStyle="#E2C89D";ctx.strokeRect(W/2-bw/2,42,bw,18);
             if(!b.defeated&&!lynx.isHit&&!inv&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y){lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";}
         }
     }else if(currentLevel===16){
@@ -5256,67 +5583,75 @@ function checkHit(o){
 
 function drawLynxSprite(x,y,opts){
     opts=opts||{};
-    const frame=opts.frame||0, dir=opts.dir||1, state=opts.state||"idle";
-    const scale=opts.scale||1, hit=!!opts.hit, moving=state==="run"||state==="dash";
-    const phase=opts.stridePhase!==undefined?opts.stridePhase:frame*(state==="dash"?.52:.25), cycle=Math.sin(phase);
-    const airborne=state==="jump"||state==="fall"||state==="airdash"||state==="slam";
-    let body=hit?"#FF5A39":"#F45A19", dark=hit?"#A82B20":"#9B3517";
-    const cream="#FFD08A", light="#FF9141";
-    let crouch=state==="brake"?4:state==="land"?6:state==="slam"?3:state==="hurt"?4:0;
-    let lift=state==="jump"?-2:state==="fall"?2:0;
-    let bodyY=state==="accelerate"?11:state==="brake"?17:state==="land"?18:state==="hurt"?17:14+(state==="idle"?Math.round((Math.sin(frame*.045)+1)*.5):0);
-    ctx.save();ctx.translate(x+(dir<0?32*scale:0),y);ctx.scale((dir<0?-1:1)*scale,scale);
-    if(hit&&frame%8<4)body="#FFE0A0";
-    // Small parallel speed marks, tightly kept to the sprite footprint.
-    if(state==="dash"||state==="airdash"){
-        ctx.fillStyle="rgba(255,224,154,.8)";
-        ctx.fillRect(-7,15,5,2);ctx.fillRect(-10,21,7,2);ctx.fillRect(-6,28,4,2);
+    const frame=opts.frame||0,dir=opts.dir||1,state=opts.state||"idle",scale=opts.scale||1;
+    const moving=state==="run"||state==="dash"||state==="airdash";
+    const phase=opts.stridePhase!==undefined?opts.stridePhase:frame*(state==="dash"?.5:.23);
+    const gait=Math.sin(phase),ink="#38251E",coat=opts.hit?"#FFD2A0":"#D98137";
+    const sun=opts.hit?"#FFF0D1":"#F2B75B",cream="#FFE3B4",shadow="#75452E",teal="#36D7C6";
+    const grounded=["idle","run","accelerate","brake","land","hurt"].includes(state);
+    const dash=state==="dash"||state==="airdash";
+    const crouch=state==="brake"?5:state==="land"?7:state==="slam"?-2:state==="hurt"?3:0;
+    const bob=state==="idle"?Math.sin(frame*.045)*.7:state==="run"?Math.abs(gait)*1.2:0;
+    const bodyY=(state==="accelerate"?14:state==="brake"?19:state==="land"?19:state==="hurt"?17:state==="slam"?8:state==="jump"?13:state==="fall"?15:dash?17:16)+bob;
+    const headY=(state==="accelerate"?4:state==="brake"?10:state==="land"?12:state==="hurt"?9:state==="slam"?4:state==="jump"?2:state==="fall"?6:dash?8:5)+bob;
+    const stride=grounded&&moving?Math.min(8,Math.max(0,opts.speed===undefined?4:opts.speed)*1.1):0;
+    ctx.save();ctx.translate(x-3+(dir<0?38*scale:0),y);ctx.scale((dir<0?-1:1)*scale,scale);
+    ctx.lineCap="round";ctx.lineJoin="round";
+    // Short, blunt-tipped lynx tail lifts at rest and streams behind Speed at pace.
+    const tailLift=state==="idle"?Math.sin(frame*.06)*2:state==="jump"?-5:state==="fall"?3:dash?5:0;
+    ctx.strokeStyle=ink;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(9,bodyY+8);ctx.quadraticCurveTo(3,bodyY+tailLift,5,bodyY-5+tailLift);ctx.stroke();
+    ctx.strokeStyle=coat;ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(9,bodyY+8);ctx.quadraticCurveTo(4,bodyY+tailLift,6,bodyY-4+tailLift);ctx.stroke();
+    ctx.fillStyle=ink;ctx.beginPath();ctx.roundRect(3,bodyY-8+tailLift,5,5,2);ctx.fill();
+    // Four independently phased legs make a long, readable feline stride.
+    const legs=[{x:10,p:phase+Math.PI,back:true},{x:23,p:phase,back:false},{x:14,p:phase+.7,back:true},{x:26,p:phase+Math.PI+.7,back:false}];
+    for(let i=0;i<legs.length;i++){
+        const leg=legs[i];let reach=0,lift=0,kneeY=0;
+        if(stride){reach=Math.sin(leg.p)*stride;lift=Math.max(0,Math.cos(leg.p))*Math.min(4,stride*.55);}
+        else if(state==="jump"){reach=leg.back?-2:2;lift=leg.back?5:2;kneeY=-2;}
+        else if(state==="fall"){reach=leg.back?-1:3;lift=leg.back?2:0;kneeY=2;}
+        else if(state==="airdash"){reach=leg.back?-4:6;lift=3;kneeY=-1;}
+        else if(state==="slam"){reach=leg.back?-3:4;kneeY=4;}
+        else if(state==="brake"||state==="land"){reach=leg.back?-1:2;}
+        else if(state==="hurt"){reach=leg.back?1:-3;lift=2;kneeY=-2;}
+        const hx=leg.x+(leg.back?-1:0),hy=bodyY+10-crouch*.25;
+        const kx=hx+(leg.back?-2:2)+reach*.35,ky=hy+5+kneeY,px=hx+reach,py=state==="land"?37:state==="brake"?36:state==="slam"?34:36-lift;
+        ctx.strokeStyle=ink;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(kx,ky);ctx.lineTo(px,py-2);ctx.stroke();
+        ctx.strokeStyle=leg.back?shadow:coat;ctx.lineWidth=3.1;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(kx,ky);ctx.lineTo(px,py-2);ctx.stroke();
+        ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(px+1,py,4,2.4,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=cream;ctx.fillRect(px+1,py-1,1,1);
     }
-    // Tufted tail, low at speed and upright at rest.
-    ctx.fillStyle=dark;
-    ctx.fillRect(1,18+Math.round(cycle*2),5,4);
-    ctx.fillRect(0,14+Math.round(cycle*2),3,5);
-    ctx.fillRect(-2,11+Math.round(cycle*2),4,4);
-    ctx.fillStyle=light;ctx.fillRect(-2,10+Math.round(cycle*2),3,3);
-    // Swing legs lift independently; stance feet stay on the same ground pixel.
-    const visualSpeed=opts.speed===undefined?(moving?3:0):opts.speed;
-    let stride=Math.min(5,Math.max(0,visualSpeed)*.8), legTop=29+lift;
-    let legPhases=[phase,phase+Math.PI,phase+Math.PI*.5,phase+Math.PI*1.5];
-    if(state==="brake"||state==="land"){legPhases=[Math.PI,Math.PI,Math.PI,Math.PI];}
-    if(airborne){stride=0;legTop=26+lift;}
-    ctx.fillStyle=dark;
-    const legXs=[5,19,9,15];
-    for(let i=0;i<legXs.length;i++){
-        let liftLeg=airborne?2:Math.max(0,Math.sin(legPhases[i]))*stride;
-        ctx.fillStyle=i<2?dark:body;
-        ctx.fillRect(legXs[i],legTop-liftLeg,5,9);
-        ctx.fillStyle=dark;ctx.fillRect(legXs[i]-1,legTop+6-liftLeg,7,2);
-        ctx.fillStyle=cream;ctx.fillRect(legXs[i],legTop+9-liftLeg,5,2);
-    }
-    // Long, unmistakable feline torso with shoulder and haunch.
-    ctx.fillStyle=dark;ctx.fillRect(5,bodyY+lift,21,15-crouch);
-    ctx.fillStyle=body;ctx.fillRect(6,bodyY-1+lift,19,13-crouch);
-    ctx.fillStyle=light;ctx.fillRect(10,bodyY+7+lift,12,4);
-    ctx.fillStyle=cream;ctx.fillRect(17,bodyY+8+lift,6,3);
-    ctx.fillStyle=dark;ctx.fillRect(8,bodyY+1+lift,3,5);ctx.fillRect(13,bodyY+lift,2,2);ctx.fillRect(19,bodyY+lift,2,2);
-    // Head carried forward; lynx ear tufts and cheek ruff give a crisp profile.
-    const headY=state==="brake"?9:state==="land"?10:state==="accelerate"?4:state==="hurt"?10:6+lift;
-    let headX=state==="accelerate"?20:state==="hurt"?16:18;
-    ctx.fillStyle=dark;ctx.fillRect(headX,headY+2,12,12);ctx.fillRect(headX+3,headY,8,13);
-    ctx.fillStyle=body;ctx.fillRect(headX+1,headY+1,9,10);
-    ctx.fillStyle=dark;ctx.fillRect(headX+1,headY-4,3,6);ctx.fillRect(headX+7,headY-5,3,7);
-    ctx.fillStyle="#ECA34F";ctx.fillRect(headX+2,headY-2,1,3);ctx.fillRect(headX+8,headY-3,1,3);
-    ctx.fillStyle=light;ctx.fillRect(headX+8,headY+7,4,4);ctx.fillRect(headX+5,headY+10,5,2);
-    ctx.fillStyle="#33251E";ctx.fillRect(headX+10,headY+8,2,2);
-    ctx.fillStyle="#FFF2D5";ctx.fillRect(headX+6,headY+3,4,4);
-    ctx.fillStyle=hit?"#D10F24":"#2D201A";ctx.fillRect(headX+8,headY+4,2,3);ctx.fillStyle="#FFF";ctx.fillRect(headX+8,headY+4,1,1);
-    // State-specific silhouette accents, never extending outside the existing footprint.
-    if(state==="climb"){ctx.fillStyle=cream;ctx.fillRect(4,12,5,3);ctx.fillRect(24,19,5,3);ctx.fillRect(8,27,4,5);}
-    if(state==="slam"){ctx.fillStyle="#FFD46C";ctx.fillRect(8,34,15,2);}
-    if(state==="land"){ctx.fillStyle="#FFD46C";ctx.fillRect(2,38,8,2);ctx.fillRect(24,38,8,2);}
-    if(state==="accelerate"){ctx.fillStyle="#FFD08A";ctx.fillRect(-3,17,4,2);ctx.fillRect(-5,23,5,2);}
-    if(state==="brake"){ctx.fillStyle="#F4B75E";ctx.fillRect(2,32,5,2);ctx.fillRect(25,32,5,2);}
-    if(state==="hurt"){ctx.fillStyle="#FFF1D2";ctx.fillRect(headX+4,headY+2,5,1);ctx.fillStyle="#FFD46C";ctx.fillRect(-4,16,4,2);ctx.fillRect(-6,23,5,2);}
+    // Bold outlined haunch, long torso and pale chest.
+    ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(18,bodyY+7,15,9-crouch*.35,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=coat;ctx.beginPath();ctx.ellipse(18,bodyY+5,13.4,7.3-crouch*.35,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=sun;ctx.beginPath();ctx.ellipse(13,bodyY+4,5,5.5-crouch*.25,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=cream;ctx.beginPath();ctx.ellipse(22,bodyY+9,7,3.2,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=shadow;ctx.beginPath();ctx.moveTo(10,bodyY+1);ctx.lineTo(13,bodyY-1);ctx.lineTo(14,bodyY+2);ctx.lineTo(17,bodyY);ctx.lineTo(18,bodyY+3);ctx.lineTo(14,bodyY+5);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.arc(25,bodyY+4,1.6,0,Math.PI*2);ctx.fill();
+    // Tufted ears, pointed cheek ruffs, broad muzzle, and a focused eye mark the lynx face.
+    const hx=state==="accelerate"?20:state==="hurt"?17:20;
+    ctx.fillStyle=ink;ctx.beginPath();ctx.moveTo(hx+1,headY+8);ctx.lineTo(hx+4,headY-2);ctx.lineTo(hx+8,headY+5);ctx.lineTo(hx+12,headY-3);ctx.lineTo(hx+15,headY+7);ctx.lineTo(hx+18,headY+11);ctx.lineTo(hx+17,headY+18);ctx.lineTo(hx+11,headY+21);ctx.lineTo(hx+4,headY+18);ctx.lineTo(hx,headY+13);ctx.closePath();ctx.fill();
+    ctx.fillStyle=coat;ctx.beginPath();ctx.moveTo(hx+3,headY+8);ctx.lineTo(hx+5,headY+1);ctx.lineTo(hx+8,headY+8);ctx.lineTo(hx+12,headY);ctx.lineTo(hx+14,headY+9);ctx.lineTo(hx+16,headY+12);ctx.lineTo(hx+15,headY+17);ctx.lineTo(hx+10,headY+19);ctx.lineTo(hx+5,headY+16);ctx.lineTo(hx+2,headY+12);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#F7C6A0";ctx.beginPath();ctx.moveTo(hx+6,headY+4);ctx.lineTo(hx+7,headY+9);ctx.lineTo(hx+9,headY+6);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(hx+12,headY+4);ctx.lineTo(hx+13,headY+9);ctx.lineTo(hx+15,headY+6);ctx.closePath();ctx.fill();
+    ctx.fillStyle=cream;ctx.beginPath();ctx.moveTo(hx+3,headY+12);ctx.lineTo(hx-1,headY+15);ctx.lineTo(hx+4,headY+16);ctx.lineTo(hx+1,headY+20);ctx.lineTo(hx+8,headY+18);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(hx+14,headY+12);ctx.lineTo(hx+20,headY+14);ctx.lineTo(hx+16,headY+17);ctx.lineTo(hx+19,headY+20);ctx.lineTo(hx+11,headY+18);ctx.closePath();ctx.fill();
+    ctx.fillStyle=sun;ctx.beginPath();ctx.ellipse(hx+15,headY+15,5.2,3.5,.1,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(hx+19,headY+15,1.7,1.2,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#FFF1D8";ctx.beginPath();ctx.ellipse(hx+13,headY+10,3.6,3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=opts.hit?"#C92727":"#253022";ctx.beginPath();ctx.ellipse(hx+14,headY+10,1.4,2.2,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#FFF";ctx.fillRect(hx+13,headY+9,1,1);
+    ctx.strokeStyle=ink;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(hx+17,headY+17);ctx.lineTo(hx+17,headY+20);ctx.moveTo(hx+17,headY+19);ctx.lineTo(hx+14,headY+21);ctx.moveTo(hx+18,headY+19);ctx.lineTo(hx+21,headY+20);ctx.stroke();
+    ctx.fillStyle=ink;ctx.fillRect(hx+19,headY+17,1,1);ctx.fillRect(hx+14,headY+14,1,1);ctx.fillRect(hx+15,headY+16,1,1);
+    // Teal neck scarf is Speed's sole signature pop of color.
+    ctx.fillStyle=teal;ctx.beginPath();ctx.moveTo(19,bodyY-1);ctx.lineTo(23,bodyY+1);ctx.lineTo(22,bodyY+8);ctx.lineTo(18,bodyY+5);ctx.closePath();ctx.fill();
+    ctx.strokeStyle=ink;ctx.lineWidth=1.4;ctx.stroke();ctx.fillStyle="#B5FFF0";ctx.fillRect(19,bodyY+1,2,2);
+    // State accents stay small and outside the danger-reading area.
+    if(state==="brake"){ctx.strokeStyle="#EAA94F";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(3,35);ctx.lineTo(-1,38);ctx.moveTo(7,37);ctx.lineTo(3,39);ctx.stroke();}
+    else if(state==="land"){ctx.strokeStyle="rgba(255,217,150,.8)";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(4,39);ctx.lineTo(0,39);ctx.moveTo(32,39);ctx.lineTo(36,39);ctx.stroke();}
+    else if(state==="accelerate"){ctx.strokeStyle="#FFE0A0";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-1,18);ctx.lineTo(3,18);ctx.moveTo(-3,23);ctx.lineTo(2,23);ctx.stroke();}
+    else if(dash){ctx.strokeStyle=state==="airdash"?"rgba(54,215,198,.65)":"rgba(255,224,160,.65)";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,14);ctx.lineTo(-3,14);ctx.moveTo(-13,22);ctx.lineTo(-4,22);ctx.moveTo(-8,30);ctx.lineTo(-1,30);ctx.stroke();}
+    else if(state==="slam"){ctx.strokeStyle="#FFD36A";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(9,35);ctx.lineTo(7,39);ctx.moveTo(25,35);ctx.lineTo(27,39);ctx.stroke();}
+    else if(state==="hurt"){ctx.strokeStyle="#FFF0D1";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(5,7);ctx.lineTo(1,4);ctx.moveTo(2,13);ctx.lineTo(-2,13);ctx.stroke();}
     ctx.restore();
 }
 
@@ -5837,6 +6172,9 @@ function drawGame(timestamp) {
             ctx.fillStyle="rgba(0,0,0,.24)";
             ctx.beginPath();ctx.ellipse(menu.lynxX+17,368,20,4,0,0,Math.PI*2);ctx.fill();
             drawLynxSprite(menu.lynxX,337,{frame:menu.lynxFrame,dir:1,state:"run",scale:1.1});
+            ctx.fillStyle="#D7FFF3";ctx.font="bold 10px Arial";ctx.textAlign="center";
+            ctx.fillText("SPEED",menu.lynxX+18,330);
+            ctx.textAlign="left";
 
             // ── TITLE ──
             ctx.textAlign="center";
@@ -5858,7 +6196,7 @@ function drawGame(timestamp) {
             ctx.strokeStyle="rgba(255,140,0,0.4)"; ctx.lineWidth=1.5;
             ctx.strokeRect(80,82,640,60);
             ctx.fillStyle="rgba(255,200,100,0.9)"; ctx.font="14px Arial";
-            ctx.fillText("Five worlds. Sixteen acts. Escape the damaged mech!",W/2,108);
+            ctx.fillText("Speed runs five worlds. Sixteen acts. Escape the damaged mech!",W/2,108);
             ctx.fillStyle="#88DDFF"; ctx.font="13px Arial";
             ctx.fillText("→/← Move   SPACE Jump   Z Dash   X Air Dash   C Ground Slam   ESC Pause",W/2,130);
 
@@ -6369,8 +6707,15 @@ window.__HSL__ = {
                 crowds:nightfallCrowds.length,
                 crowdStart:nightfallCrowds[0]?.x||0,
                 crowdEnd:nightfallCrowds.at(-1)?.x||0,
-                scattered:nightfallCrowds.filter(c=>c.scatter>0).length,
+                scattered:nightfallCrowds.filter(c=>c.reactionState==="flee").length,
+                reactionStates:Object.fromEntries(["anticipate","cheer","follow","flee"].map(state=>[state,nightfallCrowds.filter(c=>c.reactionState===state).length])),
+                reactedGroups:[...new Set(nightfallCrowds.filter(c=>c.reactedToSpeed).map(c=>c.group))].length,
+                fleeing:nightfallCrowds.filter(c=>c.reactionState==="flee").length,
+                reducedMotion:window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches||false,
+                people:nightfallCrowds.map(c=>({x:c.x,y:c.y,group:c.group,member:c.member,variant:c.variant,state:c.reactionState,reacted:c.reactedToSpeed,reactionDone:c.speedReactionDone,armed:c.armed,cooldown:c.cooldown,fleeTimer:c.fleeTimer,fleeCooldown:c.fleeCooldown,offset:c.offset})),
                 drones:nightfallDrones.length,
+                droneVariants:Object.fromEntries([...new Set(nightfallDrones.map(d=>d.variant))].map(variant=>[variant,nightfallDrones.filter(d=>d.variant===variant).length])),
+                groundEnemies:nightfallGroundEnemies.filter(e=>!e.dead).map(e=>({x:e.x,y:e.y,type:e.type,variant:e.variant,state:e.state})),
                 roofCount:nightfallTerrain.filter(t=>t.isRoof).length,
                 brokenFloors:nightfallTerrain.filter(t=>t.isRoof&&t.broken).length,
                 mechBoss:Object.assign({},mechBoss),
@@ -6396,6 +6741,7 @@ window.__HSL__ = {
             volcanoGolems: lavaGolems.length,
             volcanoFirebirds: firebirds.length,
             nightfallDrones: nightfallDrones.length,
+            nightfallGroundEnemies: nightfallGroundEnemies.filter(e=>!e.dead).length,
             nightfallCrowds: nightfallCrowds.length
         };
     },

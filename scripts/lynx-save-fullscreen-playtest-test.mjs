@@ -112,12 +112,15 @@ try {
   assert(menuFullscreen,"Main menu fullscreen button missing");
   await clickPoint(menuFullscreen.x,menuFullscreen.y); await wait(350);
   const menuEntered = await evaluate("Boolean(document.fullscreenElement)");
+  let menuFallback = false;
   if (menuEntered) {
     await clickParent('button[aria-label="Exit fullscreen"]');
   } else {
-    const message = await evaluate("document.body.innerText.includes('fullscreen is unavailable')");
-    assert(message,"Main-menu fullscreen neither entered nor showed a truthful fallback");
+    menuFallback = await evaluate("document.body.innerText.includes('fullscreen is unavailable')");
+    assert(menuFallback,"Main-menu fullscreen neither entered nor showed a truthful fallback");
   }
+  const menuExited = !await evaluate("Boolean(document.fullscreenElement)");
+  assert(menuExited,"Main-menu fullscreen did not exit after the second user click");
 
   // Normal campaign: use the UI to start, activate a checkpoint, save, reload, and Continue.
   await clickParent("#pn");
@@ -174,6 +177,9 @@ try {
   if(childFs) await clickGame("#fullscreenGameButton");
   else await clickGame("#fullscreenGameButton");
   await wait(400);
+  const childExitState=await evaluate("(()=>{const d=document.querySelector('[data-testid=\"iframe-game\"]').contentDocument;return {fullscreen:Boolean(d.fullscreenElement),fitWindow:d.body.classList.contains('fit-window')}})()");
+  const childExited=!childExitState.fullscreen&&!childExitState.fitWindow;
+  assert(childExited,"In-game fullscreen or fit-to-window did not exit after the second user click");
   if(await evaluate("Boolean(document.fullscreenElement)")) {
     await call("Runtime.evaluate",{expression:"document.exitFullscreen()",awaitPromise:true});
     await wait(300);
@@ -194,8 +200,11 @@ try {
     if(exit) await clickPoint(exit.x,exit.y);
   }
   await wait(350);
-  if(await evaluate("Boolean(document.fullscreenElement)")) await call("Runtime.evaluate",{expression:"document.exitFullscreen()",awaitPromise:true});
   await wait(250);
+  const parentExitState=await evaluate("({fullscreen:Boolean(document.fullscreenElement),fit:document.querySelector('#playSurface')?.classList.contains('fixed')||document.body.innerText.includes('Fit-to-window mode preserves')})");
+  const parentExited=!parentExitState.fullscreen&&!parentExitState.fit;
+  assert(parentExited,`Play-page fullscreen or fit-to-window did not exit: ${JSON.stringify(parentExitState)}`);
+  if(await evaluate("Boolean(document.fullscreenElement)")) await call("Runtime.evaluate",{expression:"document.exitFullscreen()",awaitPromise:true});
 
   // Explicitly enable dev-only Playtest; each world run is an isolated in-memory session.
   await clickParent('[data-testid="link-back-menu"]');
@@ -263,6 +272,7 @@ try {
       "Nightfall 5.1–5.4 launches with Dash, Air Dash, and Ground Slam",
       "Practice-stage completion guard cannot alter campaign saves/local scores or POST a leaderboard score"
     ],
+    fullscreen:{mainMenu:{entered:menuEntered,fallback:menuFallback,exited:menuExited},embeddedGame:{entered:childFs,fallback:childFallback,exited:childExited},playPage:{entered:parentEntered,fitToWindowFallback:parentFit,exited:parentExited}},
     measurements:{volcanoStage:volcano.stage,volcanoEnd:volcano.practice.run.endStage,nightfallStage:nightfall.stage,nightfallEnd:nightfall.practice.run.endStage,continuedCheckpointX:continued.x},
     scoreWrites,
     uncaughtErrors:errors.length,
