@@ -40,6 +40,7 @@
     </style>
 </head>
 <body>
+<script src="route-scenery.js"></script>
 <script>
   if (new URLSearchParams(window.location.search).get("embed") === "1") {
     document.body.classList.add("embedded");
@@ -526,8 +527,8 @@ function handleVolSliderInput(clientX, clientY) {
 canvas.addEventListener('mousedown', e=>{ if(!handleVolSliderInput(e.clientX,e.clientY)) _getAC(); });
 canvas.addEventListener('mousemove', e=>{ if(volUI.dragging) handleVolSliderInput(e.clientX,e.clientY); });
 canvas.addEventListener('mouseup',   ()=>{ volUI.dragging=null; });
-canvas.addEventListener('touchstart', e=>{ if(e.touches[0]) handleVolSliderInput(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
-canvas.addEventListener('touchmove',  e=>{ if(volUI.dragging&&e.touches[0]) handleVolSliderInput(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
+canvas.addEventListener('touchstart', e=>{ if(e.touches&&e.touches[0]) handleVolSliderInput(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
+canvas.addEventListener('touchmove',  e=>{ if(volUI.dragging&&e.touches&&e.touches[0]) handleVolSliderInput(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
 canvas.addEventListener('touchend',   ()=>{ volUI.dragging=null; });
 
 // ═══════════════════════════════════════════════════════════════
@@ -639,22 +640,22 @@ function updateTutorial() {
 //  GAME STATE & 16-ACT CAMPAIGN REGISTRY
 // ═══════════════════════════════════════════════════════════════
 const STAGES = [
-    { id:1, world:1, worldName:"Desert",    code:"1.1", name:"Dune Run",        len:6000, accent:"#FF8C00", introBg:"#C8963E", music:"desert",   checkpointX:3000 },
-    { id:2, world:1, worldName:"Desert",    code:"1.2", name:"Crumbling Ruins", len:6400, accent:"#E67E22", introBg:"#A0622A", music:"desert",   checkpointX:3200 },
-    { id:3, world:1, worldName:"Desert",    code:"1.3", name:"Scorpion Nest",   len:6400, accent:"#FF4500", introBg:"#8B2500", music:"desert",   checkpointX:4920, bossX:5200, bossType:"scorpion" },
-    { id:4, world:2, worldName:"Mountain",  code:"2.1", name:"Pine Ridge",      len:6200, accent:"#7ECEF4", introBg:"#4A90D9", music:"mountain", checkpointX:3100 },
-    { id:5, world:2, worldName:"Mountain",  code:"2.2", name:"Avalanche Pass",  len:6800, accent:"#66CCFF", introBg:"#2E6DA4", music:"mountain", checkpointX:3400, hasAvalanche:true },
-    { id:6, world:2, worldName:"Mountain",  code:"2.3", name:"Eagle's Peak",    len:6400, accent:"#A8D5F0", introBg:"#1E4D7B", music:"mountain", checkpointX:4920, bossX:5200, bossType:"eagle" },
-    { id:7, world:3, worldName:"Neon City", code:"3.1", name:"Rooftop Rush",    len:6400, accent:"#FF00FF", introBg:"#1A0A2E", music:"city",     checkpointX:3200 },
-    { id:8, world:3, worldName:"Neon City", code:"3.2", name:"Laser District",  len:6600, accent:"#00FFFF", introBg:"#120624", music:"city",     checkpointX:3300 },
-    { id:9, world:3, worldName:"Neon City", code:"3.3", name:"Guardian Tower",  len:7000, accent:"#FF00AA", introBg:"#0D041E", music:"city",     checkpointX:5620, bossX:5900, bossType:"cyber" },
-    { id:10, world:4, worldName:"Volcano", code:"4.1", name:"Ash Ridge",       len:6200, accent:"#FF6B24", introBg:"#7A2412", music:"desert", checkpointX:3000 },
-    { id:11, world:4, worldName:"Volcano", code:"4.2", name:"Ember Caverns",   len:6400, accent:"#FF3B19", introBg:"#54140E", music:"desert", checkpointX:3200 },
-    { id:12, world:4, worldName:"Volcano", code:"4.3", name:"The Caldera",     len:6500, accent:"#FF2E14", introBg:"#3D0C0C", music:"desert", checkpointX:4220, bossX:5000, bossType:"caldera" },
-    { id:13, world:5, worldName:"Nightfall City", code:"5.1", name:"Street Grid",        len:6600, accent:"#00E5FF", introBg:"#071527", music:"city", checkpointX:3200 },
-    { id:14, world:5, worldName:"Nightfall City", code:"5.2", name:"Rooftop Breakout",   len:6800, accent:"#FF38B8", introBg:"#160A2B", music:"city", checkpointX:3400 },
-    { id:15, world:5, worldName:"Nightfall City", code:"5.3", name:"Mecha Showdown",     len:6600, accent:"#FF4C76", introBg:"#230A20", music:"city", checkpointX:4680, bossX:5350, bossType:"mecha" },
-    { id:16, world:5, worldName:"Nightfall City", code:"5.4", name:"Last Run",           len:7000, accent:"#00FFD1", introBg:"#071A24", music:"city", checkpointX:620 },
+    { id:1,  world:1, worldName:"Desert",         code:"1.1", name:"Dune Run",         len:21000, accent:"#FF8C00", introBg:"#C8963E", music:"desert",   checkpointX:10500 },
+    { id:2,  world:1, worldName:"Desert",         code:"1.2", name:"Crumbling Ruins",  len:23000, accent:"#E67E22", introBg:"#A0622A", music:"desert",   checkpointX:11500 },
+    { id:3,  world:1, worldName:"Desert",         code:"1.3", name:"Scorpion Nest",    len:17400, accent:"#FF4500", introBg:"#8B2500", music:"desert",   checkpointX:15800, bossX:16200, lockX:17220, bossType:"scorpion" },
+    { id:4,  world:2, worldName:"Mountain",       code:"2.1", name:"Pine Ridge",       len:22000, accent:"#7ECEF4", introBg:"#4A90D9", music:"mountain", checkpointX:11000 },
+    { id:5,  world:2, worldName:"Mountain",       code:"2.2", name:"Avalanche Pass",   len:21000, accent:"#66CCFF", introBg:"#2E6DA4", music:"mountain", checkpointX:10500, hasAvalanche:true },
+    { id:6,  world:2, worldName:"Mountain",       code:"2.3", name:"Eagle's Peak",     len:17400, accent:"#A8D5F0", introBg:"#1E4D7B", music:"mountain", checkpointX:15800, bossX:16200, lockX:17220, bossType:"eagle" },
+    { id:7,  world:3, worldName:"Neon City",      code:"3.1", name:"Rooftop Rush",     len:23000, accent:"#FF00FF", introBg:"#1A0A2E", music:"city",     checkpointX:11500 },
+    { id:8,  world:3, worldName:"Neon City",      code:"3.2", name:"Laser District",   len:24000, accent:"#00FFFF", introBg:"#120624", music:"city",     checkpointX:12000 },
+    { id:9,  world:3, worldName:"Neon City",      code:"3.3", name:"Guardian Tower",   len:18600, accent:"#FF00AA", introBg:"#0D041E", music:"city",     checkpointX:17000, bossX:17400, lockX:18420, bossType:"cyber" },
+    { id:10, world:4, worldName:"Volcano",        code:"4.1", name:"Ash Ridge",        len:22000, accent:"#FF6B24", introBg:"#7A2412", music:"desert",   checkpointX:11000 },
+    { id:11, world:4, worldName:"Volcano",        code:"4.2", name:"Ember Caverns",    len:22000, accent:"#FF3B19", introBg:"#54140E", music:"desert",   checkpointX:11000 },
+    { id:12, world:4, worldName:"Volcano",        code:"4.3", name:"The Caldera",      len:17600, accent:"#FF2E14", introBg:"#3D0C0C", music:"desert",   checkpointX:15200, bossX:16100, lockX:17160, bossType:"caldera" },
+    { id:13, world:5, worldName:"Nightfall City", code:"5.1", name:"Street Grid",      len:23000, accent:"#00E5FF", introBg:"#071527", music:"city",     checkpointX:11500 },
+    { id:14, world:5, worldName:"Nightfall City", code:"5.2", name:"Rooftop Breakout", len:24000, accent:"#FF38B8", introBg:"#160A2B", music:"city",     checkpointX:12000 },
+    { id:15, world:5, worldName:"Nightfall City", code:"5.3", name:"Mecha Showdown",   len:18200, accent:"#FF4C76", introBg:"#230A20", music:"city",     checkpointX:16100, bossX:16850, lockX:17800, bossType:"mecha" },
+    { id:16, world:5, worldName:"Nightfall City", code:"5.4", name:"Last Run",         len:18000, accent:"#00FFD1", introBg:"#071A24", music:"city",     checkpointX:8800 },
 ];
 function getStage(n) {
     let idx = Math.max(1, Math.min(STAGES.length, n || currentLevel)) - 1;
@@ -682,8 +683,9 @@ function getPrevStagesScoreSum(upToStageId) {
 }
 
 let currentLevel = 1;
-// states: start | intro | playing | paused | levelclear | win | gameover
+// states: start | intro | cutscene | playing | paused | levelclear | win | gameover
 let gameState    = "start";
+let seenCutscenes = [];
 let _prevState   = "playing"; // state to return to when unpausing
 
 // ── Pause menu ───────────────────────────────────────────────
@@ -809,6 +811,17 @@ let checkpoint = {
     respawnHp:3,         // HP saved at checkpoint
     dashUnlocked:false,  // preserve dash unlock at checkpoint
 };
+let routeCheckpoints = [];
+function checkpointPositions(st) {
+    const positions = [];
+    for (let x = 2800; x < (st.bossX ? st.checkpointX - 1500 : st.len - 1800); x += 3000) {
+        if (Math.abs(x - st.checkpointX) > 900) positions.push(x);
+    }
+    return positions.concat(st.checkpointX).sort((a,b)=>a-b);
+}
+function nearRouteCheckpoint(x, st) {
+    return checkpointPositions(st).some(cx => Math.abs(x-cx)<500);
+}
 function resetCheckpoint(levelLen, groundFn, customX) {
     checkpoint.x = (typeof customX === "number") ? customX : Math.floor(levelLen * 0.5);
     checkpoint.y = (groundFn ? groundFn(checkpoint.x) : 350) - 60;
@@ -816,50 +829,62 @@ function resetCheckpoint(levelLen, groundFn, customX) {
     checkpoint.flash  = 0;
     checkpoint.respawnHp = Math.max(3, D().playerHp);
     checkpoint.dashUnlocked = lynx.dashUnlocked;
+    routeCheckpoints = checkpointPositions(getStage(currentLevel)).map(x => ({
+        x, y:(groundFn ? groundFn(x) : 350)-60, active:false, flash:0
+    }));
 }
 function checkCheckpointTouch() {
-    if (checkpoint.active) return;
-    let cx = checkpoint.x, cy = checkpoint.y;
-    if (lynx.x < cx+28 && lynx.x+lynx.width > cx-8 &&
-        lynx.y < cy+70  && lynx.y+lynx.height > cy-10) {
+    for (const flag of routeCheckpoints) {
+      if (flag.active || (checkpoint.active && flag.x <= checkpoint.x)) continue;
+      let cx = flag.x, cy = flag.y;
+      // Both upper and lower routes credit the flag; taking a shortcut must not lose a retry.
+      if (lynx.x < cx+32 && lynx.x+lynx.width > cx-12) {
+        flag.active = true;
+        flag.flash = 90;
+        checkpoint.x = cx;
+        checkpoint.y = cy;
         checkpoint.active   = true;
         checkpoint.flash    = 90;
         checkpoint.respawnHp = Math.max(2, lynx.hp);
         checkpoint.dashUnlocked = lynx.dashUnlocked;
         playSfx('powerup', 0.6);
         spawnParticles(cx+10, cy, "#00FF88", 20);
+      }
     }
 }
 function drawCheckpoint() {
-    let sx = checkpoint.x - cameraX;
+    for (const flag of routeCheckpoints) drawCheckpointFlag(flag);
+}
+function drawCheckpointFlag(flag) {
+    let sx = flag.x - cameraX;
     if (sx < -40 || sx > W+40) return;
     let pulse = Math.sin(frameCount * 0.1) * 0.3 + 0.7;
-    let col   = checkpoint.active ? "#00FF88" : "#FFFFFF";
+    let col   = flag.active ? "#00FF88" : "#FFFFFF";
     // Pole
-    ctx.strokeStyle = checkpoint.active ? "#00CC66" : "#AAAAAA";
+    ctx.strokeStyle = flag.active ? "#00CC66" : "#AAAAAA";
     ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(sx+10, checkpoint.y+60); ctx.lineTo(sx+10, checkpoint.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx+10, flag.y+60); ctx.lineTo(sx+10, flag.y); ctx.stroke();
     // Flag
-    ctx.fillStyle = checkpoint.active
+    ctx.fillStyle = flag.active
         ? `rgba(0,255,136,${pulse})`
         : "rgba(200,200,200,0.85)";
     ctx.beginPath();
-    ctx.moveTo(sx+10, checkpoint.y);
-    ctx.lineTo(sx+32, checkpoint.y+12);
-    ctx.lineTo(sx+10, checkpoint.y+24);
+    ctx.moveTo(sx+10, flag.y);
+    ctx.lineTo(sx+32, flag.y+12);
+    ctx.lineTo(sx+10, flag.y+24);
     ctx.closePath(); ctx.fill();
     // Glow on activation
-    if (checkpoint.flash > 0) {
-        let a = checkpoint.flash / 90;
+    if (flag.flash > 0) {
+        let a = flag.flash / 90;
         ctx.fillStyle = `rgba(0,255,136,${a * 0.35})`;
-        ctx.beginPath(); ctx.arc(sx+10, checkpoint.y+30, 50*a, 0, Math.PI*2); ctx.fill();
-        checkpoint.flash--;
+        ctx.beginPath(); ctx.arc(sx+10, flag.y+30, 50*a, 0, Math.PI*2); ctx.fill();
+        flag.flash--;
     }
     // Label
-    if (!checkpoint.active) {
+    if (!flag.active) {
         ctx.fillStyle = "rgba(255,255,255,0.8)";
         ctx.font = "bold 10px Arial"; ctx.textAlign = "center";
-        ctx.fillText("CHECKPOINT", sx+10, checkpoint.y-6);
+        ctx.fillText("CHECKPOINT", sx+10, flag.y-6);
         ctx.textAlign = "left";
     }
 }
@@ -869,7 +894,9 @@ const SAVE_KEY = 'hsl_savegame';
 
 function saveGame() {
     try {
-        let nextLevel = (gameState === "levelclear") ? Math.min(STAGES.length, currentLevel + 1) : currentLevel;
+        let nextLevel = (gameState === "levelclear")
+            ? Math.min(STAGES.length, currentLevel + 1)
+            : (gameState === "cutscene" && cutsceneState.active ? cutsceneState.nextStageId : currentLevel);
         let data = {
             currentLevel,
             nextLevel,
@@ -880,6 +907,10 @@ function saveGame() {
             airDashUnlocked: lynx.airDashUnlocked,
             groundSlamUnlocked: lynx.groundSlamUnlocked,
             levelScores: {...levelScores},
+            seenCutscenes: seenCutscenes.slice(),
+            pendingTransition: gameState === "cutscene" && cutsceneState.active
+                ? { fromWorld:cutsceneState.fromWorld, toWorld:cutsceneState.toWorld, nextStageId:cutsceneState.nextStageId }
+                : null,
             difficulty,
             savedAt: new Date().toISOString()
         };
@@ -1581,8 +1612,305 @@ function checkDashAttack(o) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  LEVEL INTRO CUTSCENE
+//  LEVEL INTRO, COMPACT ACT PROGRESS, ROUTE MAP & WORLD CUTSCENES
 // ═══════════════════════════════════════════════════════════════
+const WORLD_ROUTE_NODES = [
+    { world:1, name:"Desert",    color:"#F59E0B", accent:"#FDE68A" },
+    { world:2, name:"Mountain",  color:"#38BDF8", accent:"#BAE6FD" },
+    { world:3, name:"Neon City", color:"#E879F9", accent:"#F5D0FE" },
+    { world:4, name:"Volcano",   color:"#F97316", accent:"#FED7AA" },
+    { world:5, name:"Nightfall", color:"#22D3EE", accent:"#A5F3FC" },
+];
+
+const CUTSCENE_SKIP_RECT = { x:626, y:352, w:156, h:34 };
+const CUTSCENE_DURATION_TICKS = 330; // 5.5 seconds at fixed 60 Hz
+let cutsceneState = {
+    active:false, id:null, fromWorld:1, toWorld:2,
+    nextStageId:4, frame:0, duration:CUTSCENE_DURATION_TICKS,
+    title:"", subtitle:""
+};
+
+function getWorldCutsceneMeta(fromWorld, toWorld) {
+    if (fromWorld === 1 && toWorld === 2) return { id:"1-2", title:"DUNES TO FOOTHILLS", subtitle:"Leaving the Sunbaked Desert for the Alpine Peaks" };
+    if (fromWorld === 2 && toWorld === 3) return { id:"2-3", title:"RIDGE TO SKYLINE", subtitle:"Descending from Eagle's Peak toward Neon City" };
+    if (fromWorld === 3 && toWorld === 4) return { id:"3-4", title:"NEON TO ASH", subtitle:"Crossing the City Border into the Volcanic Approach" };
+    return { id:"4-5", title:"EMBER TO NIGHTFALL", subtitle:"Emerging from the Lava Caves into Nightfall City" };
+}
+
+function startWorldCutscene(fromWorld, toWorld, nextStageId) {
+    let meta = getWorldCutsceneMeta(fromWorld, toWorld);
+    cutsceneState = {
+        active:true, id:meta.id, fromWorld, toWorld, nextStageId,
+        frame:0, duration:CUTSCENE_DURATION_TICKS,
+        title:meta.title, subtitle:meta.subtitle
+    };
+    gameState = "cutscene";
+    saveGame();
+}
+
+function finishWorldCutscene() {
+    if (!cutsceneState.active) return;
+    let nextId = cutsceneState.nextStageId;
+    if (cutsceneState.id && !seenCutscenes.includes(cutsceneState.id)) {
+        seenCutscenes.push(cutsceneState.id);
+    }
+    cutsceneState.active = false;
+    loadStage(nextId);
+    let st = getStage(nextId);
+    saveGame();
+    startIntro(getStageIntroLabel(nextId), st.introBg);
+}
+
+function updateWorldCutscene() {
+    if (gameState !== "cutscene" || !cutsceneState.active) return;
+    cutsceneState.frame++;
+    if (cutsceneState.frame >= cutsceneState.duration) {
+        finishWorldCutscene();
+    }
+}
+
+// Original illustrated 5-world route map marking current & next world
+function drawRouteMap(currentWorld, nextWorld, travelProgress, boxY) {
+    let y = boxY === undefined ? 12 : boxY;
+    let bw = 680, bh = 74, bx = (W - bw) / 2;
+    ctx.save();
+    ctx.fillStyle = "rgba(8,14,28,0.86)";
+    ctx.beginPath(); ctx.roundRect(bx, y, bw, bh, 12); ctx.fill();
+    ctx.strokeStyle = "rgba(255,215,120,0.45)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(255,230,170,0.82)";
+    ctx.font = "bold 10px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("CAMPAIGN ROUTE MAP", W / 2, y + 14);
+
+    let startX = bx + 64, endX = bx + bw - 64;
+    let lineY = y + 40;
+    let stepX = (endX - startX) / (WORLD_ROUTE_NODES.length - 1);
+
+    // Base route track
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.moveTo(startX, lineY); ctx.lineTo(endX, lineY); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Completed portion of route
+    let reachedWorld = Math.max(1, currentWorld);
+    let completedEndX = startX + (reachedWorld - 1) * stepX;
+    if (nextWorld > currentWorld && travelProgress > 0) {
+        completedEndX += Math.min(1, travelProgress) * stepX;
+    }
+    ctx.strokeStyle = "#FFD166";
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(startX, lineY); ctx.lineTo(completedEndX, lineY); ctx.stroke();
+
+    // Draw each illustrated biome node
+    for (let i = 0; i < WORLD_ROUTE_NODES.length; i++) {
+        let node = WORLD_ROUTE_NODES[i];
+        let nx = startX + i * stepX;
+        let isCurrent = node.world === currentWorld;
+        let isNext = node.world === nextWorld && nextWorld !== currentWorld;
+        let isDone = node.world < currentWorld;
+
+        if (isCurrent || isNext) {
+            let pulse = 15 + Math.sin(frameCount * 0.16 + i) * 2.5;
+            ctx.strokeStyle = isNext ? "#00FFAA" : "#FFD166";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(nx, lineY, pulse, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = (isDone || isCurrent || isNext) ? node.color : "#2B3447";
+        ctx.beginPath(); ctx.arc(nx, lineY, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = isCurrent ? "#FFFFFF" : isNext ? "#00FFAA" : "rgba(255,255,255,0.35)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Simple original biome glyph inside each node
+        ctx.fillStyle = "#101622";
+        if (node.world === 1) {
+            // Dune & sun glyph
+            ctx.beginPath(); ctx.arc(nx + 3, lineY - 4, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(nx - 7, lineY + 5); ctx.quadraticCurveTo(nx - 1, lineY - 2, nx + 7, lineY + 5); ctx.fill();
+        } else if (node.world === 2) {
+            // Alpine peak glyph
+            ctx.beginPath(); ctx.moveTo(nx - 7, lineY + 5); ctx.lineTo(nx, lineY - 6); ctx.lineTo(nx + 7, lineY + 5); ctx.closePath(); ctx.fill();
+        } else if (node.world === 3) {
+            // Neon towers glyph
+            ctx.fillRect(nx - 6, lineY - 2, 3, 7); ctx.fillRect(nx - 1.5, lineY - 6, 3, 11); ctx.fillRect(nx + 3, lineY - 4, 3, 9);
+        } else if (node.world === 4) {
+            // Volcano cone glyph
+            ctx.beginPath(); ctx.moveTo(nx - 7, lineY + 5); ctx.lineTo(nx - 2, lineY - 5); ctx.lineTo(nx + 2, lineY - 5); ctx.lineTo(nx + 7, lineY + 5); ctx.closePath(); ctx.fill();
+        } else {
+            // Nightfall crescent + spire glyph
+            ctx.fillRect(nx - 5, lineY - 3, 3, 8); ctx.fillRect(nx, lineY - 6, 3, 11);
+            ctx.beginPath(); ctx.arc(nx + 5, lineY - 4, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.fillStyle = isNext ? "#00FFAA" : isCurrent ? "#FFFFFF" : "rgba(255,255,255,0.68)";
+        ctx.font = (isCurrent || isNext) ? "bold 10px Arial" : "10px Arial";
+        ctx.fillText(node.name, nx, y + 65);
+    }
+
+    // Animated Lynx runner marker traveling between current and next world
+    if (nextWorld > currentWorld && travelProgress >= 0) {
+        let rx = startX + ((currentWorld - 1) + Math.min(1, travelProgress)) * stepX;
+        ctx.fillStyle = "#FF5A1F";
+        ctx.beginPath(); ctx.arc(rx, lineY - 12, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#FFF3C4"; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+    ctx.textAlign = "left";
+    ctx.restore();
+}
+
+function drawWorldCutscene() {
+    let cs = cutsceneState;
+    let p = Math.max(0, Math.min(1, cs.frame / cs.duration));
+    let groundY = 328;
+
+    ctx.save();
+    if (cs.id === "1-2") {
+        // Desert dunes becoming pine-dotted rocky foothills
+        let sky = ctx.createLinearGradient(0, 0, W, H);
+        sky.addColorStop(0, "#F5B971"); sky.addColorStop(0.55, "#7FB6DC"); sky.addColorStop(1, "#3B82C4");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Sun fading left, snow peaks rising right
+        ctx.fillStyle = "#FFE46B"; ctx.beginPath(); ctx.arc(120 - p * 35, 130, 30, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#5D7F9E";
+        ctx.beginPath(); ctx.moveTo(280 - p*80, groundY); ctx.lineTo(440 - p*80, 155); ctx.lineTo(580 - p*80, groundY); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#486B8A";
+        ctx.beginPath(); ctx.moveTo(470 - p*110, groundY); ctx.lineTo(660 - p*110, 128); ctx.lineTo(860 - p*110, groundY); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#E8F4FA";
+        ctx.beginPath(); ctx.moveTo(615 - p*110, 178); ctx.lineTo(660 - p*110, 128); ctx.lineTo(705 - p*110, 178); ctx.closePath(); ctx.fill();
+        // Ground transitions from warm sand to rocky foothill grass
+        let gGrad = ctx.createLinearGradient(0, 0, W, 0);
+        gGrad.addColorStop(0, "#C8963E"); gGrad.addColorStop(Math.max(0.15, 0.72 - p*0.45), "#C8963E"); gGrad.addColorStop(1, "#4E7A51");
+        ctx.fillStyle = gGrad; ctx.fillRect(0, groundY, W, H - groundY);
+        // Pine silhouettes emerging on right
+        for (let i = 0; i < 6; i++) {
+            let tx = 440 + i * 74 - p * 180;
+            ctx.fillStyle = "#245434";
+            ctx.beginPath(); ctx.moveTo(tx, groundY - 46); ctx.lineTo(tx - 16, groundY); ctx.lineTo(tx + 16, groundY); ctx.closePath(); ctx.fill();
+        }
+    } else if (cs.id === "2-3") {
+        // Snow-dusted mountain ridge revealing Neon City skyline at dusk
+        let sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#0A0C26"); sky.addColorStop(0.55, "#2A1B54"); sky.addColorStop(1, "#5A246E");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Distant glowing neon skyline revealed on right
+        for (let i = 0; i < 11; i++) {
+            let bx = 290 + i * 52 - p * 70;
+            let bh = 70 + (i * 29) % 110;
+            ctx.fillStyle = i % 2 ? "#121536" : "#1A1244";
+            ctx.fillRect(bx, groundY - bh, 40, bh);
+            ctx.fillStyle = i % 2 ? "#00FFFF" : "#FF38D4";
+            for (let wy = groundY - bh + 12; wy < groundY - 12; wy += 18) {
+                ctx.fillRect(bx + 8, wy, 8, 4); ctx.fillRect(bx + 22, wy, 8, 4);
+            }
+        }
+        // Snow ridge foreground sloping toward city highway
+        ctx.fillStyle = "#CFE8F7";
+        ctx.beginPath(); ctx.moveTo(0, groundY - 18); ctx.lineTo(340 - p*120, groundY); ctx.lineTo(W, groundY); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#1B1E38";
+        ctx.fillRect(Math.max(0, 320 - p*160), groundY, W, H - groundY);
+        ctx.fillStyle = "#00F5FF";
+        ctx.fillRect(Math.max(0, 320 - p*160), groundY, W, 3);
+    } else if (cs.id === "3-4") {
+        // Neon City fading into an ash-lit volcanic basalt approach
+        let sky = ctx.createLinearGradient(0, 0, W, H);
+        sky.addColorStop(0, "#100B2C"); sky.addColorStop(0.5, "#4E1B24"); sky.addColorStop(1, "#C94A1A");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Receding neon towers on left
+        for (let i = 0; i < 5; i++) {
+            let bx = 20 + i * 62 - p * 120;
+            let bh = 90 + (i % 3) * 32;
+            ctx.fillStyle = "#181438"; ctx.fillRect(bx, groundY - bh, 44, bh);
+            ctx.fillStyle = "#FF00CC"; ctx.fillRect(bx + 10, groundY - bh + 14, 24, 4);
+        }
+        // Glowing volcanic peaks ahead on right
+        ctx.fillStyle = "#2E1519";
+        ctx.beginPath(); ctx.moveTo(410 - p*90, groundY); ctx.lineTo(590 - p*90, 126); ctx.lineTo(770 - p*90, groundY); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#FF6A24";
+        ctx.beginPath(); ctx.moveTo(560 - p*90, 178); ctx.lineTo(590 - p*90, 126); ctx.lineTo(620 - p*90, 178); ctx.closePath(); ctx.fill();
+        // Ground shifting from neon asphalt to ash-lit basalt
+        let gGrad = ctx.createLinearGradient(0, 0, W, 0);
+        gGrad.addColorStop(0, "#1D1A33"); gGrad.addColorStop(Math.max(0.1, 0.65 - p*0.45), "#3A2226"); gGrad.addColorStop(1, "#441A15");
+        ctx.fillStyle = gGrad; ctx.fillRect(0, groundY, W, H - groundY);
+        ctx.fillStyle = "#FF662B"; ctx.fillRect(Math.max(0, 340 - p*220), groundY, W, 4);
+        // Drifting ash embers
+        for (let i = 0; i < 16; i++) {
+            let ex = ((i * 61 + cs.frame * 2.1) % W);
+            let ey = 120 + ((i * 37 + cs.frame) % 200);
+            ctx.fillStyle = "rgba(255,190,95,0.65)"; ctx.fillRect(ex, ey, 3, 3);
+        }
+    } else {
+        // Volcano lava caves emerging into Nightfall City's nocturnal glow
+        let sky = ctx.createLinearGradient(0, 0, W, H);
+        sky.addColorStop(0, "#381010"); sky.addColorStop(0.42, "#131730"); sky.addColorStop(1, "#06182C");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Nightfall skyline glowing ahead
+        for (let i = 0; i < 9; i++) {
+            let bx = 310 + i * 58 - p * 90;
+            let bh = 85 + ((i * 41) % 115);
+            ctx.fillStyle = i % 2 ? "#0D1E38" : "#141536";
+            ctx.fillRect(bx, groundY - bh, 44, bh);
+            ctx.fillStyle = i % 2 ? "#00E5FF" : "#FF38B8";
+            for (let wy = groundY - bh + 14; wy < groundY - 12; wy += 20) ctx.fillRect(bx + 10, wy, 22, 4);
+        }
+        // Obsidian cave mouth framing the left side
+        ctx.fillStyle = "#261214";
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(290 - p*140, 0); ctx.quadraticCurveTo(180 - p*140, 195, 250 - p*140, groundY); ctx.lineTo(0, groundY); ctx.closePath(); ctx.fill();
+        // Ground shifting from magma-lit rock to Nightfall cyan street
+        let gGrad = ctx.createLinearGradient(0, 0, W, 0);
+        gGrad.addColorStop(0, "#4B1914"); gGrad.addColorStop(Math.max(0.1, 0.55 - p*0.4), "#212036"); gGrad.addColorStop(1, "#111A2A");
+        ctx.fillStyle = gGrad; ctx.fillRect(0, groundY, W, H - groundY);
+        ctx.fillStyle = "#00E5FF"; ctx.fillRect(Math.max(0, 260 - p*220), groundY, W, 4);
+    }
+
+    // Lynx actively running across the transition scene
+    let lynxRunX = 56 + p * (W - 150);
+    let hop = Math.abs(Math.sin(cs.frame * 0.14)) * 6;
+    drawLynxSprite(lynxRunX, groundY - 38 - hop, {
+        frame: cs.frame, dir: 1, state: "run", hit: false,
+        stridePhase: cs.frame * 0.34, speed: 6
+    });
+    // Subtle dust trail behind Lynx's paws
+    for (let d = 0; d < 3; d++) {
+        ctx.fillStyle = "rgba(255,240,200,0.35)";
+        ctx.fillRect(lynxRunX - 10 - d * 12, groundY - 6 - (d % 2) * 3, 6, 3);
+    }
+
+    // Illustrated 5-world route map at top
+    drawRouteMap(cs.fromWorld, cs.toWorld, p, 12);
+
+    // Caption bar & Skip button (keyboard + touch/click)
+    ctx.fillStyle = "rgba(8,12,24,0.82)";
+    ctx.fillRect(0, 342, W, 58);
+    ctx.fillStyle = "#FFD166";
+    ctx.font = "bold 16px Arial";
+    ctx.textAlign = "left";
+    ctx.fillText(cs.title, 20, 366);
+    ctx.fillStyle = "rgba(255,255,255,0.82)";
+    ctx.font = "12px Arial";
+    ctx.fillText(cs.subtitle, 20, 386);
+
+    // Progress bar along top of caption
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.fillRect(0, 342, W, 3);
+    ctx.fillStyle = "#00FFAA";
+    ctx.fillRect(0, 342, W * p, 3);
+
+    // Clickable / tappable SKIP button
+    let sr = CUTSCENE_SKIP_RECT;
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.beginPath(); ctx.roundRect(sr.x, sr.y, sr.w, sr.h, 8); ctx.fill();
+    ctx.strokeStyle = "#FFD166"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#FFFFFF"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
+    ctx.fillText("SKIP  [SPACE / TAP]", sr.x + sr.w / 2, sr.y + 21);
+    ctx.textAlign = "left";
+    ctx.restore();
+}
+
 function startIntro(label, bgColor) {
     gameState="intro"; introFrame=0; introText=""; introLabel=label; introBg=bgColor;
 }
@@ -1597,22 +1925,46 @@ function updateIntro() {
 }
 
 function drawIntro() {
+    let st = getStage(currentLevel);
+    let worldStages = STAGES.filter(s => s.world === st.world);
     // Slide in panel
     let slideTarget=W*0.12;
     let slideX=W-(W*0.76)*Math.min(1,introFrame/30);
-    ctx.fillStyle="rgba(0,0,0,0.7)"; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="rgba(0,0,0,0.72)"; ctx.fillRect(0,0,W,H);
+    // Compact illustrated route map above intro card
+    drawRouteMap(st.world, Math.min(5, st.world + 1), 0, 18);
     // Panel
     ctx.fillStyle=introBg;
-    ctx.beginPath(); ctx.roundRect(slideX,H/2-55,W*0.76,110,14); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(slideX,H/2-45,W*0.76,126,14); ctx.fill();
     // Scanline sweep
     let sweep=(introFrame/INTRO_DUR)*W;
     ctx.fillStyle="rgba(255,255,255,0.08)";
-    for (let y=H/2-55;y<H/2+55;y+=4) ctx.fillRect(slideX,y,sweep-slideX,2);
+    for (let y=H/2-45;y<H/2+81;y+=4) ctx.fillRect(slideX,y,sweep-slideX,2);
     // Type out text
-    ctx.fillStyle="white"; ctx.font="bold 32px Arial"; ctx.textAlign="center";
-    ctx.fillText(introText,W/2,H/2+4);
-    ctx.font="16px Arial"; ctx.fillStyle="rgba(255,255,255,0.7)";
-    ctx.fillText("GET READY!",W/2,H/2+32);
+    ctx.fillStyle="white"; ctx.font="bold 30px Arial"; ctx.textAlign="center";
+    ctx.fillText(introText,W/2,H/2-2);
+    ctx.font="14px Arial"; ctx.fillStyle="rgba(255,255,255,0.78)";
+    ctx.fillText(st.worldName.toUpperCase() + "  •  GET READY!",W/2,H/2+24);
+
+    // Compact intra-world act-progress marker
+    let actSpan = Math.min(340, (worldStages.length - 1) * 90);
+    let actStartX = W / 2 - actSpan / 2;
+    let actY = H / 2 + 54;
+    if (worldStages.length > 1) {
+        ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(actStartX, actY); ctx.lineTo(actStartX + actSpan, actY); ctx.stroke();
+    }
+    for (let i = 0; i < worldStages.length; i++) {
+        let ws = worldStages[i];
+        let ax = worldStages.length === 1 ? W / 2 : actStartX + (i / (worldStages.length - 1)) * actSpan;
+        let isCur = ws.id === st.id;
+        let isPast = ws.id < st.id;
+        ctx.fillStyle = isCur ? "#FFD166" : isPast ? "#00FFAA" : "rgba(255,255,255,0.28)";
+        ctx.beginPath(); ctx.arc(ax, actY, isCur ? 7 : 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isCur ? "#FFFFFF" : "rgba(255,255,255,0.72)";
+        ctx.font = isCur ? "bold 11px Arial" : "10px Arial";
+        ctx.fillText(ws.code, ax, actY + 18);
+    }
     ctx.textAlign="left";
     // Fade to black at end
     if (introFrame>INTRO_DUR-25) {
@@ -1798,21 +2150,23 @@ function drawClouds(levelLen) {
 // ═══════════════════════════════════════════════════════════════
 //  ██  WORLD 1 — DESERT (1.1 Dune Run, 1.2 Crumbling Ruins, 1.3 Scorpion Nest)
 // ═══════════════════════════════════════════════════════════════
-let DESERT_LEN = 6000;
+const DESERT_GROUND_Y = 380;
+let DESERT_LEN = 21000;
 let desertObjs = [], desertTimer = 0;
 let desertPlatforms = [];
+let desertLandmarks = [];
 
 // ─── IDEA #6: GIANT RED SCORPION BOSS (Stage 1.3) ───────────
-const SCORPION_ARENA_X = 5200;
-const SCORPION_LOCK_X  = 6220;
+const SCORPION_ARENA_X = STAGES[2].bossX;
+const SCORPION_LOCK_X  = STAGES[2].lockX;
 let scorpionBoss = {
     active:false, defeated:false,
-    x:5780, y:326, w:88, h:54,
+    x:SCORPION_ARENA_X + 580, y:DESERT_GROUND_Y - 54, w:88, h:54,
     hp:3, maxHp:3, dir:-1, speed:2.1,
-    patrolMin:5280, patrolMax:6080,
+    patrolMin:SCORPION_ARENA_X + 80, patrolMax:SCORPION_ARENA_X + 880,
     state:'patrol', // 'patrol' | 'telegraph' | 'slam' | 'recover' | 'hurt'
     stateTimer:80,
-    slamX:5720, slamW:72,
+    slamX:SCORPION_ARENA_X + 520, slamW:72,
     hitInvulnTimer:0,
     hitFlash:0,
     hitByCurrentDash:false,
@@ -1823,24 +2177,121 @@ function resetScorpionBoss() {
     let d = D();
     scorpionBoss.active = false;
     scorpionBoss.defeated = false;
-    scorpionBoss.x = 5780;
+    scorpionBoss.x = SCORPION_ARENA_X + 580;
     scorpionBoss.w = 88;
     scorpionBoss.h = 54;
-    scorpionBoss.y = 380 - scorpionBoss.h;
+    scorpionBoss.y = DESERT_GROUND_Y - scorpionBoss.h;
     scorpionBoss.hp = 3;
     scorpionBoss.maxHp = 3;
     scorpionBoss.dir = -1;
     scorpionBoss.speed = 2.1 * d.bossSpeed;
-    scorpionBoss.patrolMin = 5280;
-    scorpionBoss.patrolMax = 6080;
+    scorpionBoss.patrolMin = SCORPION_ARENA_X + 80;
+    scorpionBoss.patrolMax = SCORPION_ARENA_X + 880;
     scorpionBoss.state = 'patrol';
     scorpionBoss.stateTimer = 75;
-    scorpionBoss.slamX = 5720;
+    scorpionBoss.slamX = SCORPION_ARENA_X + 520;
     scorpionBoss.slamW = 74;
     scorpionBoss.hitInvulnTimer = 0;
     scorpionBoss.hitFlash = 0;
     scorpionBoss.hitByCurrentDash = false;
     scorpionBoss.lastHitType = null;
+}
+
+function makeDesertEnemy(type, x, spd, d) {
+    if (type === 'cactus')     return { type:'cactus',     x, y:DESERT_GROUND_Y - 84, w:22, h:84, color:'#228B22', speedX:0, authored:true };
+    if (type === 'rat')        return { type:'rat',        x, y:DESERT_GROUND_Y - 16, w:32, h:16, color:'#666',    speedX:-(2.4)*spd, patrolMin:x-140, patrolMax:x+140, dir:-1, authored:true };
+    if (type === 'snake')      return { type:'snake',      x, y:DESERT_GROUND_Y - 11, w:44, h:11, color:'#6B8E23', speedX:-(1.4)*spd, patrolMin:x-160, patrolMax:x+160, dir:-1, authored:true };
+    if (type === 'scorpion')   return { type:'scorpion',   x, y:DESERT_GROUND_Y - 14, w:28, h:14, color:'#B8860B', speedX:0, patrolMin:x-95, patrolMax:x+95, dir:-1, noTail:!d.scorpionTail, authored:true };
+    if (type === 'burrower')   return { type:'burrower',   x, y:DESERT_GROUND_Y - 24, w:34, h:24, color:'#A86A32', speedX:0, baseX:x, patrolMin:x-130, patrolMax:x+130, dir:-1, state:'mound', timer:55 + (x % 40), authored:true };
+    if (type === 'charger')    return { type:'charger',    x, y:DESERT_GROUND_Y - 22, w:36, h:22, color:'#9C4124', speedX:0, baseX:x, patrolMin:x-190, patrolMax:x+190, dir:-1, state:'patrol', timer:45, chargeSpeed:5.6*spd, authored:true };
+    return { type:'tumbleweed', x, y:DESERT_GROUND_Y - 20, w:20, h:20, color:'#8B7355', speedX:-(2.2)*spd, authored:true };
+}
+
+function isDesertSafeZone(x, stageId) {
+    let st = getStage(stageId);
+    if (stageId === 1 && x < 1300) return true;
+    if (nearRouteCheckpoint(x, st)) return true;
+    if (stageId === 3 && x > st.checkpointX - 320) return true;
+    if (x > st.len - 360 || x < 260) return true;
+    return false;
+}
+
+function populateDesertAuthoredEnemies(stageId) {
+    let st = getStage(stageId);
+    let d = D(), spd = d.enemySpeed;
+    let startX = stageId === 1 ? 1420 : 520;
+    let endX = stageId === 3 ? st.checkpointX - 420 : st.len - 460;
+    let step = stageId === 1 ? 470 : stageId === 2 ? 390 : 340;
+    let pool = stageId === 1
+        ? ['rat', 'snake', 'burrower', 'scorpion', 'charger', 'cactus', 'rat', 'burrower']
+        : stageId === 2
+        ? ['burrower', 'charger', 'rat', 'scorpion', 'snake', 'charger', 'burrower', 'cactus']
+        : ['charger', 'burrower', 'scorpion', 'rat', 'charger', 'snake', 'burrower', 'scorpion'];
+    let idx = 0;
+    for (let x = startX; x < endX; x += step) {
+        let ex = x + ((idx % 3) - 1) * 34;
+        if (!isDesertSafeZone(ex, stageId)) {
+            desertObjs.push(makeDesertEnemy(pool[idx % pool.length], ex, spd, d));
+        }
+        idx++;
+    }
+}
+
+function buildDesertLandmarks(stageId) {
+    let st = getStage(stageId);
+    desertLandmarks = [];
+    let kinds = stageId === 1
+        ? ['arch', 'palm', 'obelisk', 'signpost']
+        : stageId === 2
+        ? ['ruin_pillar', 'arch', 'obelisk', 'ruin_pillar']
+        : ['obelisk', 'ruin_pillar', 'arch', 'signpost'];
+    for (let x = 900, i = 0; x < st.len - 900; x += 1350, i++) {
+        if (stageId === 3 && x > SCORPION_ARENA_X - 240) break;
+        desertLandmarks.push({ x, kind: kinds[i % kinds.length], variant: i % 3 });
+    }
+}
+
+function drawDesertLandmarks() {
+    for (let lm of desertLandmarks) {
+        let sx = lm.x - cameraX;
+        if (sx < -220 || sx > W + 220) continue;
+        ctx.save();
+        if (lm.kind === 'arch') {
+            ctx.fillStyle = "rgba(155,95,42,0.55)";
+            ctx.fillRect(sx, 250, 26, 130);
+            ctx.fillRect(sx + 114, 250, 26, 130);
+            ctx.beginPath(); ctx.roundRect(sx - 8, 228, 156, 28, 10); ctx.fill();
+            ctx.fillStyle = "rgba(218,162,88,0.5)";
+            ctx.fillRect(sx - 4, 232, 148, 6);
+        } else if (lm.kind === 'obelisk') {
+            ctx.fillStyle = "rgba(142,88,40,0.62)";
+            ctx.beginPath(); ctx.moveTo(sx + 20, 200); ctx.lineTo(sx + 38, 224); ctx.lineTo(sx + 34, 380); ctx.lineTo(sx + 6, 380); ctx.lineTo(sx + 2, 224); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "rgba(255,204,96,0.55)";
+            ctx.fillRect(sx + 16, 240, 8, 6); ctx.fillRect(sx + 14, 260, 12, 4); ctx.fillRect(sx + 16, 280, 8, 10);
+        } else if (lm.kind === 'palm') {
+            ctx.fillStyle = "rgba(116,74,36,0.7)";
+            ctx.fillRect(sx + 18, 255, 10, 125);
+            ctx.fillStyle = "rgba(56,124,58,0.72)";
+            for (let a = -2; a <= 2; a++) {
+                ctx.beginPath();
+                ctx.ellipse(sx + 23 + a * 18, 252 + Math.abs(a) * 5, 22, 6, a * 0.25, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        } else if (lm.kind === 'ruin_pillar') {
+            ctx.fillStyle = "rgba(132,78,38,0.6)";
+            ctx.fillRect(sx, 270, 22, 110);
+            ctx.fillRect(sx + 56, 298, 22, 82);
+            ctx.fillStyle = "rgba(196,138,72,0.5)";
+            ctx.fillRect(sx - 4, 266, 30, 8);
+            ctx.fillRect(sx + 52, 294, 30, 8);
+        } else {
+            ctx.fillStyle = "rgba(104,64,32,0.75)";
+            ctx.fillRect(sx + 14, 312, 6, 68);
+            ctx.fillStyle = "rgba(218,165,92,0.85)";
+            ctx.beginPath(); ctx.moveTo(sx + 16, 318); ctx.lineTo(sx + 54, 326); ctx.lineTo(sx + 16, 336); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+    }
 }
 
 function buildDesertStage(stageId) {
@@ -1849,21 +2300,45 @@ function buildDesertStage(stageId) {
     desertObjs = [];
     desertTimer = 0;
     desertPlatforms = [];
+    buildDesertLandmarks(stageId);
     resetScorpionBoss();
 
     if (stageId === 1) {
-        // 1.1 Dune Run: teaches jumping with early platforms + 14 visible coins BEFORE combat
+        // 1.1 Dune Run: teaches jumping with early platforms + 14 visible coins BEFORE combat,
+        // then unfolds across sandstone flats, upper canyon speed paths, and oasis plateaus.
         desertPlatforms = [
             { x:340,  y:322, w:115, h:14, crumble:false },
             { x:560,  y:296, w:115, h:14, crumble:false },
             { x:800,  y:314, w:125, h:14, crumble:false },
-            { x:1650, y:312, w:120, h:14, crumble:false },
-            { x:2280, y:295, w:130, h:14, crumble:false },
-            { x:3350, y:308, w:125, h:14, crumble:false },
-            { x:4200, y:295, w:140, h:14, crumble:false },
-            { x:5050, y:312, w:120, h:14, crumble:false },
         ];
-        // Pre-combat guaranteed coin path (14 visible gold coins from x=180..1020)
+        // Multi-zone authored upper/lower routes from x=1550..20400
+        for (let zone = 0, zx = 1550; zx < DESERT_LEN - 650; zone++, zx += 1180) {
+            let pat = zone % 4;
+            if (pat === 0) {
+                // Fast canyon stair + upper coin deck
+                desertPlatforms.push({ x:zx, y:314, w:130, h:14, crumble:false });
+                desertPlatforms.push({ x:zx+210, y:278, w:140, h:14, crumble:false });
+                desertPlatforms.push({ x:zx+440, y:248, w:165, h:14, crumble:false });
+                desertPlatforms.push({ x:zx+700, y:286, w:135, h:14, crumble:false });
+            } else if (pat === 1) {
+                // Fast dune straightaway with optional mid-air boost ledges
+                desertPlatforms.push({ x:zx+120, y:304, w:150, h:14, crumble:false });
+                desertPlatforms.push({ x:zx+520, y:292, w:160, h:14, crumble:false });
+            } else if (pat === 2) {
+                // Split high/low oasis terrace
+                desertPlatforms.push({ x:zx, y:316, w:120, h:14, crumble:false });
+                desertPlatforms.push({ x:zx+190, y:268, w:150, h:14, crumble:false });
+                desertPlatforms.push({ x:zx+430, y:236, w:170, h:14, crumble:false });
+                desertPlatforms.push({ x:zx+680, y:268, w:150, h:14, crumble:false });
+                desertPlatforms.push({ x:zx+900, y:312, w:125, h:14, crumble:false });
+            } else {
+                // Stepping stones over grounded enemy patrols
+                desertPlatforms.push({ x:zx+60, y:308, w:125, h:14, crumble:false });
+                desertPlatforms.push({ x:zx+310, y:280, w:130, h:14, crumble:false });
+                desertPlatforms.push({ x:zx+580, y:306, w:135, h:14, crumble:false });
+            }
+        }
+        // Pre-combat guaranteed coin path (14 visible gold coins from x=180..1040)
         coins = [];
         const introCoins = [
             [180,350],[225,350],[270,350],
@@ -1877,80 +2352,104 @@ function buildDesertStage(stageId) {
         for (let i = 0; i < introCoins.length; i++) {
             coins.push({ x:introCoins[i][0], y:introCoins[i][1], type:'gold', collected:false, bobOffset:i*0.35 });
         }
-        // Additional coins through rest of 1.1
-        for (let x = 1380; x < DESERT_LEN - 260; x += 155) {
-            let elev = (x % 310 === 0) ? 72 : 28;
-            let type = (x % 620 === 0) ? 'chip' : 'gold';
-            coins.push({ x, y:380 - elev, type, collected:false, bobOffset:x*0.01 });
+        // Upper route coin arcs + lower trail through rest of 1.1
+        for (let i = 3; i < desertPlatforms.length; i++) {
+            let p = desertPlatforms[i];
+            coins.push({ x:p.x + p.w*0.32, y:p.y - 26, type:'gold', collected:false, bobOffset:p.x*0.01 });
+            coins.push({ x:p.x + p.w*0.68, y:p.y - 26, type:(i % 3 === 0 ? 'chip' : 'gold'), collected:false, bobOffset:p.x*0.02 });
         }
-        placePowerUps(1450, DESERT_LEN - 450, ()=>365, 4);
+        for (let x = 1420; x < DESERT_LEN - 300; x += 310) {
+            coins.push({ x, y:352, type:(x % 930 === 0 ? 'chip' : 'gold'), collected:false, bobOffset:x*0.01 });
+        }
+        placePowerUps(1450, DESERT_LEN - 500, ()=>365, 9);
     } else if (stageId === 2) {
-        // 1.2 Crumbling Ruins: Safe lower route + faster upper crumbling platform route
+        // 1.2 Crumbling Ruins: Safe lower route + faster upper crumbling ruin chains across 23,000 px
         let px = 420;
         let idx = 0;
-        while (px < DESERT_LEN - 500) {
+        while (px < DESERT_LEN - 520) {
+            let isSpeedStretch = (idx % 9 === 7 || idx % 9 === 8);
+            if (isSpeedStretch) {
+                // Fast ruin straightaway with a single high bonus platform
+                desertPlatforms.push({ x:px + 40, y:286, w:155, h:14, crumble:false });
+                px += 420;
+                idx++;
+                continue;
+            }
             let isCrumble = (idx % 2 === 1);
-            let py = (idx % 3 === 0) ? 286 : (idx % 3 === 1) ? 256 : 272;
-            let pw = isCrumble ? 115 : 135;
+            let py = (idx % 3 === 0) ? 290 : (idx % 3 === 1) ? 256 : 272;
+            let pw = isCrumble ? 120 : 140;
             desertPlatforms.push({
                 x:px, y:py, w:pw, h:14,
                 crumble:isCrumble, state:'idle', timer:0
             });
-            px += pw + 85;
+            px += pw + 95;
             idx++;
         }
-        // Coins on both the upper fast route and lower safe route
         coins = [];
-        for (let p of desertPlatforms) {
-            coins.push({ x:p.x + p.w*0.3, y:p.y - 26, type:'chip', collected:false, bobOffset:p.x*0.01 });
-            coins.push({ x:p.x + p.w*0.7, y:p.y - 26, type:'gold', collected:false, bobOffset:p.x*0.02 });
+        for (let i = 0; i < desertPlatforms.length; i++) {
+            let p = desertPlatforms[i];
+            if (i % 2 === 0) {
+                coins.push({ x:p.x + p.w*0.3, y:p.y - 26, type:'chip', collected:false, bobOffset:p.x*0.01 });
+                coins.push({ x:p.x + p.w*0.7, y:p.y - 26, type:'gold', collected:false, bobOffset:p.x*0.02 });
+            } else {
+                coins.push({ x:p.x + p.w*0.5, y:p.y - 26, type:'gold', collected:false, bobOffset:p.x*0.015 });
+            }
         }
-        for (let x = 300; x < DESERT_LEN - 300; x += 260) {
+        for (let x = 320; x < DESERT_LEN - 340; x += 340) {
             coins.push({ x, y:352, type:'gold', collected:false, bobOffset:x*0.01 });
         }
-        placePowerUps(600, DESERT_LEN - 450, ()=>365, 4);
+        placePowerUps(650, DESERT_LEN - 500, ()=>365, 10);
     } else {
-        // 1.3 Scorpion Nest: gauntlet + checkpoint outside arena (4920) + Red Scorpion Boss (5200)
-        desertPlatforms = [
-            { x:520,  y:310, w:120, h:14, crumble:false },
-            { x:1180, y:290, w:125, h:14, crumble:true, state:'idle', timer:0 },
-            { x:1850, y:305, w:130, h:14, crumble:false },
-            { x:2520, y:285, w:120, h:14, crumble:true, state:'idle', timer:0 },
-            { x:3250, y:305, w:135, h:14, crumble:false },
-            { x:3980, y:290, w:130, h:14, crumble:false },
-            // Arena side ledges (helpful for dodging tail slam and setting up stomps)
-            { x:5320, y:290, w:100, h:14, crumble:false },
-            { x:5980, y:290, w:100, h:14, crumble:false },
-        ];
+        // 1.3 Scorpion Nest: multi-zone desert gauntlet -> checkpoint outside arena -> Red Scorpion Boss
+        let px = 480, idx = 0;
+        while (px < st.checkpointX - 650) {
+            let isCrumble = (idx % 3 === 1);
+            let py = [308, 282, 256, 294][idx % 4];
+            let pw = isCrumble ? 125 : 140;
+            desertPlatforms.push({
+                x:px, y:py, w:pw, h:14,
+                crumble:isCrumble, state:'idle', timer:0
+            });
+            px += (idx % 5 === 4) ? 460 : (pw + 150);
+            idx++;
+        }
+        // Arena side ledges (helpful for dodging tail slam and setting up stomps)
+        desertPlatforms.push({ x:SCORPION_ARENA_X + 120, y:290, w:105, h:14, crumble:false });
+        desertPlatforms.push({ x:SCORPION_ARENA_X + 780, y:290, w:105, h:14, crumble:false });
+
         coins = [];
-        for (let x = 260; x < 4300; x += 180) {
-            let elev = (x % 360 === 0) ? 75 : 28;
-            coins.push({ x, y:380 - elev, type:(x % 540 === 0 ? 'chip' : 'gold'), collected:false, bobOffset:x*0.01 });
+        for (let x = 280; x < st.checkpointX - 620; x += 240) {
+            let elev = (x % 480 === 0) ? 74 : 28;
+            coins.push({ x, y:DESERT_GROUND_Y - elev, type:(x % 720 === 0 ? 'chip' : 'gold'), collected:false, bobOffset:x*0.01 });
         }
-        // Fair dash-unlock insurance coins just before checkpoint (4460..4840)
+        // Fair dash-unlock insurance coins just before checkpoint
         for (let i = 0; i < 10; i++) {
-            coins.push({ x:4460 + i * 38, y:350, type:'gold', collected:false, bobOffset:i*0.4 });
+            coins.push({ x:(st.checkpointX - 460) + i * 38, y:350, type:'gold', collected:false, bobOffset:i*0.4 });
         }
-        placePowerUps(550, 4400, ()=>365, 4);
+        placePowerUps(600, st.checkpointX - 600, ()=>365, 8);
     }
-    resetCheckpoint(DESERT_LEN, ()=>380, st.checkpointX);
+    populateDesertAuthoredEnemies(stageId);
+    resetCheckpoint(DESERT_LEN, ()=>DESERT_GROUND_Y, st.checkpointX);
 }
 
 function spawnDesert() {
     let sx = cameraX + W + 60;
-    let st = getStage(currentLevel);
-    // Stage 1.1: no enemies before x=1300 so player learns jumping & collects dash coins first
-    if (currentLevel === 1 && sx < 1300) return;
-    // Stage 1.3: no random enemies near checkpoint or inside boss arena
-    if (currentLevel === 3 && sx > 4700) return;
-    if (sx > DESERT_LEN - 260) return;
+    if (isDesertSafeZone(sx, currentLevel)) return;
+    // Cap nearby active dynamic spawns so the basic path stays readable and never crowded
+    let activeNear = 0;
+    for (let o of desertObjs) {
+        if (Math.abs(o.x - sx) < 280) activeNear++;
+    }
+    if (activeNear >= 2) return;
     let d = D(), r = Math.random(), progress = Math.min(lynx.x / DESERT_LEN, 1);
     let spd = d.enemySpeed;
-    if      (r < 0.18) desertObjs.push({type:'cactus',     x:sx, y:lynx.ground-54, w:22, h:84, color:'#228B22', speedX:0});
-    else if (r < 0.38) desertObjs.push({type:'rat',        x:sx, y:lynx.ground-16, w:32, h:16, color:'#666',    speedX:-(3+progress*2.2)*spd});
-    else if (r < 0.56) desertObjs.push({type:'snake',      x:sx, y:lynx.ground-11, w:44, h:11, color:'#6B8E23', speedX:-(1.2+progress)*spd});
-    else if (r < 0.72) desertObjs.push({type:'scorpion',   x:sx, y:lynx.ground-14, w:28, h:14, color:'#B8860B', speedX:0, noTail:!d.scorpionTail});
-    else               desertObjs.push({type:'tumbleweed', x:sx, y:lynx.ground-18, w:20, h:20, color:'#8B7355', speedX:-(2+Math.random()*2)*spd});
+    if      (r < 0.14) desertObjs.push({type:'cactus',     x:sx, y:DESERT_GROUND_Y-84, w:22, h:84, color:'#228B22', speedX:0});
+    else if (r < 0.34) desertObjs.push({type:'rat',        x:sx, y:DESERT_GROUND_Y-16, w:32, h:16, color:'#666',    speedX:-(3+progress*1.8)*spd});
+    else if (r < 0.50) desertObjs.push({type:'snake',      x:sx, y:DESERT_GROUND_Y-11, w:44, h:11, color:'#6B8E23', speedX:-(1.3+progress)*spd});
+    else if (r < 0.64) desertObjs.push({type:'scorpion',   x:sx, y:DESERT_GROUND_Y-14, w:28, h:14, color:'#B8860B', speedX:0, noTail:!d.scorpionTail});
+    else if (r < 0.78) desertObjs.push({type:'burrower',   x:sx, y:DESERT_GROUND_Y-24, w:34, h:24, color:'#A86A32', speedX:0, baseX:sx, patrolMin:sx-110, patrolMax:sx+110, dir:-1, state:'mound', timer:42});
+    else if (r < 0.90) desertObjs.push({type:'charger',    x:sx, y:DESERT_GROUND_Y-22, w:36, h:22, color:'#9C4124', speedX:0, baseX:sx, patrolMin:sx-160, patrolMax:sx+160, dir:-1, state:'patrol', timer:38, chargeSpeed:5.4*spd});
+    else               desertObjs.push({type:'tumbleweed', x:sx, y:DESERT_GROUND_Y-20, w:20, h:20, color:'#8B7355', speedX:-(2.2+Math.random()*1.6)*spd});
 }
 
 function checkStompDesert(o) {
@@ -2293,6 +2792,8 @@ function updateDrawDesert() {
     drawDune(0.06, "#F0D898", 360);
     drawClouds(DESERT_LEN);
     drawDune(0.12, "#E8C97A", 355); drawDune(0.28, "#D4A844", 362);
+    HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
+    drawDesertLandmarks();
     drawAnimDesertGround();
     drawDesertPlatforms();
     updateDrawWeather('sand');
@@ -2342,14 +2843,68 @@ function updateDrawDesert() {
     updateCamera(DESERT_LEN, prevX);
 
     desertTimer++;
-    let spawnRate = currentLevel === 1 ? 58 : currentLevel === 2 ? 54 : 50;
-    if (desertTimer % spawnRate === 0) spawnDesert();
+    let spawnRate = currentLevel === 1 ? 84 : currentLevel === 2 ? 74 : 66;
+    // Authored patrols replace random reinforcement spawns: no surprise enemies at landings.
     lynx.score += Math.floor(lynx.speed * 0.04);
 
     for (let i = desertObjs.length - 1; i >= 0; i--) {
         let o = desertObjs[i];
-        o.x += o.speedX;
-        if (o.x + o.w < cameraX - 150) { desertObjs.splice(i, 1); continue; }
+        if (o.x - cameraX < -240 || o.x - cameraX > W + 260) continue;
+        // Enforce grounded vertical placement for all regular Desert enemies/hazards
+        o.y = DESERT_GROUND_Y - o.h;
+        if (o.type === 'burrower') {
+            o.timer--;
+            if (o.state === 'mound') {
+                o.x += o.dir * 1.15 * D().enemySpeed;
+                if (o.x < o.patrolMin) { o.x = o.patrolMin; o.dir = 1; }
+                if (o.x > o.patrolMax) { o.x = o.patrolMax; o.dir = -1; }
+                if (Math.abs(lynx.x - o.x) < 230 && o.timer <= 0) {
+                    o.state = 'telegraph'; o.timer = 34;
+                    spawnParticles(o.x + o.w/2, DESERT_GROUND_Y - 4, "#D4A844", 5);
+                }
+            } else if (o.state === 'telegraph') {
+                if (o.timer % 8 === 0) spawnParticles(o.x + o.w/2, DESERT_GROUND_Y - 4, "#E8BE70", 3);
+                if (o.timer <= 0) {
+                    o.state = 'emerged'; o.timer = 78;
+                    spawnParticles(o.x + o.w/2, DESERT_GROUND_Y - 8, "#C8963E", 8);
+                }
+            } else if (o.state === 'emerged') {
+                if (o.timer <= 0) { o.state = 'mound'; o.timer = 65; }
+            }
+        } else if (o.type === 'charger') {
+            o.timer--;
+            if (o.state === 'patrol') {
+                o.x += o.dir * 1.3 * D().enemySpeed;
+                if (o.x < o.patrolMin) { o.x = o.patrolMin; o.dir = 1; }
+                if (o.x > o.patrolMax) { o.x = o.patrolMax; o.dir = -1; }
+                if (Math.abs(lynx.x - o.x) < 260 && o.timer <= 0) {
+                    o.dir = lynx.x < o.x ? -1 : 1;
+                    o.state = 'windup'; o.timer = 34;
+                }
+            } else if (o.state === 'windup') {
+                if (o.timer % 8 === 0) spawnParticles(o.x + (o.dir > 0 ? 4 : o.w - 4), DESERT_GROUND_Y - 3, "#E6B86E", 3);
+                if (o.timer <= 0) { o.state = 'charge'; o.timer = 38; }
+            } else if (o.state === 'charge') {
+                o.x += o.dir * o.chargeSpeed;
+                if (o.x < o.patrolMin - 90 || o.x > o.patrolMax + 90 || o.timer <= 0) {
+                    o.state = 'recover'; o.timer = 55;
+                }
+            } else if (o.state === 'recover') {
+                if (o.timer <= 0) { o.state = 'patrol'; o.timer = 50; }
+            }
+        } else if (o.authored && o.patrolMin !== undefined && o.patrolMax !== undefined) {
+            if (o.type === 'scorpion') {
+                o.x += o.dir * 0.9 * D().enemySpeed;
+            } else {
+                o.x += o.dir * Math.abs(o.speedX);
+            }
+            if (o.x < o.patrolMin) { o.x = o.patrolMin; o.dir = 1; }
+            if (o.x > o.patrolMax) { o.x = o.patrolMax; o.dir = -1; }
+        } else {
+            o.x += o.speedX;
+        }
+        if (!o.authored && o.x + o.w < cameraX - 150) { desertObjs.splice(i, 1); continue; }
+        if (o.x - cameraX < -120 || o.x - cameraX > W + 140) continue;
         drawDesertObj(o);
         let invincible = lynx.starTimer > 0 || lynx.dashActive || lynx.dashSafeTimer > 0;
         if (frameCount % 120 === 0 && Math.random() < 0.3) {
@@ -2359,10 +2914,14 @@ function updateDrawDesert() {
                 else if (o.type === 'snake') playSfx('snake_hiss', 0.2);
             }
         }
-        if (!invincible && (o.type==='rat'||o.type==='snake'||o.type==='tumbleweed')) {
+        let stompAllowed = (o.type==='rat'||o.type==='snake'||o.type==='tumbleweed'||
+            (o.type==='burrower' && o.state==='emerged')||
+            (o.type==='charger' && o.state!=='windup'));
+        if (!invincible && stompAllowed) {
             if (checkStompDesert(o)) {
                 playSfx('stomp', 0.5); lynx.dy = -9;
-                lynx.score += 50 * combo.multiplier;
+                let pts = (o.type==='charger'?85:o.type==='burrower'?75:50);
+                lynx.score += pts * combo.multiplier;
                 registerComboHit(o.x, o.y);
                 if (o.type==='rat') { spawnDeath('rat_squash',o.x+o.w/2,o.y+o.h/2); playSfx('rat_squeak',0.4); }
                 if (o.type==='snake') { spawnDeath('snake_curl',o.x+o.w/2,o.y+o.h/2); playSfx('snake_hiss',0.4); }
@@ -2370,15 +2929,15 @@ function updateDrawDesert() {
                 desertObjs.splice(i, 1); continue;
             }
         }
-        if (lynx.dashActive && o.type !== 'cactus') {
+        if (lynx.dashActive && o.type !== 'cactus' && !(o.type==='burrower' && o.state==='mound')) {
             if (checkDashAttack(o)) {
                 if (o.type==='rat')   { spawnDeath('rat_squash',o.x+o.w/2,o.y+o.h/2); playSfx('rat_squeak',0.4); }
                 if (o.type==='snake') { spawnDeath('snake_curl',o.x+o.w/2,o.y+o.h/2); playSfx('snake_hiss',0.4); }
                 desertObjs.splice(i, 1); continue;
             }
         }
-        if (o.type==='cactus' && !invincible && !lynx.isHit) checkHit(o);
-        else if (o.type!=='cloud' && !invincible && !lynx.isHit && o.type!=='cactus') checkHit(o);
+        let harmsPlayer = o.type === 'cactus' || (o.type === 'burrower' ? o.state === 'emerged' : o.type !== 'cloud');
+        if (harmsPlayer && !invincible && !lynx.isHit) checkHit(o);
     }
 
     if (currentLevel === 3) {
@@ -2514,8 +3073,76 @@ function drawDesertObj(o) {
         }
         ctx.restore();
 
+    } else if (o.type==='burrower') {
+        ctx.save();
+        let base = DESERT_GROUND_Y;
+        if (o.state === 'mound' || o.state === 'telegraph') {
+            let shake = o.state === 'telegraph' ? Math.sin(frameCount * 1.1) * 2.5 : Math.sin(frameCount * 0.25) * 1;
+            ctx.fillStyle = "#8C5A2B";
+            ctx.beginPath(); ctx.ellipse(sx + o.w/2 + shake, base - 3, 18, 9, 0, Math.PI, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#C99652";
+            ctx.beginPath(); ctx.ellipse(sx + o.w/2 + shake, base - 4, 12, 5, 0, Math.PI, Math.PI * 2); ctx.fill();
+            if (o.state === 'telegraph') {
+                ctx.fillStyle = "#FFDD44"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
+                ctx.fillText("!", sx + o.w/2, base - 16);
+                ctx.textAlign = "left";
+            }
+        } else {
+            // Emerged Sand Mole / Dune Burrower — grounded in sand collar
+            ctx.fillStyle = "#6E4320";
+            ctx.fillRect(sx + 5, o.y + 4, 24, 18);
+            ctx.fillStyle = "#A96C34";
+            ctx.fillRect(sx + 7, o.y + 2, 20, 14);
+            ctx.fillStyle = "#E8C38C";
+            ctx.fillRect(sx + 11, o.y + 9, 12, 7);
+            // Claws & eyes
+            ctx.fillStyle = "#FFF1CC";
+            ctx.fillRect(sx + 3, o.y + 12, 4, 3); ctx.fillRect(sx + 27, o.y + 12, 4, 3);
+            ctx.fillStyle = "#1E140E";
+            ctx.fillRect(sx + 11, o.y + 5, 3, 3); ctx.fillRect(sx + 20, o.y + 5, 3, 3);
+            ctx.fillStyle = "#D4A844";
+            ctx.beginPath(); ctx.ellipse(sx + o.w/2, base - 1, 19, 5, 0, Math.PI, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+
+    } else if (o.type==='charger') {
+        ctx.save();
+        let facing = o.dir < 0 ? -1 : 1;
+        let windup = o.state === 'windup';
+        let charging = o.state === 'charge';
+        let recover = o.state === 'recover';
+        let gait = Math.sin(frameCount * (charging ? 0.55 : 0.24)) * 2;
+        ctx.translate(sx + o.w/2, o.y + o.h/2);
+        ctx.scale(facing, 1);
+        ctx.fillStyle = "rgba(0,0,0,0.22)";
+        ctx.fillRect(-16, 9, 32, 3);
+        // Armored horned desert beetle body
+        ctx.fillStyle = "#4A1D12";
+        ctx.fillRect(-15, -6 + (windup ? 2 : 0), 28, 14);
+        ctx.fillStyle = charging ? "#D94422" : recover ? "#8A4C36" : "#AD3A1E";
+        ctx.fillRect(-13, -9 + (windup ? 2 : 0), 24, 12);
+        ctx.fillStyle = "#E88B44";
+        ctx.fillRect(-9, -7 + (windup ? 2 : 0), 14, 4);
+        // Forward horn (glows gold during windup tell)
+        ctx.fillStyle = windup ? "#FFE066" : "#F3D396";
+        ctx.beginPath(); ctx.moveTo(11, -3); ctx.lineTo(20, -9 + (windup ? 2 : 0)); ctx.lineTo(13, 3); ctx.closePath(); ctx.fill();
+        // Eye
+        ctx.fillStyle = windup ? "#FFE066" : "#FFF3C4";
+        ctx.fillRect(6, -4 + (windup ? 2 : 0), 4, 3);
+        // Grounded legs
+        ctx.fillStyle = "#3A180E";
+        ctx.fillRect(-12, 6 + Math.max(0, gait), 4, 5);
+        ctx.fillRect(-2, 6 + Math.max(0, -gait), 4, 5);
+        ctx.fillRect(7, 6 + Math.max(0, gait), 4, 5);
+        ctx.restore();
+        if (windup) {
+            ctx.fillStyle = "#FFDD44"; ctx.font = "bold 11px Arial"; ctx.textAlign = "center";
+            ctx.fillText("CHARGE!", sx + o.w/2, o.y - 6);
+            ctx.textAlign = "left";
+        }
+
     } else if (o.type==='tumbleweed') {
-        let bounce=Math.abs(Math.sin(frameCount*0.18))*8;
+        let bounce=0; // Rolls along the sand rather than appearing airborne.
         let rot=frameCount*0.08;
         ctx.save();
         ctx.translate(sx+10,o.y+10-bounce);
@@ -2558,15 +3185,15 @@ let avalanche = {
 };
 
 // ─── 2.3 GIANT EAGLE BOSS ───────────────────────────────────
-const EAGLE_ARENA_X = 5200;
-const EAGLE_LOCK_X  = 6220;
+const EAGLE_ARENA_X = STAGES[5].bossX;
+const EAGLE_LOCK_X  = STAGES[5].lockX;
 let eagleBoss = {
     active:false, defeated:false,
-    x:5720, y:75, w:76, h:46, baseY:75,
+    x:EAGLE_ARENA_X + 520, y:75, w:76, h:46, baseY:75,
     hp:3, maxHp:3, dir:-1,
     state:'circle', // 'circle' | 'telegraph' | 'dive' | 'recover' | 'hurt'
     stateTimer:70,
-    targetX:5650, targetY:304,
+    targetX:EAGLE_ARENA_X + 450, targetY:304,
     vx:2.6, vy:0,
     hitInvulnTimer:0, hitFlash:0, hitByCurrentDash:false,
 };
@@ -2574,7 +3201,7 @@ let eagleBoss = {
 function resetEagleBoss() {
     eagleBoss.active = false;
     eagleBoss.defeated = false;
-    eagleBoss.x = 5720;
+    eagleBoss.x = EAGLE_ARENA_X + 520;
     eagleBoss.y = 75;
     eagleBoss.baseY = 75;
     eagleBoss.hp = 3;
@@ -2582,7 +3209,7 @@ function resetEagleBoss() {
     eagleBoss.dir = -1;
     eagleBoss.state = 'circle';
     eagleBoss.stateTimer = 70;
-    eagleBoss.targetX = 5650;
+    eagleBoss.targetX = EAGLE_ARENA_X + 450;
     eagleBoss.targetY = 304;
     eagleBoss.vx = 2.6;
     eagleBoss.vy = 0;
@@ -2609,53 +3236,90 @@ function buildMountainStage(stageId) {
     avalanche = { active:false, x:-220, radius:82, speed:4.4 * d.enemySpeed, hitCooldown:0 };
     resetEagleBoss();
 
+    const safeMtn = (x) => x < 420 || nearRouteCheckpoint(x, st) || (stageId === 6 && x > st.checkpointX - 320) || x > MTN_LEN - 420;
+
     if (stageId === 4) {
-        // 2.1 Pine Ridge: classic terraced pine climb
-        terrain = [
-            {x:0,y:350,w:500},{x:500,y:310,w:320},{x:820,y:270,w:280},{x:1100,y:240,w:350},
-            {x:1450,y:280,w:260},{x:1710,y:330,w:420},{x:2130,y:290,w:320},{x:2450,y:250,w:300},
-            {x:2750,y:300,w:320},{x:3070,y:345,w:480},{x:3550,y:300,w:300},{x:3850,y:255,w:320},
-            {x:4170,y:230,w:380},{x:4550,y:275,w:300},{x:4850,y:320,w:400},{x:5250,y:285,w:320},
-            {x:5570,y:330,w:650},
-        ];
-        for (let x of [300,720,1220,1680,2240,2660,3240,3780,4320,4780,5360,5750]) mtnObjs.push({type:'tree',x});
-        for (let r of [[460,35,28],[960,40,30],[1520,36,26],[2020,42,30],[2860,38,28],[3460,42,30],[4080,38,28],[4960,40,30],[5540,36,26]]) mtnObjs.push({type:'rock',x:r[0],w:r[1],h:r[2]});
-        for (let b of [[860,760,1000,1,1.6],[1800,1730,2060,-1,2.0],[2520,2460,2710,1,2.2],[3620,3560,3800,-1,2.4],[4620,4560,4810,1,2.8],[5320,5260,5520,-1,3.0]])
-            mtnObjs.push({type:'bear',x:b[0],patrolMin:b[1],patrolMax:b[2],dir:b[3],speed:b[4]*d.enemySpeed,_baseSpeed:b[4],w:36,h:32});
-        for (let g of [[600,520,760,1],[1320,1150,1410,-1],[2250,2150,2410,1],[3250,3100,3480,-1],[4300,4200,4500,1],[5000,4880,5200,-1]])
-            mtnObjs.push({type:'goat',x:g[0],patrolMin:g[1],patrolMax:g[2],dir:g[3],speed:1.2*d.enemySpeed,_baseSpeed:1.2,chargeSpeed:6.8,state:'patrol',w:34,h:28,dead:false,chargeDir:1,chargeCooldown:0});
-        for (let ex of [1100,2600,4100,5400])
-            mtnObjs.push({type:'eagle',x:ex,y:60,w:32,h:22,baseY:55,state:'circle',vx:1.8,vy:0,dir:1,dead:false});
+        // 2.1 Pine Ridge: multi-zone terraced pine climb across 22,000 px
+        let heights = [350,315,280,250,285,330,295,255,300,342,300,260,235,278,322,288,332];
+        let cx = 0, idx = 0;
+        while (cx < MTN_LEN) {
+            let w = (idx === 0) ? 520 : (idx % 5 === 4 ? 520 : 340 + (idx % 3) * 60);
+            if (cx + w > MTN_LEN) w = MTN_LEN - cx + 40;
+            let y = heights[idx % heights.length];
+            terrain.push({ x:cx, y, w });
+            if (cx > 260 && cx + w < MTN_LEN - 360) {
+                if (idx % 2 === 0) mtnObjs.push({ type:'tree', x:cx + Math.floor(w * 0.48) });
+                let rx = cx + Math.floor(w * 0.72);
+                if (!safeMtn(rx) && idx % 2 === 1) mtnObjs.push({ type:'rock', x:rx, w:38, h:28 });
+                let ex = cx + Math.floor(w * 0.45);
+                if (!safeMtn(ex)) {
+                    if (idx % 3 === 1) {
+                        let bs = Math.min(3.1, 1.7 + (cx / MTN_LEN) * 1.4);
+                        mtnObjs.push({ type:'bear', x:ex, patrolMin:cx+45, patrolMax:cx+w-75, dir:(idx%2?1:-1), speed:bs*d.enemySpeed, _baseSpeed:bs, w:36, h:32 });
+                    } else if (idx % 3 === 2) {
+                        mtnObjs.push({ type:'goat', x:ex, patrolMin:cx+45, patrolMax:cx+w-75, dir:(idx%2?-1:1), speed:1.25*d.enemySpeed, _baseSpeed:1.25, chargeSpeed:6.8, state:'patrol', w:34, h:28, dead:false, chargeDir:1, chargeCooldown:0 });
+                    }
+                }
+            }
+            cx += w; idx++;
+        }
+        for (let ex = 1150; ex < MTN_LEN - 600; ex += 1450) {
+            if (!safeMtn(ex)) mtnObjs.push({ type:'eagle', x:ex, y:60, w:32, h:22, baseY:56, state:'circle', vx:1.9, vy:0, dir:1, dead:false });
+        }
     } else if (stageId === 5) {
-        // 2.2 Avalanche Pass: downhill stepped slope with avalanche chase
-        terrain = [
-            {x:0,y:215,w:650},{x:650,y:235,w:550},{x:1200,y:255,w:550},{x:1750,y:245,w:450},
-            {x:2200,y:270,w:600},{x:2800,y:290,w:600},{x:3400,y:280,w:550},{x:3950,y:305,w:650},
-            {x:4600,y:325,w:650},{x:5250,y:315,w:550},{x:5800,y:345,w:1050},
-        ];
-        for (let x of [520,1450,2500,3650,4900,6050]) mtnObjs.push({type:'tree',x});
-        for (let r of [[820,38,28],[1360,40,30],[2040,36,26],[2680,42,30],[3220,38,28],[3840,40,30],[4420,42,30],[5100,38,28],[5650,40,30],[6200,36,26]])
-            mtnObjs.push({type:'rock',x:r[0],w:r[1],h:r[2]});
-        for (let b of [[1040,940,1160,-1,2.0],[2380,2240,2600,1,2.4],[4150,4000,4400,-1,2.6],[5400,5280,5650,1,2.8]])
-            mtnObjs.push({type:'bear',x:b[0],patrolMin:b[1],patrolMax:b[2],dir:b[3],speed:b[4]*d.enemySpeed,_baseSpeed:b[4],w:36,h:32});
-        for (let g of [[1600,1450,1720,-1],[3050,2850,3300,1],[4750,4640,5050,-1]])
-            mtnObjs.push({type:'goat',x:g[0],patrolMin:g[1],patrolMax:g[2],dir:g[3],speed:1.3*d.enemySpeed,_baseSpeed:1.3,chargeSpeed:7.0,state:'patrol',w:34,h:28,dead:false,chargeDir:1,chargeCooldown:0});
+        // 2.2 Avalanche Pass: multi-zone downhill stepped slope with avalanche chase across 21,000 px
+        let cx = 0, idx = 0;
+        let slopePattern = [225,245,265,255,280,300,290,315,335,320,342,310,275,250,270,295,320,345];
+        while (cx < MTN_LEN) {
+            let w = (idx === 0) ? 680 : 540 + (idx % 3) * 90;
+            if (cx + w > MTN_LEN) w = MTN_LEN - cx + 40;
+            let y = (cx > MTN_LEN - 1200) ? 345 : slopePattern[idx % slopePattern.length];
+            terrain.push({ x:cx, y, w });
+            if (cx > 450 && cx + w < MTN_LEN - 450) {
+                if (idx % 2 === 0) mtnObjs.push({ type:'tree', x:cx + Math.floor(w * 0.35) });
+                let rx = cx + Math.floor(w * 0.72);
+                if (!safeMtn(rx)) mtnObjs.push({ type:'rock', x:rx, w:38, h:28 });
+                let ex = cx + Math.floor(w * 0.5);
+                if (!safeMtn(ex)) {
+                    if (idx % 3 === 1) {
+                        let bs = Math.min(3.0, 2.0 + (cx / MTN_LEN) * 1.0);
+                        mtnObjs.push({ type:'bear', x:ex, patrolMin:cx+55, patrolMax:cx+w-85, dir:-1, speed:bs*d.enemySpeed, _baseSpeed:bs, w:36, h:32 });
+                    } else if (idx % 3 === 2) {
+                        mtnObjs.push({ type:'goat', x:ex, patrolMin:cx+55, patrolMax:cx+w-85, dir:1, speed:1.3*d.enemySpeed, _baseSpeed:1.3, chargeSpeed:7.0, state:'patrol', w:34, h:28, dead:false, chargeDir:1, chargeCooldown:0 });
+                    }
+                }
+            }
+            cx += w; idx++;
+        }
     } else {
-        // 2.3 Eagle's Peak: summit climb -> checkpoint outside arena (4920) -> Giant Eagle boss (5200..6200)
-        terrain = [
-            {x:0,y:340,w:520},{x:520,y:300,w:420},{x:940,y:265,w:420},{x:1360,y:295,w:440},
-            {x:1800,y:255,w:480},{x:2280,y:225,w:500},{x:2780,y:265,w:480},{x:3260,y:305,w:500},
-            {x:3760,y:265,w:480},{x:4240,y:295,w:480},{x:4720,y:335,w:1700},
-        ];
-        for (let x of [360,1150,2020,2980,3960,4520]) mtnObjs.push({type:'tree',x});
-        for (let r of [[740,38,28],[1560,40,30],[2520,38,28],[3500,42,30],[4380,38,28]])
-            mtnObjs.push({type:'rock',x:r[0],w:r[1],h:r[2]});
-        for (let b of [[1040,960,1300,1,2.2],[2420,2310,2700,-1,2.6],[3400,3290,3700,1,2.8]])
-            mtnObjs.push({type:'bear',x:b[0],patrolMin:b[1],patrolMax:b[2],dir:b[3],speed:b[4]*d.enemySpeed,_baseSpeed:b[4],w:36,h:32});
-        for (let g of [[1900,1820,2220,1],[3860,3790,4180,-1]])
-            mtnObjs.push({type:'goat',x:g[0],patrolMin:g[1],patrolMax:g[2],dir:g[3],speed:1.3*d.enemySpeed,_baseSpeed:1.3,chargeSpeed:7.2,state:'patrol',w:34,h:28,dead:false,chargeDir:1,chargeCooldown:0});
-        for (let ex of [1400,2900,4150])
-            mtnObjs.push({type:'eagle',x:ex,y:58,w:32,h:22,baseY:52,state:'circle',vx:2.0,vy:0,dir:1,dead:false});
+        // 2.3 Eagle's Peak: summit climb -> checkpoint outside arena -> Giant Eagle boss
+        let heights = [340,302,268,296,258,228,266,304,266,294];
+        let cx = 0, idx = 0;
+        let arenaStart = st.checkpointX - 300;
+        while (cx < arenaStart) {
+            let w = Math.min(440 + (idx % 3) * 50, arenaStart - cx);
+            let y = heights[idx % heights.length];
+            terrain.push({ x:cx, y, w });
+            if (cx > 300 && w >= 220) {
+                if (idx % 2 === 0) mtnObjs.push({ type:'tree', x:cx + Math.floor(w * 0.42) });
+                let rx = cx + Math.floor(w * 0.75);
+                if (!safeMtn(rx) && idx % 2 === 1) mtnObjs.push({ type:'rock', x:rx, w:40, h:28 });
+                let ex = cx + Math.floor(w * 0.48);
+                if (!safeMtn(ex)) {
+                    if (idx % 2 === 1) {
+                        let bs = Math.min(3.1, 2.2 + (cx / arenaStart) * 0.9);
+                        mtnObjs.push({ type:'bear', x:ex, patrolMin:cx+45, patrolMax:cx+w-75, dir:(idx%3===0?1:-1), speed:bs*d.enemySpeed, _baseSpeed:bs, w:36, h:32 });
+                    } else {
+                        mtnObjs.push({ type:'goat', x:ex, patrolMin:cx+45, patrolMax:cx+w-75, dir:-1, speed:1.35*d.enemySpeed, _baseSpeed:1.35, chargeSpeed:7.2, state:'patrol', w:34, h:28, dead:false, chargeDir:1, chargeCooldown:0 });
+                    }
+                }
+            }
+            cx += w; idx++;
+        }
+        terrain.push({ x:arenaStart, y:335, w:MTN_LEN - arenaStart + 40 });
+        for (let ex = 1350; ex < arenaStart - 450; ex += 1350) {
+            if (!safeMtn(ex)) mtnObjs.push({ type:'eagle', x:ex, y:58, w:32, h:22, baseY:52, state:'circle', vx:2.1, vy:0, dir:1, dead:false });
+        }
     }
 
     for (let o of mtnObjs) {
@@ -2664,8 +3328,8 @@ function buildMountainStage(stageId) {
         if (o.type === 'rock' || o.type === 'bear' || o.type === 'goat') o.y = g - o.h;
     }
     resetCheckpoint(MTN_LEN, groundAt, st.checkpointX);
-    placeLevelCoins(200, (stageId === 6 ? 4800 : MTN_LEN - 220), groundAt, 46);
-    placePowerUps(450, (stageId === 6 ? 4500 : MTN_LEN - 450), groundAt, 4);
+    placeLevelCoins(200, (stageId === 6 ? st.checkpointX - 240 : MTN_LEN - 260), groundAt, stageId === 6 ? 105 : 132);
+    placePowerUps(500, (stageId === 6 ? st.checkpointX - 450 : MTN_LEN - 500), groundAt, stageId === 6 ? 8 : 10);
 }
 
 function updateDrawAvalanche() {
@@ -2942,6 +3606,7 @@ function updateDrawMountain(){
     drawClouds(MTN_LEN);
     drawRidge(0.15,"#7BAFC8",[[0,310],[120,230],[280,260],[450,190],[650,240],[850,170],[1050,220],[1300,250],[1600,210],[1900,270],[2200,310]]);
     drawRidge(0.30,"#8EC9A8",[[0,330],[180,260],[400,230],[620,270],[880,210],[1100,265],[1380,280],[1650,245],[2000,330]]);
+    HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
     drawAnimMtnGround(terrain);
 
     let nextStage = getStage(currentLevel + 1);
@@ -3209,9 +3874,9 @@ function drawGoat(o){
 // ═══════════════════════════════════════════════════════════════
 //  ██  WORLD 3 — NEON CITY (3.1 Rooftop Rush, 3.2 Laser District, 3.3 Guardian Tower)
 // ═══════════════════════════════════════════════════════════════
-let CITY_LEN = 7000;
-const CITY_BOSS_X = 5900; // Cyber Guardian arena (Stage 3.3)
-const CITY_LOCK_X = 6820;
+let CITY_LEN = 23000;
+const CITY_BOSS_X = STAGES[8].bossX; // Cyber Guardian arena (Stage 3.3)
+const CITY_LOCK_X = STAGES[8].lockX;
 let cityTerrain = [];
 let cityObjs = [];
 
@@ -3221,78 +3886,97 @@ function buildCityStage(stageId) {
     CITY_LEN = st.len;
     cityTerrain = [{ x:0, y:350, w:CITY_LEN, isGround:true }];
     cityObjs = [];
+    const safeCity = (x) => x < 420 || nearRouteCheckpoint(x, st) || (stageId === 9 && x > st.checkpointX - 320) || x > CITY_LEN - 420;
 
     if (stageId === 7) {
-        // 3.1 Rooftop Rush: dense rooftop parkour chains
-        let rx = 280;
-        let idx = 0;
-        while (rx < CITY_LEN - 350) {
-            let rw = 115 + (idx % 3) * 20;
+        // 3.1 Rooftop Rush: dense rooftop parkour chains + fast highway stretches across 23,000 px
+        let rx = 280, idx = 0;
+        while (rx < CITY_LEN - 420) {
+            if (idx % 10 === 8 || idx % 10 === 9) {
+                rx += 380; idx++; continue; // fast street sprint zone
+            }
+            let rw = 120 + (idx % 3) * 20;
             let ry = [280, 240, 215, 255, 290][idx % 5];
             cityTerrain.push({ x:rx, y:ry, w:rw, isRoof:true });
-            rx += rw + 75;
-            idx++;
+            rx += rw + 82; idx++;
         }
-        for (let x = 420; x < CITY_LEN - 400; x += 520) {
-            cityObjs.push({type:'drone', x, y:178 + (x%3)*12, patrolMin:x-110, patrolMax:x+140, dir:1, speed:2.8*d.enemySpeed, _baseSpeed:2.8, w:36, h:18});
+        for (let x = 440; x < CITY_LEN - 480; x += 480) {
+            if (!safeCity(x)) cityObjs.push({type:'drone', x, y:178 + (x%3)*12, patrolMin:x-110, patrolMax:x+140, dir:1, speed:2.8*d.enemySpeed, _baseSpeed:2.8, w:36, h:18});
         }
-        for (let x = 650; x < CITY_LEN - 450; x += 640) {
-            cityObjs.push({type:'bot', x, patrolMin:x-110, patrolMax:x+120, dir:-1, speed:2.6*d.enemySpeed, _baseSpeed:2.6, w:28, h:36, y:314});
+        for (let x = 620; x < CITY_LEN - 500; x += 560) {
+            if (!safeCity(x)) cityObjs.push({type:'bot', x, patrolMin:x-115, patrolMax:x+125, dir:-1, speed:2.6*d.enemySpeed, _baseSpeed:2.6, w:28, h:36, y:314});
         }
-        for (let x = 500; x < CITY_LEN - 400; x += 550) {
-            cityObjs.push({type:'barrier', x, y:330, w:20, h:20});
+        for (let x = 520; x < CITY_LEN - 460; x += 680) {
+            if (!safeCity(x)) cityObjs.push({type:'barrier', x, y:330, w:20, h:20});
         }
     } else if (stageId === 8) {
-        // 3.2 Laser District: pulsing laser gates + turrets + catwalks
-        let rx = 340;
-        let idx = 0;
-        while (rx < CITY_LEN - 400) {
-            let rw = 130;
+        // 3.2 Laser District: pulsing laser gates + turrets + elevated catwalks across 24,000 px
+        let rx = 340, idx = 0;
+        while (rx < CITY_LEN - 460) {
+            let rw = 135;
             let ry = (idx % 2 === 0) ? 265 : 225;
             cityTerrain.push({ x:rx, y:ry, w:rw, isRoof:true });
-            rx += 290;
-            idx++;
+            rx += (idx % 6 === 5) ? 480 : 295; idx++;
         }
-        // Synchronized pulsing laser gates (off -> charge -> fire)
-        for (let x = 620, gi = 0; x < CITY_LEN - 420; x += 480, gi++) {
-            cityObjs.push({
+        for (let x = 640, gi = 0; x < CITY_LEN - 480; x += 540, gi++) {
+            if (!safeCity(x)) cityObjs.push({
                 type:'lasergate', x, y:190, w:16, h:160,
                 phaseOffset: gi * 32, cycleLen: 150, chargeLen: 36, fireLen: 42
             });
         }
-        for (let x = 860; x < CITY_LEN - 450; x += 780) {
-            cityObjs.push({type:'turret', x, y:314, w:24, h:36, fireTimer:Math.floor((x%120)), fireInterval:110, laser:null, laserLife:0, dir:1});
+        for (let x = 860; x < CITY_LEN - 500; x += 720) {
+            if (!safeCity(x)) cityObjs.push({type:'turret', x, y:314, w:24, h:36, fireTimer:Math.floor((x%120)), fireInterval:110, laser:null, laserLife:0, dir:1});
         }
-        for (let x = 1050; x < CITY_LEN - 500; x += 680) {
-            cityObjs.push({type:'drone', x, y:185, patrolMin:x-120, patrolMax:x+130, dir:1, speed:3.2*d.enemySpeed, _baseSpeed:3.2, w:36, h:18});
+        for (let x = 1020; x < CITY_LEN - 520; x += 620) {
+            if (!safeCity(x)) cityObjs.push({type:'drone', x, y:185, patrolMin:x-120, patrolMax:x+130, dir:1, speed:3.2*d.enemySpeed, _baseSpeed:3.2, w:36, h:18});
         }
-        for (let x = 1320; x < CITY_LEN - 500; x += 740) {
-            cityObjs.push({type:'bot', x, patrolMin:x-110, patrolMax:x+110, dir:-1, speed:3.0*d.enemySpeed, _baseSpeed:3.0, w:28, h:36, y:314});
+        for (let x = 1260; x < CITY_LEN - 520; x += 660) {
+            if (!safeCity(x)) cityObjs.push({type:'bot', x, patrolMin:x-115, patrolMax:x+115, dir:-1, speed:3.0*d.enemySpeed, _baseSpeed:3.0, w:28, h:36, y:314});
         }
     } else {
-        // 3.3 Guardian Tower: final climb + checkpoint (5620) + Cyber Guardian boss (5900)
-        for (let r of [[300,280,120],[500,240,100],[700,300,90],[950,260,115],[1180,220,100],[1450,285,130],[1680,245,105],[1940,270,120],[2180,230,100],[2450,265,115],[2700,220,105],[2980,280,130],[3240,240,100],[3520,295,115],[3780,255,120],[4050,220,105],[4340,270,130],[4620,240,100],[4920,285,120],[5200,245,110],[6020,260,100],[6520,260,100]]) {
-            cityTerrain.push({ x:r[0], y:r[1], w:r[2], isRoof:true });
+        // 3.3 Guardian Tower: multi-zone neon climb -> checkpoint -> Cyber Guardian boss
+        let rx = 300, idx = 0;
+        while (rx < st.checkpointX - 520) {
+            let rw = 105 + (idx % 3) * 15;
+            let ry = [280, 240, 295, 255, 220][idx % 5];
+            cityTerrain.push({ x:rx, y:ry, w:rw, isRoof:true });
+            rx += (idx % 7 === 6) ? 460 : (rw + 135); idx++;
         }
-        for (let dn of [[420,195,300,480,1,2.4],[900,195,780,1040,-1,2.8],[1500,180,1350,1660,1,3.0],[2150,175,2000,2320,-1,3.2],[2850,185,2700,3020,1,3.4],[3600,180,3450,3780,-1,3.6],[4350,175,4200,4520,1,3.8],[5100,185,4950,5280,-1,3.8]])
-            cityObjs.push({type:'drone', x:dn[0], y:dn[1], patrolMin:dn[2], patrolMax:dn[3], dir:dn[4], speed:dn[5]*d.enemySpeed, _baseSpeed:dn[5], w:36, h:18});
-        for (let b of [[650,550,760,1,2.4],[1300,1180,1420,-1,2.8],[2000,1880,2120,1,3.0],[2750,2620,2880,-1,3.2],[3500,3380,3640,1,3.4],[4250,4120,4400,-1,3.6],[5000,4880,5160,1,3.8]])
-            cityObjs.push({type:'bot', x:b[0], patrolMin:b[1], patrolMax:b[2], dir:b[3], speed:b[4]*d.enemySpeed, _baseSpeed:b[4], w:28, h:36, y:314});
-        for (let bx of [520,1120,1780,2420,3120,3820,4520,5280]) cityObjs.push({type:'barrier', x:bx, y:330, w:20, h:20});
-        for (let t of [[850,314],[1850,314],[2950,314],[4050,314],[5150,314]])
-            cityObjs.push({type:'turret', x:t[0], y:t[1], w:24, h:36, fireTimer:Math.floor(t[0]%120), fireInterval:120, laser:null, laserLife:0, dir:1});
+        // Arena platforms for Cyber Guardian fight
+        cityTerrain.push({ x:CITY_BOSS_X + 120, y:260, w:105, isRoof:true });
+        cityTerrain.push({ x:CITY_BOSS_X + 620, y:260, w:105, isRoof:true });
+
+        for (let x = 440, i = 0; x < st.checkpointX - 480; x += 580, i++) {
+            if (!safeCity(x)) {
+                let sp = Math.min(3.8, 2.5 + (x / st.checkpointX) * 1.3);
+                cityObjs.push({type:'drone', x, y:180 + (i%3)*8, patrolMin:x-135, patrolMax:x+145, dir:(i%2?-1:1), speed:sp*d.enemySpeed, _baseSpeed:sp, w:36, h:18});
+            }
+        }
+        for (let x = 660, i = 0; x < st.checkpointX - 480; x += 620, i++) {
+            if (!safeCity(x)) {
+                let sp = Math.min(3.8, 2.5 + (x / st.checkpointX) * 1.3);
+                cityObjs.push({type:'bot', x, patrolMin:x-115, patrolMax:x+125, dir:(i%2?1:-1), speed:sp*d.enemySpeed, _baseSpeed:sp, w:28, h:36, y:314});
+            }
+        }
+        for (let x = 540; x < st.checkpointX - 480; x += 760) {
+            if (!safeCity(x)) cityObjs.push({type:'barrier', x, y:330, w:20, h:20});
+        }
+        for (let x = 880; x < st.checkpointX - 520; x += 960) {
+            if (!safeCity(x)) cityObjs.push({type:'turret', x, y:314, w:24, h:36, fireTimer:Math.floor(x%120), fireInterval:120, laser:null, laserLife:0, dir:1});
+        }
     }
 
     // Reset Cyber Guardian boss
     cityBoss.active = false; cityBoss.defeated = false;
     cityBoss.hp = d.bossHp + 2; cityBoss.maxHp = d.bossHp + 2;
     cityBoss.x = CITY_BOSS_X + 150; cityBoss.dir = 1; cityBoss.phase = 1;
+    cityBoss.patrolMin = CITY_BOSS_X + 40; cityBoss.patrolMax = CITY_BOSS_X + 680;
     cityBoss.laserTimer = 0; cityBoss.laser = null; cityBoss.spawnTimer = 0;
     cityBoss.miniDrones = []; cityBoss.isHit = false; cityBoss.hitFlash = 0; cityBoss.hitTimer = 0;
 
     resetCheckpoint(CITY_LEN, ()=>350, st.checkpointX);
-    placeLevelCoins(200, (stageId === 9 ? 5500 : CITY_LEN - 240), ()=>315, 45);
-    placePowerUps(450, (stageId === 9 ? 5300 : CITY_LEN - 450), ()=>315, 4);
+    placeLevelCoins(200, (stageId === 9 ? st.checkpointX - 240 : CITY_LEN - 260), ()=>315, stageId === 9 ? 110 : 138);
+    placePowerUps(500, (stageId === 9 ? st.checkpointX - 480 : CITY_LEN - 500), ()=>315, stageId === 9 ? 8 : 10);
 }
 
 // ─── CYBER GUARDIAN BOSS (Stage 3.3 Guardian Tower) ──────────
@@ -3506,6 +4190,7 @@ function updateDrawCity(){
     ctx.shadowBlur=0;
     drawClouds(CITY_LEN);
     drawCitySilhouette(0.2,"rgba(20,10,50,0.9)",80); drawCitySilhouette(0.45,"rgba(15,5,40,0.95)",60);
+    HSLRouteScenery.draw(ctx, getStage(currentLevel), cameraX, frameCount);
     drawAnimCityGround(nAlpha);
     for(let t of cityTerrain){
         if(!t.isRoof)continue;
@@ -3633,33 +4318,52 @@ function updateDrawCity(){
 // ═══════════════════════════════════════════════════════════════
 //  ██  WORLD 4 — VOLCANO (4.1 Ash Ridge, 4.2 Ember Caverns, 4.3 The Caldera)
 // ═══════════════════════════════════════════════════════════════
-let VOLCANO_LEN = 6500;
+let VOLCANO_LEN = 22000;
+const CALDERA_BOSS_X = STAGES[11].bossX;
+const CALDERA_LOCK_X = STAGES[11].lockX;
 let volcanoPlatforms = [];
 let lavaGolems = [];
 let firebirds = [];
 let fireballs = [];
 let volcanoLavaY = 392;
-let calderaBoss = { active:false, defeated:false, x:5200, y:242, w:106, h:108, hp:8, maxHp:8, state:"patrol", timer:70, attack:0, safeGroup:0, hitCooldown:0, hitByDash:false };
+let calderaBoss = { active:false, defeated:false, x:CALDERA_BOSS_X + 200, y:242, w:106, h:108, hp:8, maxHp:8, state:"patrol", timer:70, attack:0, safeGroup:0, hitCooldown:0, hitByDash:false };
 
 function resetVolcanoStage(stageId, preserveCheckpoint) {
     let d = D();
+    let st = getStage(stageId);
+    const safeVolc = (x) => x < 700 || nearRouteCheckpoint(x, st) || (stageId === 12 && x > st.checkpointX - 320) || x > VOLCANO_LEN - 480;
     lavaGolems = [];
     firebirds = [];
     fireballs = [];
     volcanoLavaY = 392;
     volcanoWaves = [];
     if (stageId === 10) {
-        for (let x of [1500, 2900, 4350]) lavaGolems.push({x, y:286, w:58, h:64, hp:2, state:"guard", timer:70, exposed:0, lastHitDash:false});
+        for (let x = 1500; x < VOLCANO_LEN - 650; x += 1350) {
+            if (!safeVolc(x)) lavaGolems.push({x, y:286, w:58, h:64, hp:2, state:"guard", timer:70, exposed:0, lastHitDash:false});
+        }
     } else if (stageId === 11) {
-        for (let [x,y] of [[900,108],[2200,142],[3650,95],[5000,132]]) firebirds.push({x,y,baseY:y,dir:1,w:42,h:26,timer:60,shot:95,swoop:0});
+        for (let x = 950, i = 0; x < VOLCANO_LEN - 600; x += 1180, i++) {
+            let y = [108, 138, 96, 128][i % 4];
+            if (!safeVolc(x)) firebirds.push({x, y, baseY:y, dir:(i%2?-1:1), w:42, h:26, timer:60+(i%3)*18, shot:95+(i%2)*20, swoop:0});
+        }
+        for (let x = 2100; x < VOLCANO_LEN - 900; x += 2600) {
+            if (!safeVolc(x)) lavaGolems.push({x, y:286, w:58, h:64, hp:2, state:"guard", timer:75, exposed:0, lastHitDash:false});
+        }
+    } else {
+        for (let x = 1400; x < st.checkpointX - 550; x += 1550) {
+            if (!safeVolc(x)) lavaGolems.push({x, y:286, w:58, h:64, hp:2, state:"guard", timer:70, exposed:0, lastHitDash:false});
+        }
+        for (let x = 2200, i = 0; x < st.checkpointX - 650; x += 2100, i++) {
+            let y = [110, 134][i % 2];
+            if (!safeVolc(x)) firebirds.push({x, y, baseY:y, dir:1, w:42, h:26, timer:70, shot:105, swoop:0});
+        }
     }
     calderaBoss = {
-        active:false, defeated:false, x:5200, y:242, w:106, h:108,
+        active:false, defeated:false, x:CALDERA_BOSS_X + 200, y:242, w:106, h:108,
         hp:Math.max(6, d.bossHp), maxHp:Math.max(6, d.bossHp),
         state:"patrol", timer:70, attack:0, safeGroup:0, hitCooldown:0, hitByDash:false
     };
     if (!preserveCheckpoint) {
-        let st = getStage(stageId);
         resetCheckpoint(VOLCANO_LEN, ()=>350, st.checkpointX);
     }
 }
@@ -3669,30 +4373,39 @@ function buildVolcanoStage(stageId) {
     VOLCANO_LEN = st.len;
     volcanoPlatforms = [];
     if (stageId === 10) {
-        volcanoPlatforms = [
-            {x:620,y:300,w:150,h:14},{x:990,y:270,w:150,h:14},
-            {x:1770,y:300,w:155,h:14},{x:2250,y:265,w:145,h:14},
-            {x:3300,y:295,w:160,h:14},{x:3820,y:260,w:155,h:14},
-            {x:4920,y:300,w:160,h:14}
-        ];
+        // Safe early Air Dash learning gap, then multi-zone basalt ridges across 22,000 px
+        volcanoPlatforms.push({x:620,y:300,w:150,h:14}, {x:990,y:270,w:150,h:14});
+        for (let x = 1750, i = 0; x < VOLCANO_LEN - 500; x += 540, i++) {
+            let y = [298, 262, 290, 252][i % 4];
+            let w = 150 + (i % 3) * 12;
+            volcanoPlatforms.push({x, y, w, h:14});
+        }
     } else if (stageId === 11) {
-        volcanoPlatforms = [
-            {x:460,y:300,w:150,h:14},{x:850,y:265,w:150,h:14},
-            {x:1450,y:290,w:160,h:14},{x:1930,y:250,w:150,h:14},
-            {x:2700,y:285,w:160,h:14},{x:3210,y:250,w:150,h:14},
-            {x:4080,y:290,w:170,h:14},{x:4630,y:250,w:170,h:14},
-            {x:5500,y:285,w:170,h:14}
-        ];
+        // Ember Caverns: elevated refuge platforms above rising lava across 22,000 px
+        for (let x = 440, i = 0; x < VOLCANO_LEN - 450; x += 430, i++) {
+            let y = [296, 260, 286, 248, 276][i % 5];
+            let w = 155 + (i % 3) * 14;
+            volcanoPlatforms.push({x, y, w, h:14});
+        }
     } else {
-        volcanoPlatforms = [
-            {x:4480,y:300,w:155,h:14},{x:4720,y:255,w:155,h:14},
-            {x:5120,y:292,w:165,h:14},{x:5400,y:250,w:160,h:14},
-            {x:5710,y:285,w:165,h:14},{x:5980,y:260,w:150,h:14}
-        ];
+        // 4.3 The Caldera: volcanic approach + Caldera boss arena platforms
+        for (let x = 520, i = 0; x < st.checkpointX - 550; x += 520, i++) {
+            let y = [298, 258, 286, 248][i % 4];
+            volcanoPlatforms.push({x, y, w:155, h:14});
+        }
+        // Arena platforms around CALDERA_BOSS_X (alternating even/odd safe groups)
+        volcanoPlatforms.push(
+            {x:CALDERA_BOSS_X - 520, y:300, w:155, h:14},
+            {x:CALDERA_BOSS_X - 280, y:255, w:155, h:14},
+            {x:CALDERA_BOSS_X + 120, y:292, w:165, h:14},
+            {x:CALDERA_BOSS_X + 400, y:250, w:160, h:14},
+            {x:CALDERA_BOSS_X + 710, y:285, w:165, h:14},
+            {x:CALDERA_BOSS_X + 980, y:260, w:150, h:14}
+        );
     }
     resetVolcanoStage(stageId, false);
-    placeLevelCoins(200, VOLCANO_LEN-250, x=>groundAtVolcano(x), 44);
-    placePowerUps(500, VOLCANO_LEN-450, x=>groundAtVolcano(x), 4);
+    placeLevelCoins(200, (stageId === 12 ? st.checkpointX - 240 : VOLCANO_LEN - 260), x=>groundAtVolcano(x), stageId === 12 ? 105 : 130);
+    placePowerUps(550, (stageId === 12 ? st.checkpointX - 480 : VOLCANO_LEN - 500), x=>groundAtVolcano(x), stageId === 12 ? 8 : 9);
 }
 
 function groundAtVolcano(x) {
@@ -3793,10 +4506,11 @@ let volcanoWaves=[];
 function updateDrawVolcano() {
     let st=getStage(currentLevel);
     drawVolcanoBackdrop();
+    HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
     for(let p of volcanoPlatforms)drawVolcanoPlatform(p);
     let exitLocked=currentLevel===12&&!calderaBoss.defeated;
     drawFlag(VOLCANO_LEN-100,260,exitLocked?"#FF3333":"#FFD700",exitLocked?"LOCK":getStage(Math.min(STAGES.length,currentLevel+1)).code);
-    if(exitLocked)drawLockedGate(6100,"DEFEAT CALDERA");
+    if(exitLocked)drawLockedGate(CALDERA_LOCK_X,"DEFEAT CALDERA");
     drawCheckpoint();drawProgressBar(lynx.x,VOLCANO_LEN);
 
     updateNewAbilityInput();
@@ -3811,7 +4525,7 @@ function updateDrawVolcano() {
     if(lynx.groundSlamActive)lynx.dy=Math.max(lynx.dy,18);
     handleDash();
     lynx.x=Math.max(0,Math.min(VOLCANO_LEN-lynx.width,lynx.x));
-    if(exitLocked&&lynx.x>6100-lynx.width)lynx.x=6100-lynx.width;
+    if(exitLocked&&lynx.x>CALDERA_LOCK_X-lynx.width)lynx.x=CALDERA_LOCK_X-lynx.width;
     let grounded=false, landedPlatform=-1;
     for(let pi=0;pi<volcanoPlatforms.length;pi++){
         let p=volcanoPlatforms[pi];
@@ -3826,7 +4540,8 @@ function updateDrawVolcano() {
 
     if(currentLevel===10&&!lynx.airDashUnlocked&&lynx.x>=360)unlockAirDash();
     if(currentLevel===11){
-        volcanoLavaY=Math.max(265,volcanoLavaY-0.065);
+        // Rising lava threatens the low road, but never submerges every refuge on a long first clear.
+        volcanoLavaY=Math.max(304,volcanoLavaY-0.022);
         ctx.fillStyle="rgba(255,65,20,0.82)";ctx.fillRect(0,volcanoLavaY,W,400-volcanoLavaY);
         ctx.strokeStyle="#FFD36A";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,volcanoLavaY);ctx.lineTo(W,volcanoLavaY);ctx.stroke();
         for(let p of volcanoPlatforms)drawVolcanoPlatform(p);
@@ -3881,7 +4596,7 @@ function updateDrawVolcano() {
     }
     if(currentLevel===12){
         let b=calderaBoss;
-        if(lynx.x>4650)b.active=true;
+        if(lynx.x>CALDERA_BOSS_X-550)b.active=true;
         if(b.hitCooldown>0)b.hitCooldown--;
         if(b.hitByDash&&!lynx.dashActive)b.hitByDash=false;
         if(b.active&&!b.defeated){
@@ -3935,30 +4650,36 @@ function updateDrawVolcano() {
 // ═══════════════════════════════════════════════════════════════
 //  ██  WORLD 5 — NIGHTFALL CITY (5.1 Street Grid, 5.2 Rooftop Breakout, 5.3 Mecha Showdown, 5.4 Last Run)
 // ═══════════════════════════════════════════════════════════════
-let NIGHTFALL_LEN=7000;
+let NIGHTFALL_LEN=23000;
+const MECHA_BOSS_X=STAGES[14].bossX;
+const MECHA_LOCK_X=STAGES[14].lockX;
 let nightfallTerrain=[];
 let nightfallDrones=[];
 let nightfallCrowds=[];
-let mechBoss={active:false,defeated:false,x:5500,y:240,w:150,h:110,hp:8,maxHp:8,state:"patrol",timer:70,dir:-1,phase:1,hitCooldown:0,hitByDash:false};
+let mechBoss={active:false,defeated:false,x:MECHA_BOSS_X+150,y:240,w:150,h:110,hp:8,maxHp:8,state:"patrol",timer:70,dir:-1,phase:1,hitCooldown:0,hitByDash:false};
 let chaseMech={active:false,x:-230,y:208,w:156,h:126,speed:3.7,catchTimer:0};
 let brokenStreetFloors=0;
 let nightfallScanPhase=0;
 
 function resetNightfallStage(stageId,preserveCheckpoint) {
     let d=D();
+    let st=getStage(stageId);
+    const safeNf=(x)=>x<480||nearRouteCheckpoint(x,st)||(stageId===15&&x>st.checkpointX-320)||x>NIGHTFALL_LEN-460;
     nightfallDrones=[];
     brokenStreetFloors=0;
     nightfallScanPhase=0;
     for(let c of nightfallCrowds){c.scatter=0;c.offset=0;}
     let hp=Math.max(6,d.bossHp);
-    mechBoss={active:false,defeated:false,x:5480,y:240,w:150,h:110,hp,maxHp:hp,state:"patrol",timer:70,dir:-1,phase:1,hitCooldown:0,hitByDash:false};
+    mechBoss={active:false,defeated:false,x:MECHA_BOSS_X+150,y:240,w:150,h:110,hp,maxHp:hp,state:"patrol",timer:70,dir:-1,phase:1,hitCooldown:0,hitByDash:false};
     chaseMech={active:stageId===16,x:-250,y:208,w:156,h:126,speed:3.8,catchTimer:0};
     if(stageId===13){
-        for(let x=500;x<6000;x+=620)nightfallDrones.push({x,y:165+(x%3)*10,w:38,h:22,baseX:x,phase:x%150,dir:1});
+        for(let x=520;x<NIGHTFALL_LEN-520;x+=540)if(!safeNf(x))nightfallDrones.push({x,y:165+(x%3)*10,w:38,h:22,baseX:x,phase:x%150,dir:1});
     }else if(stageId===14){
-        for(let x=450;x<6300;x+=390)nightfallDrones.push({x,y:150+(x%4)*12,w:38,h:22,baseX:x,phase:x%140,dir:1});
+        for(let x=460;x<NIGHTFALL_LEN-480;x+=360)if(!safeNf(x))nightfallDrones.push({x,y:150+(x%4)*12,w:38,h:22,baseX:x,phase:x%140,dir:1});
+    }else if(stageId===15){
+        for(let x=560;x<st.checkpointX-450;x+=460)if(!safeNf(x))nightfallDrones.push({x,y:158+(x%3)*12,w:38,h:22,baseX:x,phase:x%140,dir:1});
     }
-    if(!preserveCheckpoint)resetCheckpoint(NIGHTFALL_LEN,()=>350,getStage(stageId).checkpointX);
+    if(!preserveCheckpoint)resetCheckpoint(NIGHTFALL_LEN,()=>350,st.checkpointX);
 }
 
 function buildNightfallStage(stageId) {
@@ -3966,26 +4687,29 @@ function buildNightfallStage(stageId) {
     NIGHTFALL_LEN=st.len;
     nightfallTerrain=[{x:0,y:350,w:NIGHTFALL_LEN,isGround:true}];
     if(stageId===13){
-        for(let x=260,i=0;x<NIGHTFALL_LEN-300;x+=470,i++){
-            nightfallTerrain.push({x,y:[275,235,290,250][i%4],w:145+(i%2)*20,isRoof:true,weak:i===5,broken:false});
+        for(let x=260,i=0;x<NIGHTFALL_LEN-360;x+=460,i++){
+            nightfallTerrain.push({x,y:[275,235,290,250][i%4],w:145+(i%2)*20,isRoof:true,weak:(i===5||i===18||i===34),broken:false});
         }
     }else if(stageId===14){
-        for(let x=220,i=0;x<NIGHTFALL_LEN-250;x+=350,i++){
+        for(let x=220,i=0;x<NIGHTFALL_LEN-300;x+=350,i++){
             nightfallTerrain.push({x,y:[285,250,220,270,235][i%5],w:145+(i%3)*12,isRoof:true,weak:false,broken:false});
         }
     }else if(stageId===15){
-        for(let x=300;x<NIGHTFALL_LEN-300;x+=420)nightfallTerrain.push({x,y:275+(x%3)*-18,w:150,isRoof:true,weak:false,broken:false});
+        for(let x=300,i=0;x<st.checkpointX-450;x+=420,i++)nightfallTerrain.push({x,y:[275,245,260][i%3],w:150,isRoof:true,weak:false,broken:false});
+        // Arena platforms for Mecha Showdown
+        nightfallTerrain.push({x:MECHA_BOSS_X-240,y:262,w:140,isRoof:true,weak:false,broken:false});
+        nightfallTerrain.push({x:MECHA_BOSS_X+420,y:262,w:140,isRoof:true,weak:false,broken:false});
     }else{
-        for(let x=300;x<NIGHTFALL_LEN-250;x+=440)nightfallTerrain.push({x,y:260+(x%2)*25,w:150,isRoof:true,weak:false,broken:false});
+        for(let x=300,i=0;x<NIGHTFALL_LEN-300;x+=420,i++)nightfallTerrain.push({x,y:260+(i%2)*25,w:150,isRoof:true,weak:false,broken:false});
     }
     nightfallCrowds=[];
     // Small background-only civilians across the full route; crowd agents never enter collision checks.
-    for(let x=150,i=0;x<NIGHTFALL_LEN-100;x+=190,i++){
+    for(let x=150,i=0;x<NIGHTFALL_LEN-100;x+=210,i++){
         nightfallCrowds.push({x,y:347,variant:i%4,scatter:0,offset:0,direction:i%2?1:-1});
     }
     resetNightfallStage(stageId,false);
-    placeLevelCoins(200,NIGHTFALL_LEN-220,x=>groundAtNightfall(x),48);
-    placePowerUps(500,NIGHTFALL_LEN-400,x=>groundAtNightfall(x),4);
+    placeLevelCoins(200,(stageId===15?st.checkpointX-240:NIGHTFALL_LEN-260),x=>groundAtNightfall(x),stageId===15?110:136);
+    placePowerUps(550,(stageId===15?st.checkpointX-480:NIGHTFALL_LEN-500),x=>groundAtNightfall(x),stageId===15?8:9);
 }
 
 function groundAtNightfall(x) {
@@ -4041,6 +4765,7 @@ function updateDrawNightfall() {
         ctx.fillStyle=i%3?"#00C9D8":"#FF3DA7";
         for(let wy=350-bh+18;wy<335;wy+=25)for(let wx=bx+14;wx<bx+95;wx+=25)ctx.fillRect(wx,wy,8,4);
     }
+    HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
     ctx.fillStyle="#111A2A";ctx.fillRect(0,350,W,50);
     ctx.fillStyle="#00D9D2";ctx.fillRect(0,350,W,4);
     for(let t of nightfallTerrain){
@@ -4052,7 +4777,7 @@ function updateDrawNightfall() {
     drawNightfallCrowds();
     let exitLocked=currentLevel===15&&!mechBoss.defeated;
     drawNeonFlag(NIGHTFALL_LEN-100,260,0.9,currentLevel<STAGES.length?getStage(currentLevel+1).code:"EXIT");
-    if(exitLocked)drawLockedGate(6200,"EXPOSE THE CORE");
+    if(exitLocked)drawLockedGate(MECHA_LOCK_X,"EXPOSE THE CORE");
     drawCheckpoint();drawProgressBar(lynx.x,NIGHTFALL_LEN);
     if(currentLevel===16&&chaseMech.active){
         ctx.fillStyle="rgba(12,18,32,.78)";ctx.fillRect(10,47,116,23);
@@ -4069,7 +4794,7 @@ function updateDrawNightfall() {
     if(lynx.groundSlamActive)lynx.dy=Math.min(22,Math.max(lynx.dy,18));
     handleDash();
     lynx.x=Math.max(0,Math.min(NIGHTFALL_LEN-lynx.width,lynx.x));
-    if(exitLocked&&lynx.x>6200-lynx.width)lynx.x=6200-lynx.width;
+    if(exitLocked&&lynx.x>MECHA_LOCK_X-lynx.width)lynx.x=MECHA_LOCK_X-lynx.width;
     let grounded=false;
     for(let t of nightfallTerrain){
         if(!t.isRoof||t.broken||lynx.x+lynx.width<=t.x||lynx.x>=t.x+t.w)continue;
@@ -4095,7 +4820,7 @@ function updateDrawNightfall() {
     }
     let inv=lynx.starTimer>0||lynx.dashActive||lynx.airDashActive;
     if(currentLevel===15){
-        let b=mechBoss;if(lynx.x>4800)b.active=true;
+        let b=mechBoss;if(lynx.x>MECHA_BOSS_X-580)b.active=true;
         if(b.hitCooldown>0)b.hitCooldown--;
         if(b.hitByDash&&!lynx.dashActive)b.hitByDash=false;
         if(b.active&&!b.defeated){
@@ -4104,7 +4829,8 @@ function updateDrawNightfall() {
             else if(b.state==="telegraph"&&b.timer<=0){b.state="charge";b.timer=b.phase===2?42:52;}
             else if(b.state==="charge"){
                 b.x+=b.dir*(b.phase===2?12.5:9.5);b.timer--;
-                if(b.x<4900||b.x>6140||b.timer<=0){b.x=Math.max(4900,Math.min(6140,b.x));b.state="recover";b.timer=b.phase===2?68:92;triggerShake(7);}
+                let minArena=MECHA_BOSS_X-580, maxArena=MECHA_LOCK_X-180;
+                if(b.x<minArena||b.x>maxArena||b.timer<=0){b.x=Math.max(minArena,Math.min(maxArena,b.x));b.state="recover";b.timer=b.phase===2?68:92;triggerShake(7);}
             }else if(b.state==="recover"&&b.timer<=0){b.state="patrol";b.timer=b.phase===2?42:68;}
             drawNightfallMech(b,b.hp<b.maxHp);
             let vulnerable=b.state==="recover";
@@ -4452,10 +5178,16 @@ function drawHUD(levelLabel,accentColor){
     ctx.fillStyle="rgba(0,0,0,0.58)";ctx.fillRect(W/2-bw/2,20,bw,22);
     ctx.fillStyle=accentColor;ctx.textAlign="center";
     ctx.fillText(levelLabel,W/2,36);ctx.textAlign="left";
-    // World score breakdown
-    ctx.fillStyle="rgba(0,0,0,0.45)";ctx.fillRect(10,H-60,295,24);
-    ctx.fillStyle="#FFD700";ctx.font="12px Arial";
-    ctx.fillText("W1:"+getWorldScoreSum(1)+" W2:"+getWorldScoreSum(2)+" W3:"+getWorldScoreSum(3)+" W4:"+getWorldScoreSum(4)+" W5:"+getWorldScoreSum(5),15,H-42);
+    // Compact act marker; world score totals remain on the campaign ending.
+    const st = getStage(currentLevel);
+    ctx.fillStyle="rgba(0,0,0,0.65)";ctx.fillRect(10,H-80,195,20);
+    ctx.fillStyle="#FFD700";ctx.font="bold 11px Arial";
+    ctx.fillText(st.worldName,16,H-66);
+    const acts = STAGES.filter(s=>s.world===st.world);
+    acts.forEach((s,i)=>{
+        ctx.fillStyle=s.id===currentLevel?"#FFD166":s.id<currentLevel?"#00FFAA":"#7C8194";
+        ctx.beginPath();ctx.arc(133+i*17,H-71,4,0,Math.PI*2);ctx.fill();
+    });
     // Difficulty badge top-left
     let dcol=difficulty==="easy"?"#33FF66":difficulty==="hard"?"#FF4400":"#FFDD00";
     ctx.fillStyle="rgba(0,0,0,0.45)";ctx.fillRect(10,8,72,18);
@@ -4556,6 +5288,8 @@ function resetAll(){
     lynx.airDashUnlocked=false;lynx.airDashAvailable=true;lynx.airDashActive=false;lynx.airDashTimer=0;
     lynx.groundSlamUnlocked=false;lynx.groundSlamActive=false;lynx.groundSlamImpactTimer=0;
     levelScores=Object.fromEntries(STAGES.map(s=>[s.id,0]));
+    seenCutscenes=[];
+    cutsceneState.active=false;
     abilityFlash=0;
     abilityFlashText="";
     airDashQueued=false;groundSlamQueued=false;
@@ -4709,6 +5443,7 @@ function simulateFixedTick() {
     simulationTickCount++;
     if (gameState === "start") updateMenuAnimations();
     if (gameState === "intro") updateIntro();
+    if (gameState === "cutscene") updateWorldCutscene();
     if (gameState !== "playing") return;
 
     updateGameTimers();
@@ -4986,6 +5721,9 @@ function drawGame(timestamp) {
             else{ctx.fillStyle="#071527";ctx.fillRect(0,0,W,H);}
             drawIntro();
 
+        } else if(gameState==="cutscene"){
+            drawWorldCutscene();
+
         } else if(gameState==="levelclear"){
             let st = getStage(currentLevel);
             let nextSt = getStage(Math.min(STAGES.length, currentLevel + 1));
@@ -4995,6 +5733,7 @@ function drawGame(timestamp) {
             else if(st.world===4){ctx.fillStyle="#401008";ctx.fillRect(0,0,W,H);ctx.fillStyle="#D83B10";ctx.fillRect(0,355,W,H-355);}
             else{ctx.fillStyle="#071527";ctx.fillRect(0,0,W,H);}
             drawLynx();
+            drawRouteMap(st.world, nextSt.world, 0, 12);
             drawOverlay("✅  "+st.code+" CLEAR!","#00EE55","Score: "+lynx.score+"  •  HP: "+"❤️".repeat(lynx.hp)+"  •  Coins: 🪙"+lynx.coins,"SPACE  →  "+nextSt.code+" "+nextSt.name+" ("+nextSt.worldName+")");
 
         } else if(gameState==="win"){
@@ -5062,7 +5801,7 @@ function respawnAtCheckpoint(){
     // Fair boss / chase reset on checkpoint respawn
     if (currentLevel === 3) {
         resetScorpionBoss();
-        desertObjs = desertObjs.filter(o => o.x < checkpoint.x - 100);
+        desertObjs = desertObjs.filter(o => Math.abs(o.x-checkpoint.x) > 220);
     } else if (currentLevel === 5) {
         avalanche.active = true;
         avalanche.x = Math.max(-180, checkpoint.x - 360);
@@ -5077,9 +5816,14 @@ function respawnAtCheckpoint(){
         cityBoss.laserTimer = 0; cityBoss.laser = null; cityBoss.spawnTimer = 0;
         cityBoss.miniDrones = []; cityBoss.isHit = false; cityBoss.hitFlash = 0; cityBoss.hitTimer = 0;
     } else if (currentLevel >= 10 && currentLevel <= 12) {
-        resetVolcanoStage(currentLevel);
+        resetVolcanoStage(currentLevel, true);
     } else if (currentLevel >= 13 && currentLevel <= 16) {
-        resetNightfallStage(currentLevel);
+        resetNightfallStage(currentLevel, true);
+        if (currentLevel === 16) {
+            chaseMech.active = true;
+            chaseMech.x = Math.max(-250, checkpoint.x - 320);
+            chaseMech.catchTimer = 0;
+        }
     }
     gameState = "playing";
 }
@@ -5091,6 +5835,7 @@ function continueFromSave(){
     difficulty = sg.difficulty || "normal";
     resetAll();
     levelScores = Object.assign(Object.fromEntries(STAGES.map(s=>[s.id,0])), sg.levelScores || {});
+    seenCutscenes = Array.isArray(sg.seenCutscenes) ? sg.seenCutscenes.slice() : [];
     let targetStage = Math.max(1, Math.min(STAGES.length, sg.nextLevel || sg.currentLevel || 1));
     loadStage(targetStage);
     lynx.score = sg.score || 0;
@@ -5100,7 +5845,13 @@ function continueFromSave(){
     lynx.airDashUnlocked = Boolean(sg.airDashUnlocked);
     lynx.groundSlamUnlocked = Boolean(sg.groundSlamUnlocked);
     let st = getStage(targetStage);
-    startIntro(getStageIntroLabel(targetStage), st.introBg);
+    const pending = sg.pendingTransition;
+    if (pending && pending.nextStageId === targetStage &&
+        pending.toWorld === st.world && pending.fromWorld === st.world-1) {
+        startWorldCutscene(pending.fromWorld, pending.toWorld, targetStage);
+    } else {
+        startIntro(getStageIntroLabel(targetStage), st.introBg);
+    }
 }
 
 // Init — wrapped in try/catch so any startup error shows on canvas
@@ -5126,11 +5877,19 @@ function handleSpaceAction() {
         let st = getStage(1);
         playMusic(st.music);
         startIntro(getStageIntroLabel(1), st.introBg);
+    } else if (gameState === "cutscene") {
+        finishWorldCutscene();
     } else if (gameState === "levelclear") {
+        let curSt = getStage(currentLevel);
         let nextNum = Math.min(STAGES.length, currentLevel + 1);
-        loadStage(nextNum);
-        let st = getStage(nextNum);
-        startIntro(getStageIntroLabel(nextNum), st.introBg);
+        let nextSt = getStage(nextNum);
+        let csId = curSt.world + "-" + nextSt.world;
+        if (nextSt.world > curSt.world && !seenCutscenes.includes(csId)) {
+            startWorldCutscene(curSt.world, nextSt.world, nextNum);
+        } else {
+            loadStage(nextNum);
+            startIntro(getStageIntroLabel(nextNum), nextSt.introBg);
+        }
     } else if (gameState === "win") {
         deleteSave();
         resetAll();
@@ -5141,6 +5900,11 @@ function handleSpaceAction() {
 }
 
 document.addEventListener("keydown",function(e){
+    if(gameState==="cutscene" && (e.code==="Space"||e.code==="Enter"||e.code==="Escape")){
+        e.preventDefault();
+        if(!e.repeat) finishWorldCutscene();
+        return;
+    }
     if(e.code==="Escape"||e.code==="KeyP"){
         e.preventDefault();
         if(gameState==="playing"||gameState==="intro"){
@@ -5200,6 +5964,11 @@ canvas.addEventListener("click",function(e){
     let mx=(e.clientX-rect.left)*scaleX;
     let my=(e.clientY-rect.top)*scaleY;
 
+    if(gameState==="cutscene"){
+        finishWorldCutscene();
+        return;
+    }
+
     if(gameState==="paused"){
         PAUSE_ITEMS.forEach((item,i)=>{
             let r=getPauseItemRect(i);
@@ -5222,6 +5991,13 @@ canvas.addEventListener("click",function(e){
         continueFromSave();
     }
 });
+
+canvas.addEventListener("touchstart",function(e){
+    if(gameState==="cutscene"){
+        e.preventDefault();
+        finishWorldCutscene();
+    }
+},{passive:false});
 
 canvas.addEventListener("mousemove",function(e){
     if(gameState!=="paused") return;
@@ -5301,9 +6077,28 @@ window.__HSL__ = {
             levelScores: Object.assign({}, levelScores),
             abilities:{dash:lynx.dashUnlocked,airDash:lynx.airDashUnlocked,airDashAvailable:lynx.airDashAvailable,groundSlam:lynx.groundSlamUnlocked,groundSlamActive:lynx.groundSlamActive},
             frameCount,
-            hitTimer:lynx.hitTimer
+            hitTimer:lynx.hitTimer,
+            cutscene: Object.assign({}, cutsceneState),
+            seenCutscenes: seenCutscenes.slice()
         };
     },
+    getDesertObjs() {
+        return desertObjs.map(o => ({ type:o.type, x:o.x, y:o.y, w:o.w, h:o.h, bottom:o.y+o.h, state:o.state||null }));
+    },
+    getCampaignCounts() {
+        return {
+            desertObjs: desertObjs.length,
+            mtnObjs: mtnObjs.length,
+            cityObjs: cityObjs.length,
+            volcanoGolems: lavaGolems.length,
+            volcanoFirebirds: firebirds.length,
+            nightfallDrones: nightfallDrones.length,
+            nightfallCrowds: nightfallCrowds.length
+        };
+    },
+    startCutscene(fromW, toW, nextStageId) { startWorldCutscene(fromW, toW, nextStageId); },
+    skipCutscene() { finishWorldCutscene(); },
+    continueFromSave() { continueFromSave(); },
     getTiming() {
         return { targetFps:TARGET_FPS, stepMs:STEP_MS, simulationTickCount, renderFrameCount, accumulator };
     },
@@ -5346,7 +6141,6 @@ window.__HSL__ = {
     setMechaState(state,timer) { mechBoss.active=true;mechBoss.state=state;if(typeof timer==="number")mechBoss.timer=timer; },
     setDifficulty(value) { if(["easy","normal","hard"].includes(value))difficulty=value; },
     saveGame() { saveGame(); },
-    continueFromSave() { continueFromSave(); },
     getSave() { return loadGame(); },
 };
 </script>
