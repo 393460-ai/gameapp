@@ -4846,7 +4846,10 @@ function updateDrawVolcano() {
                     if(b.hp<=0){b.defeated=true;b.active=false;lynx.score+=900;unlockGroundSlam();}
                 }
             }
-            if(b.state==="hurt"&&b.timer>0){b.timer--;if(b.timer===0){b.state="patrol";b.timer=phase2?46:72;}}
+            // b.timer is decremented once above with the other boss states.
+            // Transition on zero instead of decrementing it a second time;
+            // otherwise it passes zero and Caldera stays hurt forever.
+            if(b.state==="hurt"&&b.timer<=0){b.state="patrol";b.timer=phase2?46:72;}
             let bw=190;ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillRect(W/2-bw/2,46,bw,17);ctx.fillStyle="#FF4B22";ctx.fillRect(W/2-bw/2,46,bw*(b.hp/b.maxHp),17);ctx.strokeStyle="#FFD36A";ctx.strokeRect(W/2-bw/2,46,bw,17);
             if(!b.defeated&&!lynx.isHit&&!inv&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y){lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";}
         }
