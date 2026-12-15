@@ -13,6 +13,15 @@ export default function Play() {
   useEffect(() => { if (!name.trim()) nav("/"); }, [name, nav]);
   const focus = () => { ref.current?.focus(); ref.current?.contentWindow?.focus(); };
   useEffect(() => { const t = setTimeout(focus, 300); return () => clearTimeout(t); }, []);
+  useEffect(() => {
+    const restoreFocus = () => { if (document.visibilityState === "visible") focus(); };
+    window.addEventListener("focus", restoreFocus);
+    document.addEventListener("visibilitychange", restoreFocus);
+    return () => {
+      window.removeEventListener("focus", restoreFocus);
+      document.removeEventListener("visibilitychange", restoreFocus);
+    };
+  }, []);
 
   if (!name.trim()) return null;
   const src = `${import.meta.env.BASE_URL}game.html?embed=1&player=${encodeURIComponent(name)}`;

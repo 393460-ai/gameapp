@@ -109,8 +109,13 @@ window.onerror = function(msg, src, line, col, err) {
 //  CONSTANTS & CANVAS
 // ═══════════════════════════════════════════════════════════════
 const canvas = document.getElementById("gameCanvas");
-const ctx    = canvas.getContext("2d");
 const W = canvas.width, H = canvas.height;
+const mainCtx = canvas.getContext("2d");
+let ctx = mainCtx;
+const simulationCanvas = document.createElement("canvas");
+simulationCanvas.width = W;
+simulationCanvas.height = H;
+const simulationCtx = simulationCanvas.getContext("2d");
 const PLAYER_NAME = (function() {
     try {
       const p = new URLSearchParams(window.location.search).get("player");
@@ -748,6 +753,15 @@ function updateJumpMechanics(isGrounded) {
     return false;
 }
 
+function startPlayerHitTimer() {
+    lynx.hitTimer = Math.ceil(D().hitInvincTime / STEP_MS);
+}
+
+function updateGameTimers() {
+    if (lynx.hitTimer > 0 && --lynx.hitTimer === 0) lynx.isHit = false;
+    if (cityBoss.hitTimer > 0 && --cityBoss.hitTimer === 0) cityBoss.isHit = false;
+}
+
 // Intro cutscene
 const INTRO_DUR = 130;
 let introFrame  = 0;
@@ -945,7 +959,7 @@ function updateDrawWeather(type) {
 // ─── LYNX ───────────────────────────────────────────────────
 let lynx = {
     x:80, y:320, width:30, height:30, color:"#FF4500",
-    dy:0, vx:0, facing:1, jumpPower:-13, ground:350, speed:6,
+    dy:0, vx:0, facing:1, jumpPower:-13, ground:350, speed:6, hitTimer:0,
     grounded:false, coyoteTimer:0, jumpBufferTimer:0,
     hp:3, maxHp:5, isHit:false, isClimbing:false, climbTree:null, score:0,
     coins:0,
@@ -1573,8 +1587,16 @@ function startIntro(label, bgColor) {
     gameState="intro"; introFrame=0; introText=""; introLabel=label; introBg=bgColor;
 }
 
-function drawIntro() {
+function updateIntro() {
+    if (gameState !== "intro") return;
     introFrame++;
+    let targetLen=Math.floor((introFrame-10)/2);
+    if (targetLen>introLabel.length) targetLen=introLabel.length;
+    introText=introLabel.slice(0,targetLen);
+    if (introFrame>=INTRO_DUR) gameState="playing";
+}
+
+function drawIntro() {
     // Slide in panel
     let slideTarget=W*0.12;
     let slideX=W-(W*0.76)*Math.min(1,introFrame/30);
@@ -1587,9 +1609,6 @@ function drawIntro() {
     ctx.fillStyle="rgba(255,255,255,0.08)";
     for (let y=H/2-55;y<H/2+55;y+=4) ctx.fillRect(slideX,y,sweep-slideX,2);
     // Type out text
-    let targetLen=Math.floor((introFrame-10)/2);
-    if (targetLen>introLabel.length) targetLen=introLabel.length;
-    introText=introLabel.slice(0,targetLen);
     ctx.fillStyle="white"; ctx.font="bold 32px Arial"; ctx.textAlign="center";
     ctx.fillText(introText,W/2,H/2+4);
     ctx.font="16px Arial"; ctx.fillStyle="rgba(255,255,255,0.7)";
@@ -1600,7 +1619,6 @@ function drawIntro() {
         ctx.fillStyle=`rgba(0,0,0,${(introFrame-(INTRO_DUR-25))/25})`;
         ctx.fillRect(0,0,W,H);
     }
-    if (introFrame>=INTRO_DUR) gameState="playing";
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2022,7 +2040,7 @@ function updateScorpionBoss() {
                 lynx.hp--; lynx.isHit = true; triggerShake(9); playSfx('hit', 0.65);
                 combo.count = 0; combo.multiplier = 1; combo.timer = 0;
                 lynx.dy = -8; lynx.x += (centerL < centerB ? -26 : 26);
-                setTimeout(()=>{ lynx.isHit = false; }, D().hitInvincTime);
+                startPlayerHitTimer();
                 if (lynx.hp <= 0) { playSfx('die', 0.8); gameState = "gameover"; }
             }
         }
@@ -2066,7 +2084,7 @@ function updateScorpionBoss() {
             lynx.hp--; lynx.isHit = true; triggerShake(8); playSfx('hit', 0.6);
             combo.count = 0; combo.multiplier = 1; combo.timer = 0;
             lynx.dy = -8.5; lynx.x += (centerL < centerB ? -28 : 28);
-            setTimeout(()=>{ lynx.isHit = false; }, D().hitInvincTime);
+            startPlayerHitTimer();
             if (lynx.hp <= 0) { playSfx('die', 0.8); gameState = "gameover"; }
         }
     }
@@ -2713,7 +2731,7 @@ function updateDrawAvalanche() {
             triggerShake(10); playSfx('hit', 0.7);
             combo.count = 0; combo.multiplier = 1; combo.timer = 0;
             lynx.dy = -9; lynx.x += 55; // push forward so player isn't trapped inside
-            setTimeout(()=>{ lynx.isHit = false; }, D().hitInvincTime);
+            startPlayerHitTimer();
             if (lynx.hp <= 0) { playSfx('die', 0.8); gameState = "gameover"; }
         }
     }
@@ -2790,7 +2808,7 @@ function updateDrawEagleBoss() {
             lynx.hp--; lynx.isHit = true; triggerShake(9); playSfx('hit', 0.65);
             combo.count = 0; combo.multiplier = 1; combo.timer = 0;
             lynx.dy = -8;
-            setTimeout(()=>{ lynx.isHit = false; }, D().hitInvincTime);
+            startPlayerHitTimer();
             if (lynx.hp <= 0) { playSfx('die', 0.8); gameState = "gameover"; }
         }
         if (b.y >= b.targetY || b.stateTimer <= 0) {
@@ -3046,7 +3064,7 @@ function updateDrawMountain(){
                     lynx.hp--; lynx.isHit = true; triggerShake(7); playSfx('hit', 0.6);
                     combo.count = 0; combo.multiplier = 1; combo.timer = 0;
                     lynx.dy = -8; lynx.x += lynx.x < o.x + o.w/2 ? -22 : 22;
-                    setTimeout(()=>{ lynx.isHit = false; }, D().hitInvincTime);
+                    startPlayerHitTimer();
                     if (lynx.hp <= 0) { playSfx('die', 0.8); gameState = "gameover"; }
                 }
             }
@@ -3270,7 +3288,7 @@ function buildCityStage(stageId) {
     cityBoss.hp = d.bossHp + 2; cityBoss.maxHp = d.bossHp + 2;
     cityBoss.x = CITY_BOSS_X + 150; cityBoss.dir = 1; cityBoss.phase = 1;
     cityBoss.laserTimer = 0; cityBoss.laser = null; cityBoss.spawnTimer = 0;
-    cityBoss.miniDrones = []; cityBoss.isHit = false; cityBoss.hitFlash = 0;
+    cityBoss.miniDrones = []; cityBoss.isHit = false; cityBoss.hitFlash = 0; cityBoss.hitTimer = 0;
 
     resetCheckpoint(CITY_LEN, ()=>350, st.checkpointX);
     placeLevelCoins(200, (stageId === 9 ? 5500 : CITY_LEN - 240), ()=>315, 45);
@@ -3285,7 +3303,7 @@ let cityBoss={
     laserTimer:0,laserInterval:100,laser:null,
     spawnTimer:0,spawnInterval:220,
     miniDrones:[],
-    isHit:false,hitFlash:0
+    isHit:false,hitFlash:0,hitTimer:0
 };
 
 function activateCityBoss() {
@@ -3333,7 +3351,7 @@ function updateCityBoss(nAlpha) {
                 lynx.hp--;lynx.isHit=true;triggerShake(9);playSfx('hit',0.6);
                 combo.count=0;combo.multiplier=1;combo.timer=0;
                 lynx.dy=-8;
-                setTimeout(()=>{lynx.isHit=false;},D().hitInvincTime);
+                startPlayerHitTimer();
                 if(lynx.hp<=0){playSfx('die',0.8);gameState="gameover";}
             }
         }
@@ -3369,7 +3387,7 @@ function updateCityBoss(nAlpha) {
             lynx.hp--;lynx.isHit=true;triggerShake(7);playSfx('hit',0.6);
             combo.count=0;combo.multiplier=1;combo.timer=0;
             lynx.dy=-8;
-            setTimeout(()=>{lynx.isHit=false;},D().hitInvincTime);
+            startPlayerHitTimer();
             if(lynx.hp<=0){playSfx('die',0.8);gameState="gameover";}
             cityBoss.miniDrones.splice(i,1);continue;
         }
@@ -3380,7 +3398,7 @@ function updateCityBoss(nAlpha) {
         lynx.hp--;lynx.isHit=true;triggerShake(10);playSfx('hit',0.6);
         combo.count=0;combo.multiplier=1;combo.timer=0;
         lynx.dy=-9;lynx.x+=lynx.x<cityBoss.x+cityBoss.w/2?-25:25;
-        setTimeout(()=>{lynx.isHit=false;},D().hitInvincTime);
+        startPlayerHitTimer();
         if(lynx.hp<=0){playSfx('die',0.8);gameState="gameover";}
     }
 
@@ -3390,7 +3408,7 @@ function updateCityBoss(nAlpha) {
             cityBoss.hp--;cityBoss.isHit=true;cityBoss.hitFlash=20;lynx.dy=-10;triggerShake(6);playSfx('boss',0.7);
             spawnParticles(cityBoss.x+cityBoss.w/2,cityBoss.y,"#00FFFF",16);
             registerComboHit(cityBoss.x+cityBoss.w/2,cityBoss.y);
-            setTimeout(()=>{cityBoss.isHit=false;},500);
+            cityBoss.hitTimer=30;
             if (cityBoss.hp<=0) {
                 cityBoss.defeated=true;cityBoss.active=false;lynx.score+=800*combo.multiplier;
                 spawnDeath('bot_fizzle',cityBoss.x+cityBoss.w/2,cityBoss.y+cityBoss.h/2);
@@ -3574,7 +3592,7 @@ function updateDrawCity(){
                     lynx.hp--; lynx.isHit = true; triggerShake(8); playSfx('hit', 0.6);
                     combo.count = 0; combo.multiplier = 1; combo.timer = 0;
                     lynx.dy = -8;
-                    setTimeout(()=>{ lynx.isHit = false; }, D().hitInvincTime);
+                    startPlayerHitTimer();
                     if (lynx.hp <= 0) { playSfx('die', 0.8); gameState = "gameover"; }
                 }
             }
@@ -3764,7 +3782,7 @@ function drawShockwaves(waves) {
         else if(!lynx.isHit&&!lynx.dashActive&&!lynx.airDashActive&&lynx.groundSlamImpactTimer<=0&&
             lynx.x+lynx.width>q.x-18&&lynx.x<q.x+18&&lynx.y+lynx.height>324){
             lynx.hp--;lynx.isHit=true;lynx.dy=-8;triggerShake(5);playSfx('hit',0.45);
-            setTimeout(()=>{lynx.isHit=false;},D().hitInvincTime);
+            startPlayerHitTimer();
             if(lynx.hp<=0)gameState="gameover";
         }
     }
@@ -3831,7 +3849,7 @@ function updateDrawVolcano() {
             let hitStomp=!lynx.dashActive&&lynx.dy>0&&lynx.x+lynx.width>g.x+6&&lynx.x<g.x+g.w-6&&lynx.y+lynx.height>=g.y&&lynx.y+lynx.height<=g.y+20;
             if(hitDash||hitStomp){g.hp--;g.lastHitDash=hitDash;lynx.dy=-9;spawnParticles(g.x+g.w/2,g.y+25,"#FF9A36",12);if(g.hp<=0)g.x=-9999;}
         } else if(!lynx.isHit&&!lynx.dashActive&&!lynx.airDashActive&&lynx.x<g.x+g.w&&lynx.x+lynx.width>g.x&&lynx.y<g.y+g.h&&lynx.y+lynx.height>g.y){
-            lynx.hp--;lynx.isHit=true;lynx.dy=-8;setTimeout(()=>{lynx.isHit=false;},D().hitInvincTime);if(lynx.hp<=0)gameState="gameover";
+            lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";
         }
     }
     drawShockwaves(volcanoWaves);
@@ -3858,7 +3876,7 @@ function updateDrawVolcano() {
     for(let i=fireballs.length-1;i>=0;i--){
         let f=fireballs[i];f.x+=f.vx;f.y+=f.vy;f.life=(f.life||180)-1;
         let sx=f.x-cameraX;ctx.fillStyle="#FF7A22";ctx.shadowColor="#FF3B18";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(sx,f.y,f.r,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-        if(!lynx.isHit&&!lynx.dashActive&&!lynx.airDashActive&&lynx.x<f.x+f.r&&lynx.x+lynx.width>f.x-f.r&&lynx.y<f.y+f.r&&lynx.y+lynx.height>f.y-f.r){lynx.hp--;lynx.isHit=true;lynx.dy=-8;setTimeout(()=>{lynx.isHit=false;},D().hitInvincTime);if(lynx.hp<=0)gameState="gameover";}
+        if(!lynx.isHit&&!lynx.dashActive&&!lynx.airDashActive&&lynx.x<f.x+f.r&&lynx.x+lynx.width>f.x-f.r&&lynx.y<f.y+f.r&&lynx.y+lynx.height>f.y-f.r){lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";}
         if(f.life<=0||f.x<cameraX-60||f.x>VOLCANO_LEN)fireballs.splice(i,1);
     }
     if(currentLevel===12){
@@ -3893,7 +3911,7 @@ function updateDrawVolcano() {
             let inv=lynx.starTimer>0||lynx.dashActive||lynx.airDashActive;
             let safePlatform=landedPlatform>=0&&landedPlatform%2===b.safeGroup;
             if(b.state==="slam"&&!inv&&!safePlatform&&lynx.x+lynx.width>b.x-50&&lynx.x<b.x+b.w+50&&lynx.y+lynx.height>240){
-                lynx.hp--;lynx.isHit=true;lynx.dy=-8;setTimeout(()=>{lynx.isHit=false;},D().hitInvincTime);if(lynx.hp<=0)gameState="gameover";
+                lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";
             }
             if(core&&b.hitCooldown===0){
                 let dashHit=lynx.dashActive&&!b.hitByDash&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y;
@@ -3905,7 +3923,7 @@ function updateDrawVolcano() {
             }
             if(b.state==="hurt"&&b.timer>0){b.timer--;if(b.timer===0){b.state="patrol";b.timer=phase2?46:72;}}
             let bw=190;ctx.fillStyle="rgba(0,0,0,.65)";ctx.fillRect(W/2-bw/2,46,bw,17);ctx.fillStyle="#FF4B22";ctx.fillRect(W/2-bw/2,46,bw*(b.hp/b.maxHp),17);ctx.strokeStyle="#FFD36A";ctx.strokeRect(W/2-bw/2,46,bw,17);
-            if(!b.defeated&&!lynx.isHit&&!inv&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y){lynx.hp--;lynx.isHit=true;lynx.dy=-8;setTimeout(()=>{lynx.isHit=false;},D().hitInvincTime);if(lynx.hp<=0)gameState="gameover";}
+            if(!b.defeated&&!lynx.isHit&&!inv&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y){lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";}
         }
     }
     drawCoins();drawPowerUps();checkCoinCollect();checkPowerUpCollect();checkCheckpointTouch();
@@ -4073,7 +4091,7 @@ function updateDrawNightfall() {
         let scanOn=nightfallScanPhase>76&&nightfallScanPhase<116;
         if(scanOn){ctx.strokeStyle="rgba(255,55,155,.62)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx+d.w/2,d.y+d.h);ctx.lineTo(sx+d.w/2,350);ctx.stroke();}
         let danger=scanOn&&lynx.x+lynx.width> d.x+d.w/2-12&&lynx.x<d.x+d.w/2+12&&lynx.y+lynx.height>d.y+20&&!lynx.isHit&&!lynx.airDashActive&&!lynx.dashActive;
-        if(danger){lynx.hp--;lynx.isHit=true;lynx.dy=-8;setTimeout(()=>lynx.isHit=false,D().hitInvincTime);if(lynx.hp<=0)gameState="gameover";}
+        if(danger){lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";}
     }
     let inv=lynx.starTimer>0||lynx.dashActive||lynx.airDashActive;
     if(currentLevel===15){
@@ -4100,7 +4118,7 @@ function updateDrawNightfall() {
                 if(b.hp<=0){b.defeated=true;b.active=false;lynx.score+=1200;playSfx('win',0.7);}
             }else if(b.state==="hurt"&&b.timer>0){b.timer--;if(b.timer===0){b.state="patrol";b.timer=b.phase===2?42:68;}}
             let bw=220;ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(W/2-bw/2,42,bw,18);ctx.fillStyle=b.phase===2?"#FF3B76":"#00DCEB";ctx.fillRect(W/2-bw/2,42,bw*(b.hp/b.maxHp),18);ctx.strokeStyle="#FF52B8";ctx.strokeRect(W/2-bw/2,42,bw,18);
-            if(!b.defeated&&!lynx.isHit&&!inv&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y){lynx.hp--;lynx.isHit=true;lynx.dy=-8;setTimeout(()=>lynx.isHit=false,D().hitInvincTime);if(lynx.hp<=0)gameState="gameover";}
+            if(!b.defeated&&!lynx.isHit&&!inv&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y){lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";}
         }
     }else if(currentLevel===16){
         chaseMech.active=true;
@@ -4110,7 +4128,7 @@ function updateDrawNightfall() {
         drawNightfallMech(chaseMech,true);
         ctx.fillStyle="rgba(255,50,105,.8)";ctx.font="bold 13px Arial";ctx.textAlign="center";ctx.fillText("ESCAPE — DO NOT FIGHT THE MECH!",W/2,66);ctx.textAlign="left";
         if(distance<10&&!inv){
-            chaseMech.catchTimer++;if(chaseMech.catchTimer>20){lynx.hp--;lynx.isHit=true;chaseMech.x=lynx.x-240;chaseMech.catchTimer=0;setTimeout(()=>lynx.isHit=false,D().hitInvincTime);if(lynx.hp<=0)gameState="gameover";}
+            chaseMech.catchTimer++;if(chaseMech.catchTimer>20){lynx.hp--;lynx.isHit=true;chaseMech.x=lynx.x-240;chaseMech.catchTimer=0;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";}
         }else chaseMech.catchTimer=0;
     }
     drawCoins();drawPowerUps();checkCoinCollect();checkPowerUpCollect();checkCheckpointTouch();
@@ -4253,7 +4271,7 @@ function drawTurret(o,na){
                 lynx.hp--;lynx.isHit=true;triggerShake(8);playSfx('hit',0.6);
                 combo.count=0;combo.multiplier=1;combo.timer=0;
                 lynx.dy=-8;
-                setTimeout(()=>{lynx.isHit=false;},D().hitInvincTime);
+                startPlayerHitTimer();
                 if(lynx.hp<=0){playSfx('die',0.8);gameState="gameover";}
             }
         }
@@ -4291,7 +4309,7 @@ function checkHit(o){
         lynx.hp--;lynx.isHit=true;triggerShake(7);playSfx('hit',0.6);
         combo.count=0;combo.multiplier=1;combo.timer=0;
         lynx.dy=-8;lynx.x+=(lynx.x<o.x+o.w/2)?-22:22;
-        setTimeout(()=>{lynx.isHit=false;},D().hitInvincTime);
+        startPlayerHitTimer();
         if(lynx.hp<=0){playSfx('die',0.8);gameState="gameover";}
     }
     return false;
@@ -4364,7 +4382,8 @@ function drawLynxSprite(x,y,opts){
 }
 
 const lynxVisual = {lastX:null,lastGrounded:null,lastDirection:0,speed:0,stridePhase:0,accelerate:0,brake:0,landing:0};
-function drawLynx(){
+let skipLynxDraw = false;
+function updateLynxVisual(){
     const grounded=lynx.dy===0;
     const nowX=lynx.x, rawDx=lynxVisual.lastX===null?0:nowX-lynxVisual.lastX;
     const dx=Math.abs(rawDx)<=20?rawDx:0;
@@ -4382,6 +4401,12 @@ function drawLynx(){
     if(lynxVisual.accelerate>0)lynxVisual.accelerate--;
     if(lynxVisual.brake>0)lynxVisual.brake--;
     if(lynxVisual.landing>0)lynxVisual.landing--;
+}
+
+function drawLynx(){
+    if (skipLynxDraw) return;
+    const grounded=lynx.dy===0;
+    const speed=lynxVisual.speed;
     const moving=speed>.25;
     let state="idle";
     if(lynx.isHit)state="hurt";
@@ -4458,6 +4483,10 @@ function loadStage(stageNum, options) {
     cameraLookAhead = 0;
     cameraVelSmooth = 0;
     frameCount = 0;
+    worldFrameReady = false;
+    previousLynxRenderState = null;
+    currentLynxRenderState = null;
+    Object.assign(lynxVisual,{lastX:null,lastGrounded:null,lastDirection:0,speed:0,stridePhase:0,accelerate:0,brake:0,landing:0});
     lynx.x = 80;
     lynx.dy = 0;
     lynx.vx = 0;
@@ -4466,6 +4495,7 @@ function loadStage(stageNum, options) {
     lynx.coyoteTimer = 0;
     lynx.jumpBufferTimer = 0;
     lynx.isHit = false;
+    lynx.hitTimer = 0;
     lynx.isClimbing = false;
     lynx.climbTree = null;
     lynx.dashActive = false;
@@ -4615,9 +4645,16 @@ function activatePauseItem(key) {
 // This prevents the game running faster on 120/144Hz Windows displays.
 const TARGET_FPS   = 60;
 const STEP_MS      = 1000 / TARGET_FPS;  // 16.667 ms per logic tick
-const MAX_CATCH_UP = 5;                  // never run more than 5 ticks at once
+const MAX_CATCH_UP = 6;
+const MAX_FRAME_DELTA_MS = 100;
 let   lastTime     = null;
 let   accumulator  = 0;
+let   simulationTickCount = 0;
+let   renderFrameCount = 0;
+let   previousLynxRenderState = null;
+let   currentLynxRenderState = null;
+let   worldFrameReady = false;
+let   fixedTickObserver = null;
 
 function runWorldTick() {
     let w = getStage(currentLevel).world;
@@ -4628,34 +4665,139 @@ function runWorldTick() {
     else updateDrawNightfall();
 }
 
-function drawGame(timestamp) {
-    if (lastTime === null) lastTime = timestamp;
-    let elapsed = timestamp - lastTime;
+function captureLynxRenderState() {
+    return { x:lynx.x, y:lynx.y, dy:lynx.dy, cameraX };
+}
+
+function resetFrameClock() {
+    lastTime = null;
+    accumulator = 0;
+    const state = captureLynxRenderState();
+    previousLynxRenderState = state;
+    currentLynxRenderState = state;
+}
+
+function updateMenuAnimations() {
+    menu.lynxX += 2.8;
+    if (menu.lynxX > W+80) menu.lynxX = -80;
+    menu.lynxFrame++;
+    menu.duneOff = (menu.duneOff + 0.6) % W;
+    menu.coinSpin += 0.07;
+    menu.titleBounce = Math.sin(frameCount * 0.04) * 4;
+
+    if (frameCount % 18 === 0) {
+        menu.sparks.push({
+            x: W/2 + (Math.random()-0.5)*300,
+            y: 55 + Math.random()*30,
+            vx: (Math.random()-0.5)*2,
+            vy: -1.5 - Math.random()*2,
+            life: 60+Math.random()*40,
+            maxLife: 100,
+            size: 2+Math.random()*3,
+            col: ['#FF8C00','#FFD700','#FF4500','#FFAA00'][Math.floor(Math.random()*4)]
+        });
+    }
+    for (let i=menu.sparks.length-1;i>=0;i--) {
+        let s=menu.sparks[i];
+        s.x+=s.vx; s.y+=s.vy; s.vy+=0.06; s.life--;
+        if(s.life<=0) menu.sparks.splice(i,1);
+    }
+}
+
+function simulateFixedTick() {
+    frameCount++;
+    simulationTickCount++;
+    if (gameState === "start") updateMenuAnimations();
+    if (gameState === "intro") updateIntro();
+    if (gameState !== "playing") return;
+
+    updateGameTimers();
+    previousLynxRenderState = currentLynxRenderState || captureLynxRenderState();
+    const previousContext = ctx;
+    simulationCtx.clearRect(0, 0, W, H);
+    ctx = simulationCtx;
+    skipLynxDraw = true;
+    try {
+        runWorldTick();
+    } finally {
+        skipLynxDraw = false;
+        ctx = previousContext;
+    }
+    updateLynxVisual();
+    currentLynxRenderState = captureLynxRenderState();
+    worldFrameReady = true;
+    if (fixedTickObserver) fixedTickObserver({
+        tick:frameCount,x:lynx.x,y:lynx.y,dy:lynx.dy,grounded:lynx.grounded,currentLevel
+    });
+}
+
+function advanceSimulation(timestamp) {
+    if (document.hidden) {
+        resetFrameClock();
+        return 0;
+    }
+    if (lastTime === null) {
+        lastTime = timestamp;
+        return 0;
+    }
+
+    const elapsed = timestamp - lastTime;
     lastTime = timestamp;
+    if (!Number.isFinite(elapsed) || elapsed < 0 || elapsed > MAX_FRAME_DELTA_MS) {
+        accumulator = 0;
+        return 0;
+    }
 
-    if (elapsed > STEP_MS * MAX_CATCH_UP) elapsed = STEP_MS * MAX_CATCH_UP;
     accumulator += elapsed;
+    let ticks = 0;
+    while (accumulator + 0.0001 >= STEP_MS && ticks < MAX_CATCH_UP) {
+        accumulator -= STEP_MS;
+        simulateFixedTick();
+        ticks++;
+    }
+    return accumulator / STEP_MS;
+}
 
+function renderBufferedWorld(alpha) {
+    if (!worldFrameReady || !currentLynxRenderState) return;
+    const previous = previousLynxRenderState || currentLynxRenderState;
+    const current = currentLynxRenderState;
+    const blend = Math.max(0, Math.min(1, alpha));
+    const renderCameraX = previous.cameraX + (current.cameraX - previous.cameraX) * blend;
+    const cameraOffset = current.cameraX - renderCameraX;
+
+    mainCtx.save();
+    mainCtx.imageSmoothingEnabled = false;
+    mainCtx.drawImage(simulationCanvas, cameraOffset, 0);
+    if (cameraOffset > 0) {
+        mainCtx.drawImage(simulationCanvas, 0, 0, 1, H, 0, 0, cameraOffset, H);
+    } else if (cameraOffset < 0) {
+        mainCtx.drawImage(simulationCanvas, W-1, 0, 1, H, W+cameraOffset, 0, -cameraOffset, H);
+    }
+    mainCtx.restore();
+
+    const saved = { x:lynx.x, y:lynx.y, dy:lynx.dy, cameraX };
+    lynx.x = previous.x + (current.x - previous.x) * blend;
+    lynx.y = previous.y + (current.y - previous.y) * blend;
+    lynx.dy = previous.dy + (current.dy - previous.dy) * blend;
+    cameraX = renderCameraX;
+    drawLynx();
+    lynx.x = saved.x;
+    lynx.y = saved.y;
+    lynx.dy = saved.dy;
+    cameraX = saved.cameraX;
+}
+
+function drawGame(timestamp) {
+    const alpha = advanceSimulation(timestamp);
+    ctx = mainCtx;
+    renderFrameCount++;
     ctx.clearRect(0, 0, W, H);
 
     if (gameState === "playing") {
-        let ticked = false;
-        while (accumulator >= STEP_MS) {
-            accumulator -= STEP_MS;
-            frameCount++;
-            runWorldTick();
-            ticked = true;
-        }
-        if (!ticked) {
-            runWorldTick();
-        }
+        renderBufferedWorld(alpha);
 
     } else {
-        while (accumulator >= STEP_MS) {
-            accumulator -= STEP_MS;
-            frameCount++;
-        }
-
         if (gameState === "paused") {
             let w = getStage(currentLevel).world;
             ctx.save();
@@ -4669,34 +4811,6 @@ function drawGame(timestamp) {
             drawPauseMenu();
 
         } else if (gameState === "start") {
-            // ── Update menu animation state ──
-            menu.lynxX += 2.8;
-            if (menu.lynxX > W+80) menu.lynxX = -80;
-            menu.lynxFrame++;
-            menu.duneOff = (menu.duneOff + 0.6) % W;
-            menu.coinSpin += 0.07;
-            menu.titleBounce = Math.sin(frameCount * 0.04) * 4;
-
-            // Spawn occasional spark particles around title
-            if (frameCount % 18 === 0) {
-                menu.sparks.push({
-                    x: W/2 + (Math.random()-0.5)*300,
-                    y: 55 + Math.random()*30,
-                    vx: (Math.random()-0.5)*2,
-                    vy: -1.5 - Math.random()*2,
-                    life: 60+Math.random()*40,
-                    maxLife: 100,
-                    size: 2+Math.random()*3,
-                    col: ['#FF8C00','#FFD700','#FF4500','#FFAA00'][Math.floor(Math.random()*4)]
-                });
-            }
-            // Update sparks
-            for (let i=menu.sparks.length-1;i>=0;i--) {
-                let s=menu.sparks[i];
-                s.x+=s.vx; s.y+=s.vy; s.vy+=0.06; s.life--;
-                if(s.life<=0) menu.sparks.splice(i,1);
-            }
-
             // ── BACKGROUND: sunset gradient ──
             let sunsetG = ctx.createLinearGradient(0,0,0,H);
             sunsetG.addColorStop(0,  "#1A0A2E");   // deep purple top
@@ -4932,7 +5046,7 @@ function respawnAtCheckpoint(){
     }
     lynx.dy = 0; lynx.vx = 0; lynx.facing = 1;
     lynx.grounded = true; lynx.coyoteTimer = COYOTE_FRAMES; lynx.jumpBufferTimer = 0;
-    lynx.isHit = false; lynx.isClimbing = false; lynx.climbTree = null;
+    lynx.isHit = false; lynx.hitTimer = 0; lynx.isClimbing = false; lynx.climbTree = null;
     lynx.hp = Math.max(2, checkpoint.respawnHp);
     if (checkpoint.dashUnlocked) lynx.dashUnlocked = true;
     lynx.dashActive = false; lynx.dashTimer = 0; lynx.dashCooldown = 0; lynx.dashSafeTimer = 0;
@@ -4961,7 +5075,7 @@ function respawnAtCheckpoint(){
         cityBoss.hp = d.bossHp + 2; cityBoss.maxHp = d.bossHp + 2;
         cityBoss.x = CITY_BOSS_X + 150; cityBoss.dir = 1; cityBoss.phase = 1;
         cityBoss.laserTimer = 0; cityBoss.laser = null; cityBoss.spawnTimer = 0;
-        cityBoss.miniDrones = []; cityBoss.isHit = false; cityBoss.hitFlash = 0;
+        cityBoss.miniDrones = []; cityBoss.isHit = false; cityBoss.hitFlash = 0; cityBoss.hitTimer = 0;
     } else if (currentLevel >= 10 && currentLevel <= 12) {
         resetVolcanoStage(currentLevel);
     } else if (currentLevel >= 13 && currentLevel <= 16) {
@@ -5067,6 +5181,17 @@ document.addEventListener("keyup",function(e){
     if(e.code==="ArrowUp")keys.ArrowUp=false;
     if(e.code==="ArrowDown")keys.ArrowDown=false;
 });
+
+function clearGameInputAndClock() {
+    for (const key of Object.keys(keys)) keys[key] = false;
+    airDashQueued = false;
+    groundSlamQueued = false;
+    volUI.dragging = null;
+    resetFrameClock();
+}
+document.addEventListener("visibilitychange", clearGameInputAndClock);
+window.addEventListener("blur", clearGameInputAndClock);
+window.addEventListener("focus", resetFrameClock);
 
 // Mouse click — difficulty buttons on start screen
 canvas.addEventListener("click",function(e){
@@ -5174,15 +5299,20 @@ window.__HSL__ = {
             },
             coinsCount: coins.length,
             levelScores: Object.assign({}, levelScores),
-            abilities:{dash:lynx.dashUnlocked,airDash:lynx.airDashUnlocked,airDashAvailable:lynx.airDashAvailable,groundSlam:lynx.groundSlamUnlocked,groundSlamActive:lynx.groundSlamActive}
+            abilities:{dash:lynx.dashUnlocked,airDash:lynx.airDashUnlocked,airDashAvailable:lynx.airDashAvailable,groundSlam:lynx.groundSlamUnlocked,groundSlamActive:lynx.groundSlamActive},
+            frameCount,
+            hitTimer:lynx.hitTimer
         };
     },
+    getTiming() {
+        return { targetFps:TARGET_FPS, stepMs:STEP_MS, simulationTickCount, renderFrameCount, accumulator };
+    },
+    observeFixedTicks(callback) { fixedTickObserver = typeof callback === "function" ? callback : null; },
+    advanceFrame(timestamp) { return advanceSimulation(timestamp); },
+    resetClock() { resetFrameClock(); },
     loadStage(n) { loadStage(n, { silentMusic: true }); gameState = "playing"; },
     stepTicks(n) {
-        for (let i = 0; i < (n || 1); i++) {
-            frameCount++;
-            if (gameState === "playing") runWorldTick();
-        }
+        for (let i = 0; i < (n || 1); i++) simulateFixedTick();
     },
     setKeys(k) { Object.assign(keys, k); },
     triggerJump() { handleSpaceAction(); },
