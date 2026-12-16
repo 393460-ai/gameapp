@@ -69,10 +69,9 @@ try{
   await call("Page.enable");await call("Runtime.enable");await call("Network.enable");
   await call("Network.setBlockedURLs",{urls:["*api/scores*"]});
   await call("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:1});
-  await call("Page.addScriptToEvaluateOnNewDocument",{source:`(()=>{const blocked=new Set(['hsl_savegame','hsl_scores']);const g=Storage.prototype.getItem,s=Storage.prototype.setItem;Storage.prototype.getItem=function(k){return blocked.has(String(k))?null:g.call(this,k)};Storage.prototype.setItem=function(k,v){if(blocked.has(String(k))){window.__blockedGameWrites=(window.__blockedGameWrites||[]).concat(String(k));throw new DOMException('blocked disposable test storage','QuotaExceededError')}return s.call(this,k,v)}})()`});
+  await call("Page.addScriptToEvaluateOnNewDocument",{source:`(()=>{const blocked=new Set(['hsl_savegame','hsl_scores']);const g=Storage.prototype.getItem,s=Storage.prototype.setItem;Storage.prototype.getItem=function(k){return blocked.has(String(k))?null:g.call(this,k)};Storage.prototype.setItem=function(k,v){if(blocked.has(String(k))){window.__blockedGameWrites=(window.__blockedGameWrites||[]).concat(String(k));throw new DOMException('blocked disposable test storage','QuotaExceededError')}return s.call(this,k,v)};window.__heldRaf=[];window.requestAnimationFrame=cb=>{window.__heldRaf.push(cb);return window.__heldRaf.length}})()`});
   await call("Page.navigate",{url:`${origin}/game.html?embed=1&player=DISPOSABLE_MTN_CITY_QA`});
   await waitFor("Boolean(window.__HSL__)","game engine");
-  await evaluate("(()=>{window.__heldRaf=[];window.requestAnimationFrame=cb=>{window.__heldRaf.push(cb);return 0};return true})()");
   await wait(100);
 
   const report={preview:`${origin}/game.html?embed=1`,isolation:{},snowFox:{},snowPanda:{},forestFox:{},forestPanda:{},avalanche:{},forestNest:{},ruins:{},tower:{},screenshots:{}};
@@ -106,6 +105,13 @@ try{
     assert.equal(outcome.hp,5,`${label}: bite hit despite touch jump: ${JSON.stringify(outcome)}`);
     assert(!outcome.dead,`${label}: fox unexpectedly died during dodge`);
     report[label].dodge=outcome;
+    await setup(id);
+    const stationary=await evaluate(`(()=>{mtnObjs=mtnObjs.filter(x=>x.type==='foxAmbush');const o=mtnObjs.find(x=>x.type==='foxAmbush');lynx.hp=lynx.maxHp=5;lynx.isHit=false;lynx.hitTimer=0;lynx.grounded=true;lynx.dy=0;lynx.x=o.homeX-56;lynx.y=groundAt(lynx.x)-lynx.height;cameraX=Math.max(0,o.x-300);return {fox:o.homeX,hp:lynx.hp}})()`);
+    await step(1);await step(50);
+    const bite=await evaluate("(()=>{const o=mtnObjs.find(x=>x.type==='foxAmbush');return {hp:lynx.hp,hitThisLunge:o.hitThisLunge,state:o.state,hitTimer:lynx.hitTimer}})()");
+    assert.equal(bite.hp,4,`${label}: stationary player did not take the telegraphed bite`);
+    assert(bite.hitThisLunge,`${label}: fox did not register one bite per lunge`);
+    report[label].hit={...stationary,...bite};
   }
 
   // Panda: windup and a real emitted cannonball, then touch-jump/right movement to dodge it.
@@ -169,7 +175,7 @@ try{
   assert.equal(first.hp,2,"Avalanche did not remove half max HP (rounded up)");
   assert(first.cue>0&&first.latch,"Avalanche hit cue or contact latch missing");
   const sustained=await evaluate(`(()=>{const hp=[];for(let i=0;i<24;i++){lynx.x=avalanche.x-lynx.width/2;lynx.y=groundAt(lynx.x)-lynx.height;__HSL__.stepTicks(1);hp.push(lynx.hp)}return {hp,latch:avalanche.contactLatched}})()`);
-  assert(sustained.hp.every(h=>h===2),"One sustained contact drained more than one half-max hit");
+  assert(sustained.hp.every(h=>h===2),`One sustained contact drained more than one half-max hit: ${JSON.stringify(sustained)}`);
   assert(sustained.latch,"Contact latch did not remain set during sustained overlap");
   const distinct=await evaluate(`(()=>{lynx.x=avalanche.x+500;lynx.y=groundAt(lynx.x)-lynx.height;lynx.isHit=false;lynx.hitTimer=0;__HSL__.stepTicks(1);for(let i=0;i<95;i++){lynx.x=avalanche.x+500;lynx.y=groundAt(lynx.x)-lynx.height;__HSL__.stepTicks(1)}lynx.hp=5;lynx.isHit=false;lynx.hitTimer=0;lynx.x=avalanche.x-lynx.width/2;lynx.y=groundAt(lynx.x)-lynx.height;__HSL__.stepTicks(1);return {hp:lynx.hp,damage:avalanche.lastDamage,latch:avalanche.contactLatched,cooldown:avalanche.hitCooldown}})()`);
   assert.equal(distinct.hp,2,"A separated contact after recovery did not register a new hit");
