@@ -700,7 +700,7 @@ const STAGES = [
     { id:5,  world:2, worldName:"Mountain",       code:"2.2", name:"Snowline Summit", len:21000, accent:"#66CCFF", introBg:"#2E6DA4", music:"mountain", checkpointX:10500, hasAvalanche:true },
     { id:6,  world:2, worldName:"Mountain",       code:"2.3", name:"Giantwood Eyrie",  len:17400, accent:"#A8D5F0", introBg:"#1E4D7B", music:"mountain", checkpointX:15800, bossX:16200, lockX:17220, bossType:"eagle" },
     { id:7,  world:3, worldName:"Neon City",      code:"3.1", name:"Rooftop Rush",     len:23000, accent:"#FF00FF", introBg:"#1A0A2E", music:"city",     checkpointX:11500 },
-    { id:8,  world:3, worldName:"Neon City",      code:"3.2", name:"Laser District",   len:24000, accent:"#00FFFF", introBg:"#120624", music:"city",     checkpointX:12000 },
+    { id:8,  world:3, worldName:"Neon City",      code:"3.2", name:"Fallen City Ruins",len:24000, accent:"#00FFFF", introBg:"#120624", music:"city",     checkpointX:12000 },
     { id:9,  world:3, worldName:"Neon City",      code:"3.3", name:"Guardian Tower",   len:18600, accent:"#FF00AA", introBg:"#0D041E", music:"city",     checkpointX:17000, bossX:17400, lockX:18420, bossType:"cyber" },
     { id:10, world:4, worldName:"Volcano",        code:"4.1", name:"Ash Ridge",        len:22000, accent:"#FF6B24", introBg:"#7A2412", music:"desert",   checkpointX:11000 },
     { id:11, world:4, worldName:"Volcano",        code:"4.2", name:"Ember Caverns",    len:22000, accent:"#FF3B19", introBg:"#54140E", music:"desert",   checkpointX:11000 },
@@ -2305,7 +2305,166 @@ function drawMountainPlatforms() {
     }
 }
 
+function drawMountainFox(o) {
+    const bx=o.homeX-cameraX, gx=o.x-cameraX, ground=groundAt(o.homeX+o.w/2);
+    ctx.save();
+    // Brush remains visible while the fox is hidden, so the ambush has a readable source.
+    ctx.fillStyle=o.style==="snow"?"#DCEAF1":"#31573B";
+    ctx.beginPath();ctx.ellipse(bx+8,ground-5,31,13,0,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle=o.style==="snow"?"#AFC5D1":"#527348";
+    ctx.beginPath();ctx.ellipse(bx-13,ground-5,18,10,-.18,Math.PI,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(bx+28,ground-5,20,11,.14,Math.PI,Math.PI*2);ctx.fill();
+    if(o.state!=="hidden"){
+        const crouch=o.state==="warning"?3:0, run=o.state==="lunge";
+        const yy=ground-o.h-crouch;
+        ctx.fillStyle="#9B211C";ctx.beginPath();ctx.ellipse(gx+17,yy+15,18,10,run?o.dir*.18:0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#D83B2E";ctx.beginPath();ctx.ellipse(gx+23,yy+8,12,10,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#A81F19";ctx.beginPath();ctx.moveTo(gx+16,yy+2);ctx.lineTo(gx+17,yy-8);ctx.lineTo(gx+23,yy+1);ctx.fill();
+        ctx.beginPath();ctx.moveTo(gx+26,yy+1);ctx.lineTo(gx+33,yy-7);ctx.lineTo(gx+32,yy+4);ctx.fill();
+        ctx.fillStyle="#F5E4D1";ctx.beginPath();ctx.ellipse(gx+31,yy+11,7,5,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#201719";ctx.beginPath();ctx.arc(gx+26,yy+7,1.7,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#F4B63D";ctx.beginPath();ctx.arc(gx+18,yy+8,2,0,Math.PI*2);ctx.fill();
+        if(o.state==="warning"){
+            const pulse=.72+Math.sin(frameCount*.5)*.2;
+            ctx.fillStyle=`rgba(145,12,12,${pulse})`;ctx.beginPath();ctx.arc(gx+17,yy-20,10,0,Math.PI*2);ctx.fill();
+            ctx.fillStyle="#FFF2D2";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.fillText("!",gx+17,yy-15);
+            ctx.fillStyle="#FFF2D2";ctx.font="bold 11px Arial";ctx.fillText("FOX BITE — JUMP",gx+17,yy-34);
+        }
+    }else{
+        ctx.fillStyle="#321B1C";ctx.beginPath();ctx.arc(bx+6,ground-12,2,0,Math.PI*2);ctx.arc(bx+14,ground-12,2,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+}
+
+function drawMountainPanda(o) {
+    const sx=o.x-cameraX, sy=o.y;
+    ctx.save();
+    // Snowy pine branch or thick canopy branch, with the panda clearly above the route.
+    ctx.strokeStyle=o.style==="pine"?"#6F8790":"#51402B";ctx.lineWidth=9;
+    ctx.beginPath();ctx.moveTo(sx-24,sy+29);ctx.quadraticCurveTo(sx+10,sy+40,sx+52,sy+28);ctx.stroke();
+    ctx.strokeStyle=o.style==="pine"?"#E7F4FA":"#927047";ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(sx-18,sy+27);ctx.lineTo(sx+47,sy+27);ctx.stroke();
+    if(o.style==="pine"){
+        ctx.fillStyle="#E7F4FA";ctx.beginPath();ctx.moveTo(sx-24,sy+25);ctx.lineTo(sx-6,sy+7);ctx.lineTo(sx+8,sy+25);ctx.fill();
+        ctx.beginPath();ctx.moveTo(sx+34,sy+25);ctx.lineTo(sx+48,sy+9);ctx.lineTo(sx+59,sy+25);ctx.fill();
+    }else{
+        ctx.fillStyle="#4A713E";ctx.beginPath();ctx.ellipse(sx-4,sy+27,15,7,-.2,0,Math.PI*2);ctx.fill();
+        ctx.beginPath();ctx.ellipse(sx+39,sy+25,16,7,.2,0,Math.PI*2);ctx.fill();
+    }
+    const wind=o.state==="windup", wobble=wind?Math.sin(frameCount*.9)*2:0;
+    ctx.fillStyle="#171717";ctx.beginPath();ctx.ellipse(sx+20,sy+19+wobble,15,15,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#F4F1E8";ctx.beginPath();ctx.ellipse(sx+20,sy+20+wobble,10,11,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#181818";ctx.beginPath();ctx.arc(sx+11,sy+7+wobble,5,0,Math.PI*2);ctx.arc(sx+29,sy+7+wobble,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#F7F4EA";ctx.beginPath();ctx.arc(sx+20,sy+9+wobble,11,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#111";ctx.beginPath();ctx.ellipse(sx+16,sy+8+wobble,2,3,0,0,Math.PI*2);ctx.ellipse(sx+24,sy+8+wobble,2,3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#191919";ctx.beginPath();ctx.arc(sx+20,sy+13+wobble,2.2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#30271F";ctx.fillRect(sx+32,sy+13+wobble,17,8);
+    ctx.fillStyle="#A86B3E";ctx.fillRect(sx+44,sy+12+wobble,8,10);
+    ctx.fillStyle="#FFD67A";ctx.fillRect(sx+50,sy+15+wobble,3,4);
+    if(wind){
+        const targetX=o.targetX-cameraX,targetY=o.targetY;
+        ctx.strokeStyle="rgba(255,95,70,.72)";ctx.lineWidth=2;ctx.setLineDash([5,5]);
+        ctx.beginPath();ctx.moveTo(sx+51,sy+17);ctx.lineTo(targetX,targetY);ctx.stroke();ctx.setLineDash([]);
+        ctx.strokeStyle="#FF624B";ctx.beginPath();ctx.arc(targetX,targetY,13+Math.sin(frameCount*.5)*2,0,Math.PI*2);ctx.stroke();
+        ctx.fillStyle="#FFF4E8";ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.fillText("CANNON — DODGE",targetX,targetY-17);
+    }
+    ctx.restore();
+}
+
+function updateMountainFox(o) {
+    if(o.dead)return;
+    if(o.cooldown>0)o.cooldown--;
+    if(o.state==="hidden"&&o.cooldown===0&&Math.abs(lynx.x+lynx.width/2-(o.homeX+o.w/2))<185&&Math.abs(lynx.y-o.y)<95){
+        o.state="warning";o.timer=34;o.dir=lynx.x+lynx.width/2<o.homeX+o.w/2?-1:1;o.hitThisLunge=false;
+    }else if(o.state==="warning"){
+        o.timer--;
+        if(o.timer<=0){o.state="lunge";o.timer=13;o.x=o.homeX;o.dir=lynx.x+lynx.width/2<o.homeX+o.w/2?-1:1;}
+    }else if(o.state==="lunge"){
+        o.x+=o.dir*7.5;
+        const overlap=lynx.x<o.x+o.w&&lynx.x+lynx.width>o.x&&lynx.y<o.y+o.h&&lynx.y+lynx.height>o.y;
+        if(overlap&&lynx.dashActive){o.dead=true;spawnParticles(o.x+o.w/2,o.y,"#E44932",18);playSfx("coin",.35);}
+        else if(overlap&&lynx.dy>0&&lynx.y+lynx.height<=o.y+10){o.dead=true;lynx.dy=-9;lynx.score+=80;spawnParticles(o.x+o.w/2,o.y,"#E44932",16);playSfx("stomp",.45);}
+        else if(overlap&&!o.hitThisLunge&&!lynx.isHit&&!(lynx.starTimer>0||lynx.dashActive||lynx.dashSafeTimer>0)){
+            o.hitThisLunge=true;lynx.hp--;lynx.isHit=true;lynx.dy=-7;lynx.x+=o.dir*18;
+            triggerShake(6);playSfx("hit",.5);startPlayerHitTimer();
+            if(lynx.hp<=0){playSfx("die",.8);gameState="gameover";}
+        }
+        o.timer--;
+        if(o.timer<=0){o.state="recover";o.timer=10;}
+    }else if(o.state==="recover"){
+        o.x+=(o.homeX-o.x)*.45;o.timer--;
+        if(o.timer<=0){o.state="hidden";o.x=o.homeX;o.cooldown=110;}
+    }
+    drawMountainFox(o);
+}
+
+function updateMountainPanda(o) {
+    if(o.dead)return;
+    if(currentLevel===5&&avalanche.active){
+        if(o.state==="windup"){o.state="perched";o.windup=0;o.cooldown=Math.max(o.cooldown,90);}
+        drawMountainPanda(o);
+        return;
+    }
+    if(o.state==="perched"){
+        if(o.cooldown>0)o.cooldown--;
+        const dx=lynx.x+lynx.width/2-o.x;
+        if(o.cooldown<=0&&Math.abs(dx)>170&&Math.abs(dx)<620&&Math.abs(lynx.y-o.y)<290){
+            o.state="windup";o.windup=42;o.shotDir=dx<0?-1:1;
+            o.targetX=lynx.x+lynx.width/2;o.targetY=lynx.y+lynx.height*.55;
+        }
+    }else if(o.state==="windup"){
+        o.windup--;
+        if(o.windup<=0){
+            const sx=o.x+(o.shotDir>0?46:-5),sy=o.y+18;
+            const travel=Math.max(24,Math.abs(o.targetX-sx)/3.1);
+            const vy=Math.max(-.72,Math.min(.72,(o.targetY-sy)/travel));
+            mtnProjectiles.push({type:"cannonball",x:sx,y:sy,vx:o.shotDir*3.1,vy,r:11,life:230});
+            o.state="perched";o.cooldown=105;
+        }
+    }
+    drawMountainPanda(o);
+}
+
+function updateMountainProjectiles() {
+    for(let i=mtnProjectiles.length-1;i>=0;i--){
+        const p=mtnProjectiles[i];
+        p.x+=p.vx;p.y+=p.vy;p.life--;
+        const beyondNest=currentLevel===6&&p.x>EYRIE_FLOOR_X-300;
+        if(p.life<=0||p.x<cameraX-180||p.x>MTN_LEN+100||beyondNest||p.y>groundAt(p.x)-4){mtnProjectiles.splice(i,1);continue;}
+        const sx=p.x-cameraX;
+        ctx.save();
+        ctx.fillStyle="rgba(255,216,135,.28)";ctx.beginPath();ctx.ellipse(sx-p.vx*2,p.y-p.vy*2,15,6,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#533522";ctx.strokeStyle="#201A15";ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(sx,p.y,p.r,0,Math.PI*2);ctx.fill();ctx.stroke();
+        ctx.fillStyle="#D0A06C";ctx.beginPath();ctx.arc(sx-3,p.y-4,3,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#FFD66E";ctx.beginPath();ctx.arc(sx+p.vx*2,p.y-10,3,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+        const inv=lynx.starTimer>0||lynx.dashActive||lynx.dashSafeTimer>0;
+        if(!lynx.isHit&&!inv&&lynx.x<p.x+p.r&&lynx.x+lynx.width>p.x-p.r&&lynx.y<p.y+p.r&&lynx.y+lynx.height>p.y-p.r){
+            lynx.hp--;lynx.isHit=true;lynx.dy=-7;lynx.x+=p.vx<0?18:-18;
+            triggerShake(5);playSfx("hit",.45);startPlayerHitTimer();mtnProjectiles.splice(i,1);
+            if(lynx.hp<=0){playSfx("die",.8);gameState="gameover";}
+        }
+    }
+}
+
 function drawAnimCityGround(nAlpha) {
+    if(currentLevel===8){
+        ctx.fillStyle="#171B20";ctx.fillRect(0,235,W,H-235);
+        ctx.fillStyle="rgba(255,118,55,.16)";ctx.fillRect(0,328,W,30);
+        for(let i=0;i<12;i++){
+            const x=((i*91-cameraX*.72)%(W+80)+W+80)%(W+80)-40;
+            ctx.strokeStyle=i%3===0?"rgba(255,126,77,.34)":"rgba(5,8,11,.8)";
+            ctx.lineWidth=i%3===0?2:4;ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x+14+(i%4)*8,359+(i%3)*5);ctx.lineTo(x-7,374);ctx.stroke();
+        }
+        return;
+    }
+    if(currentLevel===9){
+        ctx.fillStyle="#323A40";ctx.fillRect(0,315,W,H-315);
+        const floorGlow=ctx.createLinearGradient(0,150,0,H);floorGlow.addColorStop(0,"rgba(249,103,58,0)");floorGlow.addColorStop(1,"rgba(249,103,58,.18)");
+        ctx.fillStyle=floorGlow;ctx.fillRect(0,150,W,H-150);
+        return;
+    }
     ctx.fillStyle="#1A1A2E"; ctx.fillRect(0,350,W,H-350);
     let gridOff=(frameCount*1.5)%40;
     ctx.strokeStyle=`rgba(0,255,200,${nAlpha*0.18})`; ctx.lineWidth=1;
@@ -3155,18 +3314,20 @@ function drawSandstoneCavern() {
     ctx.restore();
 }
 
-function drawLockedGate(wx, label) {
+function drawLockedGate(wx, label, topY, height) {
     let sx = wx - cameraX;
     if (sx < -80 || sx > W + 80) return;
+    let gateTop=typeof topY==="number"?topY:200;
+    let gateHeight=typeof height==="number"?height:180;
     let pulse = 0.55 + Math.sin(frameCount * 0.15) * 0.35;
     ctx.save();
     ctx.fillStyle = `rgba(255,30,30,${pulse * 0.35})`;
-    ctx.fillRect(sx, 200, 18, 180);
+    ctx.fillRect(sx, gateTop, 18, gateHeight);
     ctx.strokeStyle = `rgba(255,70,70,${pulse})`; ctx.lineWidth = 3;
-    ctx.strokeRect(sx, 200, 18, 180);
+    ctx.strokeRect(sx, gateTop, 18, gateHeight);
     ctx.fillStyle = "#FF4444"; ctx.font = "bold 11px Arial"; ctx.textAlign = "center";
-    ctx.fillText("LOCKED", sx + 9, 194);
-    if (label) { ctx.fillStyle = "#FFD700"; ctx.fillText(label, sx + 9, 180); }
+    ctx.fillText("LOCKED", sx + 9, gateTop-6);
+    if (label) { ctx.fillStyle = "#FFD700"; ctx.fillText(label, sx + 9, gateTop-20); }
     ctx.textAlign = "left";
     ctx.restore();
 }
@@ -3598,11 +3759,13 @@ const FOREST_BASE_X = 11200, EYRIE_FLOOR_X = 15400;
 let terrain = [];
 let mtnObjs = [];
 let mtnPlatforms = [];
+let mtnProjectiles = [];
 let MTN_FLAG_X = 6050;
 
 // ─── 2.2 AVALANCHE CHASE STATE ──────────────────────────────
 let avalanche = {
-    active:false, x:-200, radius:82, speed:4.4, hitCooldown:0
+    active:false, started:false, cleared:false, startX:5600, endX:19900,
+    x:-200, radius:82, speed:4.4, hitCooldown:0, contactLatched:false, hitCueTimer:0, lastDamage:0
 };
 
 // ─── 2.3 GIANT EAGLE BOSS ───────────────────────────────────
@@ -3662,7 +3825,8 @@ function buildMountainStage(stageId) {
     terrain = [];
     mtnObjs = [];
     mtnPlatforms = [];
-    avalanche = { active:false, x:-220, radius:82, speed:4.4 * d.enemySpeed, hitCooldown:0 };
+    mtnProjectiles = [];
+    avalanche = { active:false, started:false, cleared:false, startX:5600, endX:MTN_LEN-1100, x:-220, radius:82, speed:4.4 * d.enemySpeed, hitCooldown:0, contactLatched:false, hitCueTimer:0, lastDamage:0 };
     resetEagleBoss();
 
     const safeMtn = (x) => x < 420 || nearRouteCheckpoint(x, st) || (stageId === 6 && x > st.checkpointX - 320) || x > MTN_LEN - 420;
@@ -3720,6 +3884,14 @@ function buildMountainStage(stageId) {
             }
             cx += w; idx++;
         }
+        // Snowy fox ambushes and pine-perch pandas stay ahead of the avalanche start,
+        // so players can learn both tells without stacking them on the chase.
+        mtnObjs.push(
+            {type:'foxAmbush',x:1180,y:0,w:34,h:24,style:'snow',state:'hidden',timer:0,cooldown:0,dir:1,hitThisLunge:false,dead:false},
+            {type:'pandaCannon',x:1950,y:0,w:42,h:34,style:'pine',state:'perched',windup:0,cooldown:70,shotDir:-1,dead:false},
+            {type:'foxAmbush',x:3650,y:0,w:34,h:24,style:'snow',state:'hidden',timer:0,cooldown:0,dir:-1,hitThisLunge:false,dead:false},
+            {type:'pandaCannon',x:4720,y:0,w:42,h:34,style:'pine',state:'perched',windup:0,cooldown:95,shotDir:1,dead:false}
+        );
     } else {
         // 2.3 Giantwood Eyrie: forest-floor approach, climbable ancient trunk, branch ascent, and nest arena.
         const floorHeights=[300,306,296,312,302,294,310,300,307,298,300,302];
@@ -3756,12 +3928,25 @@ function buildMountainStage(stageId) {
         for(let ex=1350;ex<FOREST_BASE_X-450;ex+=1350){
             if(!safeMtn(ex))mtnObjs.push({type:'eagle',x:ex,y:58,w:32,h:22,baseY:52,state:'circle',vx:2.1,vy:0,dir:1,dead:false});
         }
+        // Forest brush ambushes and canopy perches stop well before the Eyrie nest.
+        mtnObjs.push(
+            {type:'foxAmbush',x:3500,y:0,w:34,h:24,style:'forest',state:'hidden',timer:0,cooldown:0,dir:1,hitThisLunge:false,dead:false},
+            {type:'pandaCannon',x:6200,y:0,w:42,h:34,style:'canopy',state:'perched',windup:0,cooldown:75,shotDir:-1,dead:false},
+            {type:'foxAmbush',x:9600,y:0,w:34,h:24,style:'forest',state:'hidden',timer:0,cooldown:0,dir:-1,hitThisLunge:false,dead:false},
+            {type:'pandaCannon',x:12900,y:0,w:42,h:34,style:'canopy',state:'perched',windup:0,cooldown:110,shotDir:1,dead:false}
+        );
     }
 
     for (let o of mtnObjs) {
         let g = groundAt(o.x + (o.w || 0) / 2);
         if (o.type === 'tree') { o.w = TW; o.h = TH; o.y = g - TH; }
         if (o.type === 'rock' || o.type === 'bear' || o.type === 'goat') o.y = g - o.h;
+        if (o.type === 'foxAmbush') { o.homeX = o.x; o.y = g - o.h; }
+        if (o.type === 'pandaCannon' && stageId === 5) o.y = g - 158;
+        if (o.type === 'pandaCannon' && stageId === 6) {
+            const perch = mtnPlatforms.find(p => o.x >= p.x && o.x < p.x+p.w);
+            o.y = perch ? perch.y - o.h - 14 : g - 158;
+        }
     }
     resetCheckpoint(MTN_LEN, groundAt, st.checkpointX);
     placeLevelCoins(200, (stageId === 6 ? st.checkpointX - 240 : MTN_LEN - 260), groundAt, stageId === 6 ? 105 : 132);
@@ -3770,12 +3955,21 @@ function buildMountainStage(stageId) {
 
 function updateDrawAvalanche() {
     if (currentLevel !== 5) return;
-    if (!avalanche.active && lynx.x > 360) {
+    if (!avalanche.active && !avalanche.started && !avalanche.cleared && lynx.x > avalanche.startX) {
         avalanche.active = true;
+        avalanche.started = true;
         avalanche.x = lynx.x - 360;
+        mtnProjectiles.length = 0;
     }
     if (!avalanche.active) return;
     if (avalanche.hitCooldown > 0) avalanche.hitCooldown--;
+    if (avalanche.hitCueTimer > 0) avalanche.hitCueTimer--;
+    if (lynx.x >= avalanche.endX) {
+        avalanche.active = false;
+        avalanche.cleared = true;
+        avalanche.contactLatched = false;
+        return;
+    }
 
     // Rubber-band gently so it stays thrilling without being unfair
     let dist = lynx.x - avalanche.x;
@@ -3823,17 +4017,33 @@ function updateDrawAvalanche() {
 
     // Hit check
     let inv = lynx.starTimer > 0 || lynx.dashActive || lynx.dashSafeTimer > 0;
-    if (!lynx.isHit && !inv && avalanche.hitCooldown <= 0) {
-        let dx = (lynx.x + lynx.width/2) - avalanche.x;
-        let dy = (lynx.y + lynx.height/2) - sy;
-        if (Math.sqrt(dx*dx + dy*dy) < avalanche.radius + 10) {
-            lynx.hp--; lynx.isHit = true; avalanche.hitCooldown = 55;
+    let dx = (lynx.x + lynx.width/2) - avalanche.x;
+    let dy = (lynx.y + lynx.height/2) - sy;
+    let touching = Math.sqrt(dx*dx + dy*dy) < avalanche.radius + 10;
+    if (!touching) avalanche.contactLatched = false;
+    else if (!avalanche.contactLatched) {
+        avalanche.contactLatched = true;
+        if (!lynx.isHit && !inv && avalanche.hitCooldown <= 0) {
+            avalanche.lastDamage = Math.ceil(lynx.maxHp / 2);
+            lynx.hp = Math.max(0, lynx.hp - avalanche.lastDamage);
+            lynx.isHit = true;
+            avalanche.hitCooldown = 90;
+            avalanche.hitCueTimer = 90;
             triggerShake(10); playSfx('hit', 0.7);
             combo.count = 0; combo.multiplier = 1; combo.timer = 0;
             lynx.dy = -9; lynx.x += 55; // push forward so player isn't trapped inside
+            spawnParticles(lynx.x+lynx.width/2, lynx.y+lynx.height/2, "#FF4A33", 20);
             startPlayerHitTimer();
             if (lynx.hp <= 0) { playSfx('die', 0.8); gameState = "gameover"; }
         }
+    }
+    if (avalanche.hitCueTimer > 0) {
+        ctx.save();
+        ctx.fillStyle="rgba(96,0,0,.78)";ctx.fillRect(W/2-138,86,276,30);
+        ctx.strokeStyle="#FF6B56";ctx.lineWidth=2;ctx.strokeRect(W/2-138,86,276,30);
+        ctx.fillStyle="#FFF1E8";ctx.font="bold 13px Arial";ctx.textAlign="center";
+        ctx.fillText(`AVALANCHE HIT — −${avalanche.lastDamage} HEARTS`,W/2,106);
+        ctx.textAlign="left";ctx.restore();
     }
 }
 
@@ -4002,6 +4212,8 @@ function updateDrawEagleBoss() {
 
 function updateDrawMountain(){
     let st = getStage(currentLevel);
+    const prevX = lynx.x;
+    const chaseWasActive = currentLevel===5 && avalanche.active;
     ctx.save(); ctx.translate(lynx.shakeX, lynx.shakeY);
     lynx.shakeX *= 0.8; lynx.shakeY *= 0.8;
     let sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -4057,7 +4269,6 @@ function updateDrawMountain(){
     drawCheckpoint();
     drawProgressBar(lynx.x, MTN_LEN);
 
-    let prevX = lynx.x;
     let isGrounded = false;
     if (lynx.isClimbing && lynx.climbTree) {
         let t = lynx.climbTree;
@@ -4071,6 +4282,7 @@ function updateDrawMountain(){
         lynx.dy += gravity; lynx.y += lynx.dy;
         if (!lynx.dashActive) { if (keys.ArrowLeft) lynx.x -= lynx.speed; if (keys.ArrowRight) lynx.x += lynx.speed; }
         handleDash();
+        if(chaseWasActive)lynx.x=Math.max(prevX,lynx.x);
         lynx.x = Math.max(0, Math.min(MTN_LEN - lynx.width, lynx.x));
         if (exitLocked && lynx.x > EAGLE_LOCK_X - lynx.width) lynx.x = EAGLE_LOCK_X - lynx.width;
         const footX=lynx.x+lynx.width/2;
@@ -4102,7 +4314,9 @@ function updateDrawMountain(){
 
     for (let o of mtnObjs) {
         if (o.x - cameraX > W + 120 || o.x + (o.w||40) - cameraX < -120) continue;
-        if (o.type === 'tree' || o.type === 'giantTree') drawTree(o);
+        if (o.type === 'foxAmbush') { updateMountainFox(o); }
+        else if (o.type === 'pandaCannon') { updateMountainPanda(o); }
+        else if (o.type === 'tree' || o.type === 'giantTree') drawTree(o);
         else if (o.type === 'rock') drawRock(o);
         else if (o.type === 'bear') {
             o.x += o.speed * o.dir; o.y = groundAt(o.x + o.w/2) - o.h;
@@ -4186,11 +4400,18 @@ function updateDrawMountain(){
                 }
             }
         }
-        if (!lynx.isHit && o.type !== 'tree' && o.type !== 'goat' && o.type !== 'eagle' && !(lynx.starTimer > 0 || lynx.dashActive || lynx.dashSafeTimer > 0)) checkHit(o);
+        if (!lynx.isHit && o.type !== 'tree' && o.type !== 'giantTree' && o.type !== 'goat' && o.type !== 'eagle' && o.type !== 'foxAmbush' && o.type !== 'pandaCannon' && !(lynx.starTimer > 0 || lynx.dashActive || lynx.dashSafeTimer > 0)) checkHit(o);
     }
 
+    updateMountainProjectiles();
     updateDrawAvalanche();
     updateDrawEagleBoss();
+    if(chaseWasActive&&lynx.x<prevX){
+        lynx.x=prevX;
+        updateCamera(MTN_LEN,prevX);
+    }
+    if(chaseWasActive&&keys.ArrowLeft)lynx.facing=-1;
+    else if(chaseWasActive&&keys.ArrowRight)lynx.facing=1;
 
     if (lynx.isClimbing) {
         ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.fillRect(W/2-100, 8, 200, 26);
@@ -4359,14 +4580,28 @@ function drawGoat(o){
 let CITY_LEN = 23000;
 const CITY_BOSS_X = STAGES[8].bossX; // Cyber Guardian arena (Stage 3.3)
 const CITY_LOCK_X = STAGES[8].lockX;
+const CITY_TOWER_ENTRY_X = 15400;
+const CITY_ROOF_Y = 190;
 let cityTerrain = [];
 let cityObjs = [];
+
+function cityGroundAt(x, stageId=currentLevel) {
+    let floor=stageId===8?null:350;
+    for(const t of cityTerrain){
+        if(x<t.x||x>=t.x+t.w)continue;
+        if(t.isGround&&stageId===8)floor=floor===null?t.y:Math.min(floor,t.y);
+        else if(t.isRoof&&stageId===9)floor=floor===null?t.y:Math.min(floor,t.y);
+    }
+    return floor===null?H+180:floor;
+}
 
 function buildCityStage(stageId) {
     let st = getStage(stageId);
     let d = D();
     CITY_LEN = st.len;
-    cityTerrain = [{ x:0, y:350, w:CITY_LEN, isGround:true }];
+    cityTerrain = stageId===8 ? [] : stageId===9
+        ? [{x:0,y:350,w:CITY_TOWER_ENTRY_X+120,isGround:true}]
+        : [{ x:0, y:350, w:CITY_LEN, isGround:true }];
     cityObjs = [];
     const safeCity = (x) => x < 420 || nearRouteCheckpoint(x, st) || (stageId === 9 && x > st.checkpointX - 320) || x > CITY_LEN - 420;
 
@@ -4392,13 +4627,23 @@ function buildCityStage(stageId) {
             if (!safeCity(x)) cityObjs.push({type:'barrier', x, y:330, w:20, h:20});
         }
     } else if (stageId === 8) {
-        // 3.2 Laser District: pulsing laser gates + turrets + elevated catwalks across 24,000 px
+        // 3.2 Fallen City Ruins: broken street slabs and low rubble bridges form a readable route.
+        let gx=0,gi=0;
+        while(gx<CITY_LEN){
+            let gw=Math.min(560+(gi%3)*90,CITY_LEN-gx);
+            cityTerrain.push({x:gx,y:350,w:gw,isGround:true,ruined:true});
+            let gap=gi%4===2?175:95;
+            if(gx+gw<CITY_LEN){
+                cityTerrain.push({x:gx+gw-20,y:318+(gi%2)*8,w:gap+55,isRoof:true,rubble:true});
+            }
+            gx+=gw+gap;gi++;
+        }
         let rx = 340, idx = 0;
         while (rx < CITY_LEN - 460) {
-            let rw = 135;
-            let ry = (idx % 2 === 0) ? 265 : 225;
-            cityTerrain.push({ x:rx, y:ry, w:rw, isRoof:true });
-            rx += (idx % 6 === 5) ? 480 : 295; idx++;
+            let rw = 120 + (idx%2)*35;
+            let ry = [278,238,298,258][idx%4];
+            cityTerrain.push({ x:rx, y:ry, w:rw, isRoof:true,rubble:true });
+            rx += (idx % 6 === 5) ? 490 : 330; idx++;
         }
         for (let x = 640, gi = 0; x < CITY_LEN - 480; x += 540, gi++) {
             if (!safeCity(x)) cityObjs.push({
@@ -4416,34 +4661,33 @@ function buildCityStage(stageId) {
             if (!safeCity(x)) cityObjs.push({type:'bot', x, patrolMin:x-115, patrolMax:x+115, dir:-1, speed:3.0*d.enemySpeed, _baseSpeed:3.0, w:28, h:36, y:314});
         }
     } else {
-        // 3.3 Guardian Tower: multi-zone neon climb -> checkpoint -> Cyber Guardian boss
-        let rx = 300, idx = 0;
-        while (rx < st.checkpointX - 520) {
-            let rw = 105 + (idx % 3) * 15;
-            let ry = [280, 240, 295, 255, 220][idx % 5];
-            cityTerrain.push({ x:rx, y:ry, w:rw, isRoof:true });
-            rx += (idx % 7 === 6) ? 460 : (rw + 135); idx++;
-        }
-        // Arena platforms for Cyber Guardian fight
-        cityTerrain.push({ x:CITY_BOSS_X + 120, y:260, w:105, isRoof:true });
-        cityTerrain.push({ x:CITY_BOSS_X + 620, y:260, w:105, isRoof:true });
+        // 3.3 Guardian Tower: a low street approach enters one damaged tower and climbs five floors.
+        cityTerrain=[
+            {x:0,y:350,w:CITY_TOWER_ENTRY_X+120,isGround:true},
+            {x:15480,y:320,w:300,isRoof:true,towerFloor:1},
+            {x:15720,y:285,w:300,isRoof:true,towerFloor:2},
+            {x:15960,y:250,w:300,isRoof:true,towerFloor:3},
+            {x:16200,y:215,w:300,isRoof:true,towerFloor:4},
+            {x:16440,y:CITY_ROOF_Y,w:390,isRoof:true,towerFloor:5},
+            {x:16780,y:CITY_ROOF_Y,w:CITY_LEN-16740,isRoof:true,towerRoof:true}
+        ];
 
-        for (let x = 440, i = 0; x < st.checkpointX - 480; x += 580, i++) {
+        for (let x = 440, i = 0; x < CITY_TOWER_ENTRY_X-500; x += 580, i++) {
             if (!safeCity(x)) {
                 let sp = Math.min(3.8, 2.5 + (x / st.checkpointX) * 1.3);
                 cityObjs.push({type:'drone', x, y:180 + (i%3)*8, patrolMin:x-135, patrolMax:x+145, dir:(i%2?-1:1), speed:sp*d.enemySpeed, _baseSpeed:sp, w:36, h:18});
             }
         }
-        for (let x = 660, i = 0; x < st.checkpointX - 480; x += 620, i++) {
+        for (let x = 660, i = 0; x < CITY_TOWER_ENTRY_X-500; x += 620, i++) {
             if (!safeCity(x)) {
                 let sp = Math.min(3.8, 2.5 + (x / st.checkpointX) * 1.3);
                 cityObjs.push({type:'bot', x, patrolMin:x-115, patrolMax:x+125, dir:(i%2?1:-1), speed:sp*d.enemySpeed, _baseSpeed:sp, w:28, h:36, y:314});
             }
         }
-        for (let x = 540; x < st.checkpointX - 480; x += 760) {
+        for (let x = 540; x < CITY_TOWER_ENTRY_X-500; x += 760) {
             if (!safeCity(x)) cityObjs.push({type:'barrier', x, y:330, w:20, h:20});
         }
-        for (let x = 880; x < st.checkpointX - 520; x += 960) {
+        for (let x = 880; x < CITY_TOWER_ENTRY_X-520; x += 960) {
             if (!safeCity(x)) cityObjs.push({type:'turret', x, y:314, w:24, h:36, fireTimer:Math.floor(x%120), fireInterval:120, laser:null, laserLife:0, dir:1});
         }
     }
@@ -4451,14 +4695,14 @@ function buildCityStage(stageId) {
     // Reset Cyber Guardian boss
     cityBoss.active = false; cityBoss.defeated = false;
     cityBoss.hp = d.bossHp + 2; cityBoss.maxHp = d.bossHp + 2;
-    cityBoss.x = CITY_BOSS_X + 150; cityBoss.dir = 1; cityBoss.phase = 1;
+    cityBoss.x = CITY_BOSS_X + 150; cityBoss.y = stageId===9?CITY_ROOF_Y-cityBoss.h:320-cityBoss.h; cityBoss.dir = 1; cityBoss.phase = 1;
     cityBoss.patrolMin = CITY_BOSS_X + 40; cityBoss.patrolMax = CITY_BOSS_X + 680;
     cityBoss.laserTimer = 0; cityBoss.laser = null; cityBoss.spawnTimer = 0;
     cityBoss.miniDrones = []; cityBoss.isHit = false; cityBoss.hitFlash = 0; cityBoss.hitTimer = 0;
 
-    resetCheckpoint(CITY_LEN, ()=>350, st.checkpointX);
-    placeLevelCoins(200, (stageId === 9 ? st.checkpointX - 240 : CITY_LEN - 260), ()=>315, stageId === 9 ? 110 : 138);
-    placePowerUps(500, (stageId === 9 ? st.checkpointX - 480 : CITY_LEN - 500), ()=>315, stageId === 9 ? 8 : 10);
+    resetCheckpoint(CITY_LEN, x=>cityGroundAt(x,stageId), st.checkpointX);
+    placeLevelCoins(200, (stageId === 9 ? st.checkpointX - 240 : CITY_LEN - 260), x=>cityGroundAt(x,stageId), stageId === 9 ? 110 : 138);
+    placePowerUps(500, (stageId === 9 ? st.checkpointX - 480 : CITY_LEN - 500), x=>cityGroundAt(x,stageId), stageId === 9 ? 8 : 10);
 }
 
 // ─── CYBER GUARDIAN BOSS (Stage 3.3 Guardian Tower) ──────────
@@ -4474,7 +4718,8 @@ let cityBoss={
 
 function activateCityBoss() {
     if (currentLevel !== 9) return;
-    if (!cityBoss.active&&!cityBoss.defeated&&lynx.x>CITY_BOSS_X-120) {
+    const onRooftop=lynx.y+lynx.height<=CITY_ROOF_Y+14;
+    if (!cityBoss.active&&!cityBoss.defeated&&lynx.x>CITY_BOSS_X-120&&onRooftop) {
         let d=D();
         cityBoss.active=true;
         cityBoss.hp=d.bossHp+2; cityBoss.maxHp=d.bossHp+2;
@@ -4489,7 +4734,7 @@ function updateCityBoss(nAlpha) {
 
     // Move
     let spd=cityBoss.speed*(cityBoss.phase===2?1.5:1);
-    cityBoss.x+=spd*cityBoss.dir; cityBoss.y=320-cityBoss.h;
+    cityBoss.x+=spd*cityBoss.dir; cityBoss.y=currentLevel===9?CITY_ROOF_Y-cityBoss.h:320-cityBoss.h;
     if (cityBoss.x>cityBoss.patrolMax) cityBoss.dir=-1;
     if (cityBoss.x<cityBoss.patrolMin) cityBoss.dir=1;
 
@@ -4638,6 +4883,99 @@ function drawCyberGuardian(nAlpha) {
     ctx.restore();
 }
 
+function drawRuinedCityBackdrop() {
+    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#26313B");sky.addColorStop(.56,"#3A4247");sky.addColorStop(1,"#6A4A3E");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    const glow=ctx.createRadialGradient(W*.72,270,8,W*.72,270,300);glow.addColorStop(0,"rgba(255,108,54,.28)");glow.addColorStop(1,"rgba(255,108,54,0)");
+    ctx.fillStyle=glow;ctx.fillRect(0,100,W,260);
+    for(let i=0;i<7;i++){
+        const x=((i*173-cameraX*.09)%(W+180)+W+180)%(W+180)-90;
+        ctx.fillStyle="rgba(31,38,43,.2)";ctx.beginPath();ctx.ellipse(x,112+(i%3)*12,42+i%3*12,9,0,0,Math.PI*2);ctx.fill();
+    }
+    // Broken, visibly leaning blocks replace the intact magenta/cyan skyline.
+    for(let i=-1;i<10;i++){
+        const x=i*112-(cameraX*.22%112),h=104+((i*47+800)%115),top=330-h;
+        ctx.fillStyle=i%2?"#30383C":"#374044";
+        ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x,top+12);ctx.lineTo(x+23,top+4);ctx.lineTo(x+42,top+19);ctx.lineTo(x+63,top-8);ctx.lineTo(x+83,top+9);ctx.lineTo(x+110,top+3);ctx.lineTo(x+112,350);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#252B2E";ctx.fillRect(x+9,top+34,17,25);ctx.fillRect(x+47,top+54,19,28);ctx.fillRect(x+82,top+28,16,20);
+        if(i%3===0){ctx.fillStyle="rgba(255,117,64,.72)";ctx.fillRect(x+49,top+55,15,4);ctx.fillRect(x+84,top+29,12,4);}
+        ctx.strokeStyle="#687074";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+23,top+8);ctx.lineTo(x+21,top-18);ctx.lineTo(x+31,top-6);ctx.stroke();
+    }
+    // Ruined street haze, dust, and small fire pockets.
+    for(let i=0;i<5;i++){
+        const x=((i*211-cameraX*.36)%(W+140)+W+140)%(W+140)-70;
+        ctx.fillStyle="rgba(191,104,69,.14)";ctx.beginPath();ctx.ellipse(x,310+(i%2)*16,58,18,0,0,Math.PI*2);ctx.fill();
+        if(i%2===0){ctx.fillStyle="#F37C44";ctx.beginPath();ctx.moveTo(x,331);ctx.lineTo(x-5,316);ctx.lineTo(x,321);ctx.lineTo(x+6,309);ctx.lineTo(x+5,331);ctx.fill();}
+    }
+}
+
+function drawTowerApproachBackdrop() {
+    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#192733");sky.addColorStop(.62,"#3C4649");sky.addColorStop(1,"#83513F");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    for(let i=0;i<8;i++){
+        const x=((i*137-cameraX*.24)%(W+160)+W+160)%(W+160)-80,h=66+((i*31)%72);
+        ctx.fillStyle=i%2?"#293236":"#353D40";ctx.fillRect(x,320-h,86,h);
+        for(let w=0;w<3;w++){ctx.fillStyle=(i+w)%3===0?"rgba(255,123,61,.68)":"#1B2428";ctx.fillRect(x+10+w*23,320-h+22+(w%2)*12,10,15);}
+    }
+    const towerX=CITY_TOWER_ENTRY_X-cameraX;
+    if(towerX<W+520&&towerX>-470){
+        ctx.fillStyle="#252D31";
+        ctx.beginPath();ctx.moveTo(towerX,350);ctx.lineTo(towerX,74);ctx.lineTo(towerX+55,52);ctx.lineTo(towerX+82,63);ctx.lineTo(towerX+112,27);ctx.lineTo(towerX+145,53);ctx.lineTo(towerX+180,18);ctx.lineTo(towerX+222,46);ctx.lineTo(towerX+278,32);ctx.lineTo(towerX+330,59);ctx.lineTo(towerX+360,44);ctx.lineTo(towerX+360,350);ctx.closePath();ctx.fill();
+        ctx.strokeStyle="#777B78";ctx.lineWidth=4;ctx.strokeRect(towerX+10,65,342,270);
+        for(let row=0;row<5;row++)for(let col=0;col<5;col++){
+            const wx=towerX+27+col*62,wy=86+row*47;
+            ctx.fillStyle=(row+col)%3===0?"rgba(255,126,61,.9)":"#10191D";ctx.fillRect(wx,wy,28,22);
+            if((row+col)%3===0){ctx.fillStyle="#FFD093";ctx.fillRect(wx+4,wy+4,4,5);}
+        }
+        ctx.fillStyle="rgba(10,13,15,.82)";ctx.fillRect(towerX+84,289,190,38);
+        ctx.fillStyle="#FFB26E";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText("GUARDIAN TOWER",towerX+179,313);ctx.textAlign="left";
+        ctx.fillStyle="#F36D43";ctx.fillRect(towerX+151,329,56,21);ctx.fillStyle="#2A3133";ctx.fillRect(towerX+157,333,44,17);
+    }
+    ctx.fillStyle="#353B3D";ctx.fillRect(0,350,W,H-350);
+    ctx.fillStyle="rgba(246,98,48,.25)";ctx.fillRect(0,341,W,9);
+}
+
+function drawGuardianTowerBackdrop() {
+    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#17212A");sky.addColorStop(.55,"#343C40");sky.addColorStop(1,"#875143");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    for(let i=0;i<9;i++){
+        const x=i*112-(cameraX*.16%112),h=68+((i*43)%92),top=320-h;
+        ctx.fillStyle=i%2?"#262D31":"#30373A";
+        ctx.beginPath();ctx.moveTo(x,320);ctx.lineTo(x,top+15);ctx.lineTo(x+23,top+4);ctx.lineTo(x+44,top+20);ctx.lineTo(x+67,top-12);ctx.lineTo(x+110,top+4);ctx.lineTo(x+112,320);ctx.closePath();ctx.fill();
+        ctx.fillStyle="rgba(255,118,56,.54)";if(i%3===0)ctx.fillRect(x+53,top+32,12,30);
+    }
+    const fireGlow=ctx.createRadialGradient(W*.5,285,0,W*.5,285,340);fireGlow.addColorStop(0,"rgba(244,92,46,.16)");fireGlow.addColorStop(1,"rgba(244,92,46,0)");
+    ctx.fillStyle=fireGlow;ctx.fillRect(0,80,W,H-80);
+    // One continuous concrete shell with broken window openings reveals the burning city.
+    ctx.fillStyle="rgba(69,76,78,.94)";
+    ctx.fillRect(0,0,38,H);ctx.fillRect(W-38,0,38,H);ctx.fillRect(0,0,W,20);
+    ctx.fillRect(38,0,W-76,33);ctx.fillRect(38,335,W-76,45);
+    for(const x of [95,316,537]){
+        ctx.fillStyle="rgba(7,13,19,.2)";ctx.fillRect(x,62,162,116);
+        ctx.fillStyle="rgba(255,119,59,.12)";ctx.fillRect(x+5,67,152,106);
+        for(let b=0;b<5;b++){
+            const bx=x+8+b*30,bh=22+((b*29+x)%58),by=171-bh;
+            ctx.fillStyle=b%2?"rgba(22,31,36,.82)":"rgba(35,37,38,.82)";ctx.fillRect(bx,by,23,bh);
+            if(b%2===0){ctx.fillStyle="rgba(255,134,65,.86)";ctx.fillRect(bx+4,by+12,5,15);ctx.fillRect(bx+14,by+27,4,10);}
+        }
+        ctx.fillStyle="rgba(255,100,50,.2)";ctx.beginPath();ctx.ellipse(x+81,160,70,13,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="#8B8880";ctx.lineWidth=7;ctx.strokeRect(x,62,162,116);
+        ctx.fillStyle="rgba(255,188,109,.62)";ctx.fillRect(x+24,90,6,36);ctx.fillRect(x+100,116,5,44);
+        ctx.strokeStyle="rgba(174,184,184,.78)";ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(x+17,70);ctx.lineTo(x+76,128);ctx.lineTo(x+66,174);ctx.moveTo(x+139,64);ctx.lineTo(x+121,103);ctx.stroke();
+        ctx.fillStyle="#555B5D";ctx.fillRect(x+15,177,11,28);ctx.fillRect(x+136,178,8,22);
+    }
+    for(const x of [47,W-51]){
+        ctx.fillStyle="#292F32";ctx.fillRect(x,22,7,312);
+        ctx.fillStyle="#B55A3B";ctx.fillRect(x-3,96,13,4);
+        ctx.fillStyle="#C5C2B7";ctx.fillRect(x-7,228,20,4);
+    }
+    ctx.fillStyle="rgba(9,12,14,.65)";ctx.fillRect(49,40,176,24);
+    ctx.fillStyle="#F0B278";ctx.font="bold 12px Arial";ctx.fillText("TOWER ASCENT → ROOFTOP",58,56);
+    ctx.fillStyle="rgba(9,12,14,.68)";ctx.fillRect(W-220,40,150,24);
+    ctx.fillStyle="#FF9562";ctx.font="bold 11px Arial";ctx.fillText("CITY FIRE OUTSIDE",W-211,56);
+}
+
 let cityNeonPulse=0;
 
 function updateDrawCity(){
@@ -4646,44 +4984,68 @@ function updateDrawCity(){
     let nAlpha=0.55+Math.sin(cityNeonPulse)*0.45;
     ctx.save(); ctx.translate(lynx.shakeX,lynx.shakeY);
     lynx.shakeX*=0.8; lynx.shakeY*=0.8;
-    let sky=ctx.createLinearGradient(0,0,0,H);
-    if (currentLevel === 8) {
-        sky.addColorStop(0,"#040D1C");sky.addColorStop(0.6,"#091B33");sky.addColorStop(1,"#110B2B");
-    } else if (currentLevel === 9) {
-        sky.addColorStop(0,"#090318");sky.addColorStop(0.6,"#16072D");sky.addColorStop(1,"#260728");
-    } else {
-        sky.addColorStop(0,"#050518");sky.addColorStop(0.6,"#0D0D2B");sky.addColorStop(1,"#1A0A2E");
+    if(currentLevel===7){
+        let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#050518");sky.addColorStop(.6,"#0D0D2B");sky.addColorStop(1,"#1A0A2E");
+        ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+        for(let i=0;i<80;i++){
+            let sx2=((42*37+i*173)%W),sy2=((42*19+i*97)%130)+3;
+            let br=.3+Math.sin(frameCount*.04+i*1.3)*.7,sz=i%7===0?2.5:i%3===0?1.5:1;
+            ctx.globalAlpha=Math.max(0,br);ctx.fillStyle=i%5===0?"#AADDFF":i%4===0?"#FFCCFF":"white";ctx.fillRect(sx2,sy2,sz,sz);
+        }
+        ctx.globalAlpha=1;
+        let moonX=120-cameraX*.015;
+        ctx.shadowColor="#AA88FF";ctx.shadowBlur=20;ctx.fillStyle="#EEE8FF";ctx.beginPath();ctx.arc(moonX,38,18,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#0D0D2B";ctx.beginPath();ctx.arc(moonX+7,35,14,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+        drawClouds(CITY_LEN);drawCitySilhouette(.2,"rgba(20,10,50,.9)",80);drawCitySilhouette(.45,"rgba(15,5,40,.95)",60);
+        HSLRouteScenery.draw(ctx,getStage(currentLevel),cameraX,frameCount);
+    }else if(currentLevel===8){
+        drawRuinedCityBackdrop();
+    }else{
+        drawAnimCityGround(nAlpha);
+        if(lynx.x<CITY_TOWER_ENTRY_X)drawTowerApproachBackdrop();
+        else drawGuardianTowerBackdrop();
     }
-    ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
-    for(let i=0;i<80;i++){
-        let sx2=((42*37+i*173)%W);
-        let sy2=((42*19+i*97)%130)+3;
-        let br=0.3+Math.sin(frameCount*0.04+i*1.3)*0.7;
-        let sz=i%7===0?2.5:i%3===0?1.5:1;
-        ctx.globalAlpha=Math.max(0,br);
-        ctx.fillStyle=i%5===0?"#AADDFF":i%4===0?"#FFCCFF":"white";
-        ctx.fillRect(sx2,sy2,sz,sz);
-    }
-    ctx.globalAlpha=1;
-    let moonX=120-cameraX*0.015, moonY=38;
-    ctx.shadowColor="#AA88FF";ctx.shadowBlur=20;
-    ctx.fillStyle="#EEE8FF";ctx.beginPath();ctx.arc(moonX,moonY,18,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#0D0D2B";ctx.beginPath();ctx.arc(moonX+7,moonY-3,14,0,Math.PI*2);ctx.fill();
-    ctx.shadowBlur=0;
-    drawClouds(CITY_LEN);
-    drawCitySilhouette(0.2,"rgba(20,10,50,0.9)",80); drawCitySilhouette(0.45,"rgba(15,5,40,0.95)",60);
-    HSLRouteScenery.draw(ctx, getStage(currentLevel), cameraX, frameCount);
-    drawAnimCityGround(nAlpha);
+    if(currentLevel!==9)drawAnimCityGround(nAlpha);
     for(let t of cityTerrain){
-        if(!t.isRoof)continue;
         let sx2=t.x-cameraX; if(sx2>W+100||sx2+t.w<-100)continue;
-        ctx.fillStyle="#2A1A4A";ctx.fillRect(sx2,t.y,t.w,12);
-        ctx.strokeStyle=`rgba(255,0,255,${nAlpha})`;ctx.lineWidth=2;
-        ctx.beginPath();ctx.moveTo(sx2,t.y);ctx.lineTo(sx2+t.w,t.y);ctx.stroke();
+        if(currentLevel===8){
+            if(t.isGround){
+                ctx.fillStyle="#4B5255";ctx.fillRect(sx2,t.y,t.w,14);
+                ctx.fillStyle="#282E32";ctx.fillRect(sx2,t.y+14,t.w,H-t.y-14);
+                ctx.fillStyle="#92928B";ctx.fillRect(sx2,t.y,t.w,3);
+                for(let r=0;r<Math.floor(t.w/66);r++){
+                    const rx=sx2+24+r*66+(r%2)*9;
+                    ctx.fillStyle=r%2?"#596063":"#363D41";ctx.beginPath();ctx.moveTo(rx,t.y);ctx.lineTo(rx+18,t.y-7);ctx.lineTo(rx+37,t.y);ctx.lineTo(rx+30,t.y+7);ctx.lineTo(rx+4,t.y+8);ctx.fill();
+                    ctx.strokeStyle="#202629";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(rx+38,t.y+5);ctx.lineTo(rx+48,t.y+14);ctx.stroke();
+                }
+            }else if(t.rubble){
+                ctx.fillStyle="#545A5C";ctx.fillRect(sx2,t.y+3,t.w,14);
+                ctx.fillStyle="#747774";ctx.beginPath();ctx.moveTo(sx2,t.y+4);ctx.lineTo(sx2+16,t.y-4);ctx.lineTo(sx2+34,t.y+2);ctx.lineTo(sx2+52,t.y-5);ctx.lineTo(sx2+68,t.y+3);ctx.lineTo(sx2+t.w,t.y+3);ctx.lineTo(sx2+t.w,t.y+11);ctx.lineTo(sx2,t.y+11);ctx.fill();
+                ctx.strokeStyle="#A56B50";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx2+22,t.y+3);ctx.lineTo(sx2+38,t.y-10);ctx.moveTo(sx2+t.w-28,t.y+4);ctx.lineTo(sx2+t.w-15,t.y-9);ctx.stroke();
+            }
+        }else if(currentLevel===9){
+            if(t.isRoof){
+                ctx.fillStyle="#51585A";ctx.fillRect(sx2,t.y,t.w,15);
+                ctx.fillStyle="#9A9A8F";ctx.fillRect(sx2,t.y,t.w,3);
+                ctx.fillStyle="#343A3D";ctx.fillRect(sx2,t.y+15,t.w,5);
+                for(let b=0;b<Math.floor(t.w/82);b++){
+                    const bx=sx2+20+b*82;
+                    ctx.strokeStyle="#242A2D";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(bx,t.y+4);ctx.lineTo(bx+11,t.y+10);ctx.lineTo(bx+21,t.y+5);ctx.stroke();
+                    if(t.towerFloor){ctx.fillStyle="#F4B27D";ctx.font="bold 9px Arial";ctx.fillText(`↑ FLOOR ${t.towerFloor+1}`,bx+4,t.y-8);}
+                }
+                ctx.strokeStyle="#A86A4D";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx2+8,t.y+15);ctx.lineTo(sx2+25,t.y+24);ctx.lineTo(sx2+55,t.y+24);ctx.stroke();
+            }else if(t.isGround){
+                ctx.fillStyle="#464D50";ctx.fillRect(sx2,t.y,t.w,16);ctx.fillStyle="#A0A09A";ctx.fillRect(sx2,t.y,t.w,3);
+            }
+        }else if(t.isRoof){
+            ctx.fillStyle="#2A1A4A";ctx.fillRect(sx2,t.y,t.w,12);
+            ctx.strokeStyle=`rgba(255,0,255,${nAlpha})`;ctx.lineWidth=2;
+            ctx.beginPath();ctx.moveTo(sx2,t.y);ctx.lineTo(sx2+t.w,t.y);ctx.stroke();
+        }
     }
     let exitLocked = (currentLevel === 9 && !cityBoss.defeated);
-    drawNeonFlag(CITY_LEN-150,260,nAlpha,getStage(Math.min(STAGES.length,currentLevel+1)).code);
-    if (exitLocked) drawLockedGate(CITY_LOCK_X, "DEFEAT GUARDIAN");
+    drawNeonFlag(CITY_LEN-150,currentLevel===9?CITY_ROOF_Y-86:260,nAlpha,getStage(Math.min(STAGES.length,currentLevel+1)).code);
+    if (exitLocked) drawLockedGate(CITY_LOCK_X, "DEFEAT GUARDIAN", currentLevel===9?CITY_ROOF_Y-100:undefined, currentLevel===9?100:undefined);
     drawCheckpoint();
     drawProgressBar(lynx.x,CITY_LEN);
 
@@ -4695,13 +5057,12 @@ function updateDrawCity(){
     if (exitLocked && lynx.x > CITY_LOCK_X - lynx.width) lynx.x = CITY_LOCK_X - lynx.width;
     let isGrounded=false;
     for(let t of cityTerrain){
-        if(!t.isRoof)continue;
+        if(!t.isRoof&&!t.isGround)continue;
         if(lynx.x+lynx.width>t.x&&lynx.x<t.x+t.w){
             let top=t.y-lynx.height;
             if(lynx.y+lynx.height>=t.y&&lynx.y+lynx.height<=t.y+20&&lynx.dy>=0){lynx.y=top;lynx.dy=0;isGrounded=true;}
         }
     }
-    if(!isGrounded){if(lynx.y>=350-lynx.height){lynx.y=350-lynx.height;lynx.dy=0;isGrounded=true;}}
     if(lynx.y>H+60){lynx.hp=0;gameState="gameover";}
     updateJumpMechanics(isGrounded);
     updateCamera(CITY_LEN, prevX);
@@ -6711,6 +7072,8 @@ function respawnAtCheckpoint(){
         lynx.y = lynx.ground;
     } else if (st.world === 2) {
         lynx.y = groundAt(checkpoint.x + lynx.width / 2) - lynx.height;
+    } else if (st.world === 3) {
+        lynx.y = cityGroundAt(checkpoint.x + lynx.width / 2, currentLevel) - lynx.height;
     } else {
         lynx.y = 350 - lynx.height;
     }
@@ -6735,8 +7098,14 @@ function respawnAtCheckpoint(){
         desertObjs = desertObjs.filter(o => Math.abs(o.x-checkpoint.x) > 220);
     } else if (currentLevel === 5) {
         avalanche.active = true;
+        avalanche.started = true;
+        avalanche.cleared = false;
         avalanche.x = Math.max(-180, checkpoint.x - 360);
+        avalanche.speed = 4.4 * D().enemySpeed;
         avalanche.hitCooldown = 30;
+        avalanche.contactLatched = false;
+        avalanche.hitCueTimer = 0;
+        avalanche.lastDamage = 0;
     } else if (currentLevel === 6) {
         resetEagleBoss();
     } else if (currentLevel === 9) {
