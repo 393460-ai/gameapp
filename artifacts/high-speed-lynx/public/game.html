@@ -694,11 +694,11 @@ function updateTutorial() {
 // ═══════════════════════════════════════════════════════════════
 const STAGES = [
     { id:1,  world:1, worldName:"Desert",         code:"1.1", name:"Dune Run",         len:21000, accent:"#FF8C00", introBg:"#C8963E", music:"desert",   checkpointX:10500 },
-    { id:2,  world:1, worldName:"Desert",         code:"1.2", name:"Crumbling Ruins",  len:23000, accent:"#E67E22", introBg:"#A0622A", music:"desert",   checkpointX:11500 },
-    { id:3,  world:1, worldName:"Desert",         code:"1.3", name:"Scorpion Nest",    len:17400, accent:"#FF4500", introBg:"#8B2500", music:"desert",   checkpointX:15800, bossX:16200, lockX:17220, bossType:"scorpion" },
+    { id:2,  world:1, worldName:"Desert",         code:"1.2", name:"Palmwell Oasis",   len:23000, accent:"#E67E22", introBg:"#A0622A", music:"desert",   checkpointX:11500 },
+    { id:3,  world:1, worldName:"Desert",         code:"1.3", name:"Sandstone Cavern", len:17400, accent:"#FF4500", introBg:"#8B2500", music:"desert",   checkpointX:15800, bossX:16200, lockX:17220, bossType:"scorpion" },
     { id:4,  world:2, worldName:"Mountain",       code:"2.1", name:"Pine Ridge",       len:22000, accent:"#7ECEF4", introBg:"#4A90D9", music:"mountain", checkpointX:11000 },
-    { id:5,  world:2, worldName:"Mountain",       code:"2.2", name:"Avalanche Pass",   len:21000, accent:"#66CCFF", introBg:"#2E6DA4", music:"mountain", checkpointX:10500, hasAvalanche:true },
-    { id:6,  world:2, worldName:"Mountain",       code:"2.3", name:"Eagle's Peak",     len:17400, accent:"#A8D5F0", introBg:"#1E4D7B", music:"mountain", checkpointX:15800, bossX:16200, lockX:17220, bossType:"eagle" },
+    { id:5,  world:2, worldName:"Mountain",       code:"2.2", name:"Snowline Summit", len:21000, accent:"#66CCFF", introBg:"#2E6DA4", music:"mountain", checkpointX:10500, hasAvalanche:true },
+    { id:6,  world:2, worldName:"Mountain",       code:"2.3", name:"Giantwood Eyrie",  len:17400, accent:"#A8D5F0", introBg:"#1E4D7B", music:"mountain", checkpointX:15800, bossX:16200, lockX:17220, bossType:"eagle" },
     { id:7,  world:3, worldName:"Neon City",      code:"3.1", name:"Rooftop Rush",     len:23000, accent:"#FF00FF", introBg:"#1A0A2E", music:"city",     checkpointX:11500 },
     { id:8,  world:3, worldName:"Neon City",      code:"3.2", name:"Laser District",   len:24000, accent:"#00FFFF", introBg:"#120624", music:"city",     checkpointX:12000 },
     { id:9,  world:3, worldName:"Neon City",      code:"3.3", name:"Guardian Tower",   len:18600, accent:"#FF00AA", introBg:"#0D041E", music:"city",     checkpointX:17000, bossX:17400, lockX:18420, bossType:"cyber" },
@@ -1064,6 +1064,11 @@ function makeWeatherParticle(type, randomY) {
         vx: (Math.random()-0.5)*0.8, vy: 0.6+Math.random()*1.2,
         size: 2+Math.random()*3, alpha: 0.5+Math.random()*0.5
     };
+    if (type === 'leaf') return {
+        type, x: Math.random()*W, y: randomY ? Math.random()*H : -5,
+        vx: -0.7+Math.random()*1.4, vy: 0.45+Math.random()*0.8,
+        size: 3+Math.random()*3, alpha: 0.35+Math.random()*0.4, spin:Math.random()*Math.PI*2
+    };
     if (type === 'rain') return {
         type, x: Math.random()*W, y: randomY ? Math.random()*H : -10,
         vx: -1, vy: 8+Math.random()*5,
@@ -1085,6 +1090,12 @@ function updateDrawWeather(type) {
         } else if (type === 'snow') {
             ctx.fillStyle = "white";
             ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fill();
+        } else if (type === 'leaf') {
+            ctx.save();ctx.translate(p.x,p.y);ctx.rotate((p.spin||0)+frameCount*.015);
+            ctx.fillStyle=p.size>4?"#B68B45":"#79924D";
+            ctx.beginPath();ctx.ellipse(0,0,p.size*1.7,p.size*.7,.35,0,Math.PI*2);ctx.fill();
+            ctx.strokeStyle="rgba(237,214,145,.7)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-p.size,0);ctx.lineTo(p.size,0);ctx.stroke();
+            ctx.restore();
         } else if (type === 'rain') {
             ctx.strokeStyle = "#88BBFF";
             ctx.lineWidth = 1;
@@ -1741,7 +1752,7 @@ let cutsceneState = {
 
 function getWorldCutsceneMeta(fromWorld, toWorld) {
     if (fromWorld === 1 && toWorld === 2) return { id:"1-2", title:"DUNES TO FOOTHILLS", subtitle:"Speed leaves the Sunbaked Desert for the Alpine Peaks" };
-    if (fromWorld === 2 && toWorld === 3) return { id:"2-3", title:"RIDGE TO SKYLINE", subtitle:"Speed descends from Eagle's Peak toward Neon City" };
+    if (fromWorld === 2 && toWorld === 3) return { id:"2-3", title:"FOREST TO SKYLINE", subtitle:"Speed leaves the Giantwood forest for Neon City" };
     if (fromWorld === 3 && toWorld === 4) return { id:"3-4", title:"NEON TO ASH", subtitle:"Speed crosses the City Border into the Volcanic Approach" };
     return { id:"4-5", title:"EMBER TO NIGHTFALL", subtitle:"Speed emerges from the Lava Caves into Nightfall City" };
 }
@@ -2093,8 +2104,25 @@ function drawIntro() {
 //  ANIMATED GROUND TILES
 // ═══════════════════════════════════════════════════════════════
 function drawAnimDesertGround() {
-    ctx.fillStyle="#C8963E"; ctx.fillRect(0,lynx.ground+lynx.height,W,H-(lynx.ground+lynx.height));
-    ctx.fillStyle="#DEB060"; ctx.fillRect(0,lynx.ground+lynx.height,W,8);
+    if (currentLevel === 3) {
+        ctx.fillStyle="#3B2B28"; ctx.fillRect(0,lynx.ground+lynx.height,W,H-(lynx.ground+lynx.height));
+        ctx.fillStyle="#8E644C"; ctx.fillRect(0,lynx.ground+lynx.height,W,8);
+        ctx.fillStyle="rgba(255,173,88,.14)";
+        for(let i=0;i<5;i++)ctx.fillRect((i*187-frameCount*.35)%W,lynx.ground+lynx.height+12+i%2*5,48,2);
+        return;
+    }
+    ctx.fillStyle=currentLevel===2?"#A67845":"#C8963E";
+    ctx.fillRect(0,lynx.ground+lynx.height,W,H-(lynx.ground+lynx.height));
+    ctx.fillStyle=currentLevel===2?"#D4B078":"#DEB060";
+    ctx.fillRect(0,lynx.ground+lynx.height,W,8);
+    if(currentLevel===2){
+        for(let i=0;i<12;i++){
+            let sx=((i*97-cameraX*.38)%W+W)%W;
+            ctx.fillStyle="rgba(237,213,162,.34)";
+            ctx.fillRect(sx,lynx.ground+lynx.height+18+(i%3)*8,34+(i%4)*7,2);
+        }
+        return;
+    }
     // Heat shimmer bands
     for (let b=0;b<3;b++) {
         let yy=lynx.ground+lynx.height+6+b*4;
@@ -2109,6 +2137,40 @@ function drawAnimMtnGround(terrain) {
     for (let t of terrain) {
         let sx=t.x-cameraX;
         if (sx>W+100||sx+t.w<-100) continue;
+        if (currentLevel === 5) {
+            ctx.fillStyle="#657D8D";ctx.fillRect(sx,t.y,t.w,14);
+            ctx.fillStyle="#43596B";ctx.fillRect(sx,t.y+14,t.w,H-t.y);
+            ctx.fillStyle="#EAF7FF";ctx.beginPath();ctx.moveTo(sx,t.y+7);ctx.lineTo(sx+Math.min(35,t.w*.12),t.y);
+            ctx.lineTo(sx+t.w*.68,t.y);ctx.lineTo(sx+t.w*.74,t.y+4);ctx.lineTo(sx+t.w,t.y+2);
+            ctx.lineTo(sx+t.w,t.y+14);ctx.lineTo(sx,t.y+14);ctx.closePath();ctx.fill();
+            ctx.fillStyle="rgba(182,224,243,.72)";ctx.fillRect(sx,t.y+14,t.w,3);
+            for(let k=1;k<Math.floor(t.w/120);k++){
+                const cx=sx+k*120+(frameCount%2);
+                ctx.strokeStyle="rgba(218,242,255,.24)";ctx.lineWidth=2;
+                ctx.beginPath();ctx.moveTo(cx,t.y+20);ctx.lineTo(cx-14,t.y+38);ctx.lineTo(cx+5,t.y+51);ctx.stroke();
+            }
+            continue;
+        }
+        if (currentLevel === 6) {
+            const inNest=t.x>=15400;
+            ctx.fillStyle=inNest?"#4A2C21":"#3B3027";ctx.fillRect(sx,t.y,t.w,14);
+            ctx.fillStyle=inNest?"#6E4028":"#50402D";ctx.fillRect(sx,t.y+14,t.w,H-t.y);
+            ctx.fillStyle=inNest?"#C08A52":"#7F9A58";
+            ctx.fillRect(sx,t.y,t.w,5);
+            if(!inNest){
+                for(let b=0;b<Math.floor(t.w/12);b++){
+                    const bx=sx+b*12+5,sway=Math.sin(frameCount*.045+bx*.05)*2;
+                    ctx.strokeStyle=b%3===0?"#8EB46A":"#5F8249";ctx.lineWidth=2;
+                    ctx.beginPath();ctx.moveTo(bx,t.y+3);ctx.lineTo(bx+sway,t.y-3-(b%2)*3);ctx.stroke();
+                }
+                ctx.strokeStyle="rgba(181,142,91,.5)";ctx.lineWidth=3;
+                for(let r=0;r<4;r++){ctx.beginPath();ctx.moveTo(sx+r*45,t.y+12);ctx.quadraticCurveTo(sx+r*45+18,t.y+27,sx+r*45+31,t.y+48);ctx.stroke();}
+            }else{
+                ctx.strokeStyle="#D9AA6F";ctx.lineWidth=3;
+                for(let x=sx+10;x<sx+t.w;x+=21){ctx.beginPath();ctx.moveTo(x,t.y+4);ctx.lineTo(x+10,t.y+13);ctx.stroke();}
+            }
+            continue;
+        }
         ctx.fillStyle="#4E7A30"; ctx.fillRect(sx,t.y,t.w,14);
         ctx.fillStyle="#7A5230"; ctx.fillRect(sx,t.y+14,t.w,H-t.y);
         // Swaying grass
@@ -2120,6 +2182,126 @@ function drawAnimMtnGround(terrain) {
             ctx.beginPath(); ctx.moveTo(bx,t.y); ctx.quadraticCurveTo(bx+sway,t.y-5,bx+sway*1.5,t.y-9); ctx.stroke();
         }
         if (t.y<260) { ctx.fillStyle="rgba(255,255,255,0.7)"; ctx.fillRect(sx,t.y,t.w,6); }
+    }
+}
+
+function drawSnowlineBackdrop() {
+    const phase=cameraX*.08;
+    ctx.fillStyle="#D7EFFA";ctx.fillRect(0,0,W,H);
+    const layers=[
+        {base:254,step:260,heights:[136,178,151,207,164,194],color:"#6689A5",off:phase*.4},
+        {base:292,step:210,heights:[108,142,124,165,116,151],color:"#8EADC0",off:phase*.72},
+        {base:326,step:160,heights:[68,92,74,112,81,105],color:"#B6CCD7",off:phase}
+    ];
+    for(const layer of layers){
+        ctx.fillStyle=layer.color;ctx.beginPath();ctx.moveTo(0,H);
+        for(let i=-2;i<12;i++){
+            const x=i*layer.step-layer.off;
+            const height=layer.heights[((i%layer.heights.length)+layer.heights.length)%layer.heights.length];
+            const peakY=layer.base-height;
+            ctx.lineTo(x,layer.base);ctx.lineTo(x+layer.step*.5,peakY);ctx.lineTo(x+layer.step,layer.base);
+        }
+        ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#F3FBFF";ctx.beginPath();
+        for(let i=-2;i<12;i++){
+            const x=i*layer.step-layer.off;
+            const height=layer.heights[((i%layer.heights.length)+layer.heights.length)%layer.heights.length];
+            const peakY=layer.base-height;
+            const cap=Math.min(42,height*.35);
+            ctx.moveTo(x+layer.step*.31,peakY+cap);ctx.lineTo(x+layer.step*.5,peakY);ctx.lineTo(x+layer.step*.69,peakY+cap);
+            ctx.lineTo(x+layer.step*.58,peakY+cap*.72);ctx.lineTo(x+layer.step*.5,peakY+cap*1.22);ctx.lineTo(x+layer.step*.42,peakY+cap*.72);
+        }
+        ctx.fill();
+    }
+    // The route sits above a cloud sea, making the summit feel exposed and high.
+    const haze=ctx.createLinearGradient(0,245,0,350);haze.addColorStop(0,"rgba(229,247,255,0)");haze.addColorStop(1,"rgba(244,251,255,.92)");
+    ctx.fillStyle=haze;ctx.fillRect(0,230,W,135);
+    for(let i=0;i<9;i++){
+        const x=((i*137-cameraX*.22+frameCount*.18)%(W+160)+W+160)%(W+160)-80;
+        ctx.fillStyle="rgba(255,255,255,.48)";ctx.beginPath();ctx.ellipse(x,287+(i%3)*15,72,12,0,0,Math.PI*2);ctx.fill();
+    }
+    for(let i=0;i<9;i++){
+        const x=((i*119-cameraX*.34)%(W+90)+W+90)%(W+90)-45;
+        const y=70+(i*47)%140+Math.sin(frameCount*.08+i)*4;
+        ctx.fillStyle="rgba(255,255,255,.52)";ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+18,y-3);ctx.lineTo(x+50,y+2);ctx.lineTo(x+16,y+5);ctx.closePath();ctx.fill();
+    }
+}
+
+function drawGiantForestBackdrop() {
+    const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#78AFC0");sky.addColorStop(.52,"#B5D4B5");sky.addColorStop(1,"#D4D3A1");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    for(let layer=0;layer<3;layer++){
+        const spacing=[178,232,310][layer],parallax=[.08,.16,.25][layer];
+        for(let i=-2;i<9;i++){
+            const wx=i*spacing-(cameraX*parallax%spacing),base=323+(i%3)*9;
+            const h=[178,236,305][layer]+((i*37+layer*19)%44);
+            const trunkW=[18,24,34][layer];
+            ctx.fillStyle=["#486852","#355741","#244631"][layer];ctx.fillRect(wx+spacing*.45-trunkW/2,base-h*.42,trunkW,h*.42);
+            ctx.fillStyle=["#58865B","#47734D","#315B3D"][layer];
+            for(let b=0;b<4;b++){
+                const cy=base-h+b*h*.15,rx=spacing*.2+(b%2)*7;
+                ctx.beginPath();ctx.ellipse(wx+spacing*.45,cy,rx,38+b*4,0,0,Math.PI*2);ctx.fill();
+            }
+            ctx.fillStyle="rgba(210,226,151,.22)";ctx.fillRect(wx+spacing*.45-trunkW/2+4,base-h*.40,3,h*.38);
+        }
+    }
+    // Sunlit gaps break up the trunks and keep the forest-floor route readable.
+    for(let i=0;i<5;i++){
+        const x=((i*221-cameraX*.18)%(W+180)+W+180)%(W+180)-90;
+        const beam=ctx.createLinearGradient(x,80,x+74,330);beam.addColorStop(0,"rgba(255,242,184,.13)");beam.addColorStop(1,"rgba(255,242,184,0)");
+        ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(x-18,70);ctx.lineTo(x+22,70);ctx.lineTo(x+116,335);ctx.lineTo(x+18,335);ctx.closePath();ctx.fill();
+    }
+}
+
+function drawGiantNest() {
+    if(currentLevel!==6)return;
+    const sx=15400-cameraX;
+    if(sx>W+800||sx+2100<-800)return;
+    const cx=sx+800;
+    ctx.save();
+    // Deep crown canopy behind the arena.
+    ctx.fillStyle="#1D442F";ctx.beginPath();ctx.ellipse(cx,95,520,155,0,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#2F6842";ctx.beginPath();ctx.ellipse(cx-250,84,210,92,-.15,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(cx+280,90,245,112,.12,0,Math.PI*2);ctx.fill();
+    // The woven bowl frames the entire boss arena while leaving the floor and attack tells visible.
+    ctx.fillStyle="#51311F";ctx.beginPath();ctx.moveTo(sx+10,81);ctx.quadraticCurveTo(cx,328,sx+1600,78);
+    ctx.lineTo(sx+1510,210);ctx.quadraticCurveTo(cx,310,sx+105,210);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#A96D3D";ctx.lineWidth=12;
+    for(let i=0;i<11;i++){
+        const y=98+i*11;ctx.beginPath();ctx.moveTo(sx+40+i*4,y);ctx.quadraticCurveTo(cx,y+145,sx+1570-i*4,y-2);ctx.stroke();
+    }
+    ctx.strokeStyle="#D09456";ctx.lineWidth=3;
+    for(let i=0;i<20;i++){
+        const x=sx+70+i*78;ctx.beginPath();ctx.moveTo(x,108);ctx.quadraticCurveTo(x+((i%2)?28:-25),166,x+((i%2)?-12:20),216);ctx.stroke();
+    }
+    ctx.strokeStyle="#6D472D";ctx.lineWidth=4;
+    for(let i=0;i<15;i++){
+        const x=sx+110+i*102;
+        ctx.beginPath();ctx.moveTo(x,106);ctx.quadraticCurveTo(x+34,166,x+78,214);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(x+72,214);ctx.quadraticCurveTo(x+36,162,x-8,110);ctx.stroke();
+    }
+    ctx.strokeStyle="#3A2419";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(sx+10,82);ctx.quadraticCurveTo(cx,200,sx+1600,80);ctx.stroke();
+    for(let i=0;i<7;i++){
+        const fx=sx+175+i*205,fy=145+(i%3)*18;
+        ctx.fillStyle=["#B5C8C7","#E5C981","#AFC0D7"][i%3];ctx.beginPath();ctx.ellipse(fx,fy,21,6,(i%2?-.4:.3),0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+}
+
+function drawMountainPlatforms() {
+    if(currentLevel!==6)return;
+    for(const p of mtnPlatforms){
+        const sx=p.x-cameraX;if(sx>W+70||sx+p.w<-70)continue;
+        // A thick branch with bark underside, leafy tips, and a mossy top is both scenery and a real ledge.
+        ctx.strokeStyle="#35281C";ctx.lineWidth=18;ctx.lineCap="round";
+        ctx.beginPath();ctx.moveTo(sx+2,p.y+9);ctx.quadraticCurveTo(sx+p.w*.48,p.y+14,sx+p.w-2,p.y+8);ctx.stroke();
+        ctx.strokeStyle="#785235";ctx.lineWidth=12;ctx.beginPath();ctx.moveTo(sx+4,p.y+5);ctx.quadraticCurveTo(sx+p.w*.48,p.y+9,sx+p.w-4,p.y+4);ctx.stroke();
+        ctx.strokeStyle="#9B744A";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+24,p.y+11);ctx.quadraticCurveTo(sx+54,p.y+23,sx+88,p.y+13);ctx.stroke();
+        ctx.fillStyle="#769557";ctx.fillRect(sx+8,p.y-1,p.w-16,4);
+        for(const leafX of [sx+26,sx+p.w-35]){
+            ctx.fillStyle="#47734B";ctx.beginPath();ctx.ellipse(leafX,p.y-8,21,8,-.3,0,Math.PI*2);ctx.fill();
+            ctx.fillStyle="#92B36B";ctx.beginPath();ctx.ellipse(leafX+8,p.y-11,12,5,.2,0,Math.PI*2);ctx.fill();
+        }
     }
 }
 
@@ -2264,13 +2446,17 @@ function drawClouds(levelLen) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  ██  WORLD 1 — DESERT (1.1 Dune Run, 1.2 Crumbling Ruins, 1.3 Scorpion Nest)
+//  ██  WORLD 1 — DESERT (1.1 Dune Run, 1.2 Palmwell Oasis, 1.3 Sandstone Cavern)
 // ═══════════════════════════════════════════════════════════════
 const DESERT_GROUND_Y = 380;
 let DESERT_LEN = 21000;
 let desertObjs = [], desertTimer = 0;
 let desertPlatforms = [];
 let desertLandmarks = [];
+let oasisPools = [];
+function oasisPoolAt(x) {
+    return currentLevel === 2 && oasisPools.some(pool => x >= pool.x && x < pool.x + pool.w);
+}
 
 // ─── IDEA #6: GIANT RED SCORPION BOSS (Stage 1.3) ───────────
 const SCORPION_ARENA_X = STAGES[2].bossX;
@@ -2346,7 +2532,7 @@ function populateDesertAuthoredEnemies(stageId) {
     let idx = 0;
     for (let x = startX; x < endX; x += step) {
         let ex = x + ((idx % 3) - 1) * 34;
-        if (!isDesertSafeZone(ex, stageId)) {
+        if (!isDesertSafeZone(ex, stageId) && !(stageId === 2 && oasisPools.some(pool => ex >= pool.x - 90 && ex < pool.x + pool.w + 90))) {
             desertObjs.push(makeDesertEnemy(pool[idx % pool.length], ex, spd, d));
         }
         idx++;
@@ -2416,6 +2602,7 @@ function buildDesertStage(stageId) {
     desertObjs = [];
     desertTimer = 0;
     desertPlatforms = [];
+    oasisPools = [];
     buildDesertLandmarks(stageId);
     resetScorpionBoss();
 
@@ -2479,32 +2666,31 @@ function buildDesertStage(stageId) {
         }
         placePowerUps(1450, DESERT_LEN - 500, ()=>365, 9);
     } else if (stageId === 2) {
-        // 1.2 Crumbling Ruins: Safe lower route + faster upper crumbling ruin chains across 23,000 px
-        let px = 420;
-        let idx = 0;
-        while (px < DESERT_LEN - 520) {
-            let isSpeedStretch = (idx % 9 === 7 || idx % 9 === 8);
-            if (isSpeedStretch) {
-                // Fast ruin straightaway with a single high bonus platform
-                desertPlatforms.push({ x:px + 40, y:286, w:155, h:14, crumble:false });
-                px += 420;
-                idx++;
-                continue;
+        // 1.2 Palmwell Oasis: playable stepping stones cross pools between sandstone banks.
+        oasisPools = [
+            {x:1650,w:560}, {x:4550,w:590}, {x:7700,w:600},
+            {x:12750,w:610}, {x:16050,w:600}, {x:19500,w:620}
+        ];
+        const stoneY = [300, 276, 292, 266, 288];
+        for (const pool of oasisPools) {
+            for (let i = 0; i < 5; i++) {
+                desertPlatforms.push({
+                    x:pool.x + 8 + i * 110, y:stoneY[i], w:96, h:14,
+                    crumble:false, oasisStone:true
+                });
             }
-            let isCrumble = (idx % 2 === 1);
-            let py = (idx % 3 === 0) ? 290 : (idx % 3 === 1) ? 256 : 272;
-            let pw = isCrumble ? 120 : 140;
-            desertPlatforms.push({
-                x:px, y:py, w:pw, h:14,
-                crumble:isCrumble, state:'idle', timer:0
-            });
-            px += pw + 95;
-            idx++;
+        }
+        // Dry-bank terraces add optional routes without replacing the water crossings.
+        for (let x = 420, i = 0; x < DESERT_LEN - 420; x += 1120, i++) {
+            if (oasisPools.some(pool => x + 260 >= pool.x - 140 && x + 260 < pool.x + pool.w + 140)) continue;
+            desertPlatforms.push({x:x + (i % 2) * 90,y:[304,282,292][i%3],w:150,h:14,crumble:i%4===2,state:'idle',timer:0});
         }
         coins = [];
         for (let i = 0; i < desertPlatforms.length; i++) {
             let p = desertPlatforms[i];
-            if (i % 2 === 0) {
+            if (p.oasisStone) {
+                if (i % 2 === 0) coins.push({ x:p.x + p.w/2, y:p.y - 22, type:'gold', collected:false, bobOffset:p.x*0.01 });
+            } else if (i % 2 === 0) {
                 coins.push({ x:p.x + p.w*0.3, y:p.y - 26, type:'chip', collected:false, bobOffset:p.x*0.01 });
                 coins.push({ x:p.x + p.w*0.7, y:p.y - 26, type:'gold', collected:false, bobOffset:p.x*0.02 });
             } else {
@@ -2516,7 +2702,7 @@ function buildDesertStage(stageId) {
         }
         placePowerUps(650, DESERT_LEN - 500, ()=>365, 10);
     } else {
-        // 1.3 Scorpion Nest: multi-zone desert gauntlet -> checkpoint outside arena -> Red Scorpion Boss
+        // 1.3 Sandstone Cavern: desert entrance -> checkpoint -> Red Scorpion Boss inside the cave
         let px = 480, idx = 0;
         while (px < st.checkpointX - 650) {
             let isCrumble = (idx % 3 === 1);
@@ -2846,6 +3032,14 @@ function drawDesertPlatforms() {
         let sx = p.x - cameraX;
         if (sx > W + 100 || sx + p.w < -100) continue;
         let shake = (p.crumble && p.state === 'shaking') ? (Math.sin(frameCount * 1.4) * 3) : 0;
+        if (p.oasisStone) {
+            ctx.fillStyle="#374C4B";
+            ctx.beginPath();ctx.moveTo(sx+4,p.y+5);ctx.lineTo(sx+13,p.y);ctx.lineTo(sx+p.w-12,p.y);ctx.lineTo(sx+p.w-3,p.y+5);ctx.lineTo(sx+p.w,p.y+p.h);ctx.lineTo(sx,p.y+p.h);ctx.closePath();ctx.fill();
+            ctx.fillStyle="#D5C39A";ctx.fillRect(sx+10,p.y,p.w-20,4);
+            ctx.fillStyle="rgba(104,205,205,.55)";ctx.fillRect(sx+18,p.y+5,p.w-36,2);
+            ctx.strokeStyle="#243838";ctx.lineWidth=2;ctx.strokeRect(sx+2,p.y+4,p.w-4,p.h-4);
+            continue;
+        }
         ctx.fillStyle = p.crumble ? "#A05A2C" : "#C48A3F";
         ctx.fillRect(sx + shake, p.y, p.w, p.h);
         ctx.fillStyle = p.crumble ? "#D48B54" : "#E8BE70";
@@ -2862,6 +3056,103 @@ function drawDesertPlatforms() {
             ctx.stroke();
         }
     }
+}
+
+function drawOasisPools() {
+    if (currentLevel !== 2) return;
+    for (const pool of oasisPools) {
+        const sx=pool.x-cameraX;
+        if(sx>W+80||sx+pool.w<-80)continue;
+        const y=lynx.ground+lynx.height-48;
+        ctx.fillStyle="#9A7243";
+        ctx.fillRect(sx-14,lynx.ground+lynx.height-10,14,H-(lynx.ground+lynx.height)+10);
+        ctx.fillRect(sx+pool.w,lynx.ground+lynx.height-10,14,H-(lynx.ground+lynx.height)+10);
+        ctx.fillStyle="#2388A3";
+        ctx.fillRect(sx,y,pool.w,H-y);
+        ctx.fillStyle="#45BDD0";
+        ctx.fillRect(sx,y,pool.w,5);
+        ctx.fillStyle="rgba(196,247,241,.55)";
+        for(let i=0;i<7;i++){
+            const rx=sx+((i*73+frameCount*.45)%(pool.w+24))-12;
+            ctx.fillRect(rx,y+14+(i%3)*9,26+(i%4)*8,2);
+        }
+        ctx.fillStyle="#2D6470";
+        ctx.fillRect(sx-3,y+5,pool.w+6,5);
+        // Reeds and lily leaves mark both sandstone banks without obstructing the jump lane.
+        for(const bankX of [sx-8,sx+pool.w-4]){
+            for(let r=0;r<3;r++){
+                const h=15+(r%2)*8, sway=Math.sin(frameCount*.05+r+bankX)*3;
+                ctx.strokeStyle=r===1?"#4B7B48":"#6E964B";ctx.lineWidth=3;
+                ctx.beginPath();ctx.moveTo(bankX+r*5,y);ctx.quadraticCurveTo(bankX+r*5+sway,y-h*.55,bankX+r*5+sway*1.4,y-h);ctx.stroke();
+            }
+        }
+        ctx.fillStyle="#D0AE72";
+        ctx.fillRect(sx-10,y-5,10,6);ctx.fillRect(sx+pool.w,y-5,10,6);
+    }
+}
+
+function drawOasisPalms() {
+    if(currentLevel!==2)return;
+    const positions=[360,1120,2480,3290,4020,5580,6720,9100,10300,11900,13900,14900,17400,18800,22000];
+    for(let i=0;i<positions.length;i++){
+        const sx=positions[i]-cameraX*.78;
+        if(sx<-90||sx>W+90)continue;
+        const base=lynx.ground+lynx.height+3,h=95+(i%4)*17,lean=(i%2?1:-1)*(12+(i%3)*5);
+        ctx.strokeStyle="#624126";ctx.lineWidth=9;ctx.lineCap="round";
+        ctx.beginPath();ctx.moveTo(sx,base);ctx.bezierCurveTo(sx+lean*.1,base-h*.45,sx+lean,base-h*.78,sx+lean,base-h);ctx.stroke();
+        ctx.strokeStyle="#A67A47";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx-2,base-7);ctx.quadraticCurveTo(sx+lean*.4,base-h*.52,sx+lean-2,base-h+5);ctx.stroke();
+        for(let fr=0;fr<7;fr++){
+            const a=Math.PI+(fr/6)*Math.PI,reach=38+(fr%3)*5;
+            const tipX=sx+lean+Math.cos(a)*reach,tipY=base-h+Math.sin(a)*reach*.52;
+            ctx.strokeStyle=fr%2?"#548245":"#779E4E";ctx.lineWidth=5;
+            ctx.beginPath();ctx.moveTo(sx+lean,base-h);ctx.quadraticCurveTo(sx+lean+Math.cos(a)*22,base-h-6,tipX,tipY);ctx.stroke();
+            ctx.strokeStyle="#A7BB68";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(sx+lean+Math.cos(a)*10,base-h-1);ctx.lineTo(tipX,tipY);ctx.stroke();
+        }
+        ctx.fillStyle="#8B673F";ctx.beginPath();ctx.ellipse(sx+lean,base-h,7,5,0,0,Math.PI*2);ctx.fill();
+    }
+}
+
+function drawSandstoneCavern() {
+    if(currentLevel!==3)return;
+    const enter=520-cameraX;
+    // The mouth remains bright from outside; the playable approach fades into a fully enclosed cave.
+    if(enter>-180&&enter<W+180){
+        ctx.fillStyle="#5B3C30";
+        ctx.beginPath();ctx.moveTo(enter-150,lynx.ground+lynx.height);ctx.lineTo(enter-128,188);
+        ctx.lineTo(enter-78,120);ctx.lineTo(enter-24,91);ctx.lineTo(enter+42,96);
+        ctx.lineTo(enter+112,146);ctx.lineTo(enter+154,lynx.ground+lynx.height);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#211C20";
+        ctx.beginPath();ctx.moveTo(enter-106,lynx.ground+lynx.height);ctx.lineTo(enter-86,192);
+        ctx.lineTo(enter-42,137);ctx.lineTo(enter+2,116);ctx.lineTo(enter+50,122);
+        ctx.lineTo(enter+101,176);ctx.lineTo(enter+123,lynx.ground+lynx.height);ctx.closePath();ctx.fill();
+        ctx.strokeStyle="#C38B5B";ctx.lineWidth=8;ctx.beginPath();
+        ctx.moveTo(enter-121,lynx.ground+lynx.height);ctx.lineTo(enter-92,188);ctx.lineTo(enter-42,122);ctx.lineTo(enter+2,105);ctx.lineTo(enter+55,112);ctx.lineTo(enter+112,170);
+        ctx.stroke();
+        ctx.fillStyle="#E3B178";ctx.fillRect(enter-24,129,27,3);ctx.fillRect(enter+34,135,16,3);
+    }
+    const blend=Math.max(0,Math.min(1,(cameraX-110)/560));
+    if(blend<=0)return;
+    ctx.save();ctx.globalAlpha=blend;
+    const cave=ctx.createLinearGradient(0,0,0,H);
+    cave.addColorStop(0,"#18161D");cave.addColorStop(.58,"#30252A");cave.addColorStop(1,"#4B352B");
+    ctx.fillStyle=cave;ctx.fillRect(0,0,W,lynx.ground+lynx.height);
+    // Layered rock shelves form a continuous ceiling; the stalactites stay above the arena's sightline.
+    ctx.fillStyle="#242026";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);
+    for(let x=W;x>=0;x-=70){const y=54+((Math.floor((x+cameraX*.25)/70)*37)%38);ctx.lineTo(x,y);}
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle="#3C2E2C";
+    for(let i=0;i<12;i++){
+        const sx=((i*93-cameraX*.72)% (W+100)+W+100)%(W+100)-50;
+        const len=40+(i*29)%75;
+        ctx.beginPath();ctx.moveTo(sx-15,48);ctx.lineTo(sx,48+len);ctx.lineTo(sx+15,48);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#695043";ctx.fillRect(sx-2,58,3,Math.max(8,len-18));ctx.fillStyle="#3C2E2C";
+    }
+    for(let i=0;i<6;i++){
+        const sx=((i*161-cameraX*.56)%(W+80)+W+80)%(W+80)-40;
+        ctx.fillStyle="rgba(255,159,82,.13)";ctx.beginPath();ctx.arc(sx,225,38,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#D17B43";ctx.fillRect(sx-3,218,6,14);ctx.fillStyle="#FFD183";ctx.fillRect(sx-1,213,2,7);
+    }
+    ctx.restore();
 }
 
 function drawLockedGate(wx, label) {
@@ -2910,7 +3201,10 @@ function updateDrawDesert() {
     drawDune(0.12, "#E8C97A", 355); drawDune(0.28, "#D4A844", 362);
     HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
     drawDesertLandmarks();
+    drawSandstoneCavern();
+    drawOasisPalms();
     drawAnimDesertGround();
+    drawOasisPools();
     drawDesertPlatforms();
     updateDrawWeather('sand');
 
@@ -2950,7 +3244,12 @@ function updateDrawDesert() {
             }
         }
     }
-    if (!isGrounded && lynx.y >= lynx.ground) {
+    const overOasisWater=oasisPoolAt(lynx.x+lynx.width/2);
+    if (overOasisWater && lynx.y > H + 60) {
+        lynx.hp=0;
+        gameState="gameover";
+    }
+    if (!isGrounded && !overOasisWater && lynx.y >= lynx.ground) {
         lynx.y = lynx.ground;
         lynx.dy = 0;
         isGrounded = true;
@@ -3291,12 +3590,14 @@ function drawDesertObj(o) {
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  ██  WORLD 2 — MOUNTAIN (2.1 Pine Ridge, 2.2 Avalanche Pass, 2.3 Eagle's Peak)
+//  ██  WORLD 2 — MOUNTAIN (2.1 Pine Ridge, 2.2 Snowline Summit, 2.3 Giantwood Eyrie)
 // ═══════════════════════════════════════════════════════════════
 let MTN_LEN = 6200;
 const TW = 18, TH = 80, TR = 38, CS = 3;
+const FOREST_BASE_X = 11200, EYRIE_FLOOR_X = 15400;
 let terrain = [];
 let mtnObjs = [];
+let mtnPlatforms = [];
 let MTN_FLAG_X = 6050;
 
 // ─── 2.2 AVALANCHE CHASE STATE ──────────────────────────────
@@ -3338,11 +3639,18 @@ function resetEagleBoss() {
     eagleBoss.hitByCurrentDash = false;
 }
 
-function groundAt(x) {
+function groundAt(x, includeCanopy=true) {
+    if(currentLevel===6&&includeCanopy){
+        for(let i=mtnPlatforms.length-1;i>=0;i--){
+            const p=mtnPlatforms[i];
+            if(x>=p.x&&x<p.x+p.w)return p.y;
+        }
+    }
     for (let i = terrain.length - 1; i >= 0; i--) {
         let t = terrain[i];
         if (x >= t.x && x < t.x + t.w) return t.y;
     }
+    if(currentLevel===6&&x>=FOREST_BASE_X&&x<EYRIE_FLOOR_X)return H+180;
     return 350;
 }
 
@@ -3353,6 +3661,7 @@ function buildMountainStage(stageId) {
     MTN_FLAG_X = MTN_LEN - 140;
     terrain = [];
     mtnObjs = [];
+    mtnPlatforms = [];
     avalanche = { active:false, x:-220, radius:82, speed:4.4 * d.enemySpeed, hitCooldown:0 };
     resetEagleBoss();
 
@@ -3387,13 +3696,13 @@ function buildMountainStage(stageId) {
             if (!safeMtn(ex)) mtnObjs.push({ type:'eagle', x:ex, y:60, w:32, h:22, baseY:56, state:'circle', vx:1.9, vy:0, dir:1, dead:false });
         }
     } else if (stageId === 5) {
-        // 2.2 Avalanche Pass: multi-zone downhill stepped slope with avalanche chase across 21,000 px
+        // 2.2 Snowline Summit: high exposed ridge shelves keep the existing downhill chase route.
         let cx = 0, idx = 0;
-        let slopePattern = [225,245,265,255,280,300,290,315,335,320,342,310,275,250,270,295,320,345];
+        let slopePattern = [205,226,190,214,178,220,194,232,202,238,184,216,192,225,176,211,187,230];
         while (cx < MTN_LEN) {
             let w = (idx === 0) ? 680 : 540 + (idx % 3) * 90;
             if (cx + w > MTN_LEN) w = MTN_LEN - cx + 40;
-            let y = (cx > MTN_LEN - 1200) ? 345 : slopePattern[idx % slopePattern.length];
+            let y = (cx > MTN_LEN - 1200) ? 228 : slopePattern[idx % slopePattern.length];
             terrain.push({ x:cx, y, w });
             if (cx > 450 && cx + w < MTN_LEN - 450) {
                 if (idx % 2 === 0) mtnObjs.push({ type:'tree', x:cx + Math.floor(w * 0.35) });
@@ -3412,33 +3721,40 @@ function buildMountainStage(stageId) {
             cx += w; idx++;
         }
     } else {
-        // 2.3 Eagle's Peak: summit climb -> checkpoint outside arena -> Giant Eagle boss
-        let heights = [340,302,268,296,258,228,266,304,266,294];
-        let cx = 0, idx = 0;
-        let arenaStart = st.checkpointX - 300;
-        while (cx < arenaStart) {
-            let w = Math.min(440 + (idx % 3) * 50, arenaStart - cx);
-            let y = heights[idx % heights.length];
-            terrain.push({ x:cx, y, w });
-            if (cx > 300 && w >= 220) {
-                if (idx % 2 === 0) mtnObjs.push({ type:'tree', x:cx + Math.floor(w * 0.42) });
-                let rx = cx + Math.floor(w * 0.75);
-                if (!safeMtn(rx) && idx % 2 === 1) mtnObjs.push({ type:'rock', x:rx, w:40, h:28 });
-                let ex = cx + Math.floor(w * 0.48);
-                if (!safeMtn(ex)) {
-                    if (idx % 2 === 1) {
-                        let bs = Math.min(3.1, 2.2 + (cx / arenaStart) * 0.9);
-                        mtnObjs.push({ type:'bear', x:ex, patrolMin:cx+45, patrolMax:cx+w-75, dir:(idx%3===0?1:-1), speed:bs*d.enemySpeed, _baseSpeed:bs, w:36, h:32 });
-                    } else {
-                        mtnObjs.push({ type:'goat', x:ex, patrolMin:cx+45, patrolMax:cx+w-75, dir:-1, speed:1.35*d.enemySpeed, _baseSpeed:1.35, chargeSpeed:7.2, state:'patrol', w:34, h:28, dead:false, chargeDir:1, chargeCooldown:0 });
+        // 2.3 Giantwood Eyrie: forest-floor approach, climbable ancient trunk, branch ascent, and nest arena.
+        const floorHeights=[300,306,296,312,302,294,310,300,307,298,300,302];
+        let cx=0,idx=0;
+        while(cx<FOREST_BASE_X){
+            let w=Math.min(410+(idx%3)*55,FOREST_BASE_X-cx);
+            let y=floorHeights[idx%floorHeights.length];
+            terrain.push({x:cx,y,w});
+            if(cx>320&&w>=240){
+                if(idx%2===0)mtnObjs.push({type:'tree',x:cx+Math.floor(w*.34)});
+                let rx=cx+Math.floor(w*.77);
+                if(!safeMtn(rx)&&idx%3===1)mtnObjs.push({type:'rock',x:rx,w:40,h:28});
+                let ex=cx+Math.floor(w*.56);
+                if(!safeMtn(ex)){
+                    if(idx%3===1){
+                        let bs=Math.min(3.1,2.2+(cx/FOREST_BASE_X)*.9);
+                        mtnObjs.push({type:'bear',x:ex,patrolMin:cx+45,patrolMax:cx+w-75,dir:(idx%3===0?1:-1),speed:bs*d.enemySpeed,_baseSpeed:bs,w:36,h:32});
+                    }else if(idx%3===2){
+                        mtnObjs.push({type:'goat',x:ex,patrolMin:cx+45,patrolMax:cx+w-75,dir:-1,speed:1.35*d.enemySpeed,_baseSpeed:1.35,chargeSpeed:7.2,state:'patrol',w:34,h:28,dead:false,chargeDir:1,chargeCooldown:0});
                     }
                 }
             }
-            cx += w; idx++;
+            cx+=w;idx++;
         }
-        terrain.push({ x:arenaStart, y:335, w:MTN_LEN - arenaStart + 40 });
-        for (let ex = 1350; ex < arenaStart - 450; ex += 1350) {
-            if (!safeMtn(ex)) mtnObjs.push({ type:'eagle', x:ex, y:58, w:32, h:22, baseY:52, state:'circle', vx:2.1, vy:0, dir:1, dead:false });
+        // Crown branches form a continuous, low-jump route toward the nest.
+        mtnPlatforms=[
+            {x:10970,y:78,w:360},{x:11320,y:94,w:360},{x:11670,y:110,w:360},
+            {x:12020,y:126,w:360},{x:12370,y:142,w:360},{x:12720,y:157,w:360},
+            {x:13070,y:172,w:360},{x:13420,y:185,w:360},{x:13770,y:197,w:360},
+            {x:14120,y:207,w:360},{x:14470,y:216,w:430},{x:14890,y:220,w:430}
+        ];
+        mtnObjs.push({type:'giantTree',x:10880,y:-20,w:280,h:322,climbTopY:38});
+        terrain.push({x:EYRIE_FLOOR_X,y:220,w:MTN_LEN-EYRIE_FLOOR_X+40});
+        for(let ex=1350;ex<FOREST_BASE_X-450;ex+=1350){
+            if(!safeMtn(ex))mtnObjs.push({type:'eagle',x:ex,y:58,w:32,h:22,baseY:52,state:'circle',vx:2.1,vy:0,dir:1,dead:false});
         }
     }
 
@@ -3707,7 +4023,7 @@ function updateDrawMountain(){
         ctx.fillStyle = "rgba(255,255,255,0.6)";
         ctx.beginPath(); ctx.moveTo(px+60, H/2-ph+8); ctx.lineTo(px+70, H/2-ph); ctx.lineTo(px+75, H/2-ph+10); ctx.closePath(); ctx.fill();
     }
-    let wfX = 580 - cameraX * 0.08;
+    let wfX = currentLevel===4 ? 580 - cameraX * 0.08 : -1000;
     if (wfX > -20 && wfX < W + 20) {
         ctx.fillStyle = "rgba(100,140,170,0.7)";
         ctx.fillRect(wfX, 140, 22, 180);
@@ -3721,13 +4037,18 @@ function updateDrawMountain(){
         mist.addColorStop(0, "rgba(200,230,255,0.4)"); mist.addColorStop(1, "rgba(200,230,255,0)");
         ctx.fillStyle = mist; ctx.fillRect(wfX-20, 300, 60, 40);
     }
-    ctx.fillStyle = "rgba(200,220,240,0.12)";
-    ctx.fillRect(0, 300, W, 30);
-    drawClouds(MTN_LEN);
-    drawRidge(0.15,"#7BAFC8",[[0,310],[120,230],[280,260],[450,190],[650,240],[850,170],[1050,220],[1300,250],[1600,210],[1900,270],[2200,310]]);
-    drawRidge(0.30,"#8EC9A8",[[0,330],[180,260],[400,230],[620,270],[880,210],[1100,265],[1380,280],[1650,245],[2000,330]]);
-    HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
+    if(currentLevel===5)drawSnowlineBackdrop();
+    else if(currentLevel===6)drawGiantForestBackdrop();
+    else{
+        ctx.fillStyle = "rgba(200,220,240,0.12)";ctx.fillRect(0, 300, W, 30);
+        drawClouds(MTN_LEN);
+        drawRidge(0.15,"#7BAFC8",[[0,310],[120,230],[280,260],[450,190],[650,240],[850,170],[1050,220],[1300,250],[1600,210],[1900,270],[2200,310]]);
+        drawRidge(0.30,"#8EC9A8",[[0,330],[180,260],[400,230],[620,270],[880,210],[1100,265],[1380,280],[1650,245],[2000,330]]);
+        HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
+    }
+    drawGiantNest();
     drawAnimMtnGround(terrain);
+    drawMountainPlatforms();
 
     let nextStage = getStage(currentLevel + 1);
     let exitLocked = (currentLevel === 6 && !eagleBoss.defeated);
@@ -3741,7 +4062,8 @@ function updateDrawMountain(){
     if (lynx.isClimbing && lynx.climbTree) {
         let t = lynx.climbTree;
         if (keys.ArrowUp) lynx.y -= CS; if (keys.ArrowDown) lynx.y += CS;
-        if (lynx.y < t.y - TR*2) lynx.y = t.y - TR*2;
+        const climbTop=typeof t.climbTopY==="number"?t.climbTopY:t.y-TR*2;
+        if (lynx.y < climbTop) lynx.y = climbTop;
         if (lynx.y > t.y + t.h - lynx.height) { lynx.isClimbing = false; lynx.climbTree = null; lynx.dy = 0; }
         lynx.dy = 0;
         lynx.grounded = false;
@@ -3751,15 +4073,25 @@ function updateDrawMountain(){
         handleDash();
         lynx.x = Math.max(0, Math.min(MTN_LEN - lynx.width, lynx.x));
         if (exitLocked && lynx.x > EAGLE_LOCK_X - lynx.width) lynx.x = EAGLE_LOCK_X - lynx.width;
-        let gnd = groundAt(lynx.x + lynx.width/2) - lynx.height;
+        const footX=lynx.x+lynx.width/2;
+        let surface=groundAt(footX,false);
+        if(currentLevel===6){
+            for(const p of mtnPlatforms){
+                if(footX>=p.x&&footX<p.x+p.w&&lynx.dy>=0&&lynx.y+lynx.height>=p.y&&lynx.y+lynx.height<=p.y+18){
+                    surface=Math.min(surface,p.y);
+                }
+            }
+        }
+        let gnd = surface - lynx.height;
         if (lynx.y >= gnd && lynx.dy >= 0) { lynx.y = gnd; lynx.dy = 0; isGrounded = true; }
         if (lynx.y > H + 60) { lynx.hp = 0; gameState = "gameover"; }
         updateJumpMechanics(isGrounded);
         if (keys.ArrowUp && !lynx.dashActive) {
             for (let o of mtnObjs) {
-                if (o.type !== 'tree') continue;
-                let d = Math.abs(lynx.x + lynx.width/2 - (o.x + TW/2));
-                if (d < 25 && lynx.y + lynx.height > o.y && lynx.y < o.y + o.h) {
+                if (o.type !== 'tree' && !(currentLevel===6&&o.type==='giantTree')) continue;
+                const center=o.x+(o.type==='giantTree'?o.w/2:TW/2);
+                let d = Math.abs(lynx.x + lynx.width/2 - center);
+                if (d < (o.type==='giantTree'?46:25) && lynx.y + lynx.height > o.y && lynx.y < o.y + o.h) {
                     lynx.isClimbing = true; lynx.climbTree = o; lynx.dy = 0; break;
                 }
             }
@@ -3770,7 +4102,7 @@ function updateDrawMountain(){
 
     for (let o of mtnObjs) {
         if (o.x - cameraX > W + 120 || o.x + (o.w||40) - cameraX < -120) continue;
-        if (o.type === 'tree') drawTree(o);
+        if (o.type === 'tree' || o.type === 'giantTree') drawTree(o);
         else if (o.type === 'rock') drawRock(o);
         else if (o.type === 'bear') {
             o.x += o.speed * o.dir; o.y = groundAt(o.x + o.w/2) - o.h;
@@ -3867,7 +4199,7 @@ function updateDrawMountain(){
     }
     checkCoinCollect(); checkPowerUpCollect(); checkCheckpointTouch();
     drawCoins(); drawPowerUps(); updateParticles(); updateDeathAnims(); updateCombo();
-    updateDrawWeather('snow');
+    updateDrawWeather(currentLevel===6?'leaf':'snow');
     if (lynx.starTimer > 0) { ctx.fillStyle = `hsla(${frameCount*15%360},100%,55%,0.35)`; ctx.fillRect(lynx.x-cameraX-4, lynx.y-4, lynx.width+8, lynx.height+8); }
     drawLynx(); drawHUD(getStageLabel(currentLevel), st.accent); drawAbilityHUD(); drawHpBar();
     drawMiniMap(MTN_LEN, mtnObjs);
@@ -3888,6 +4220,36 @@ function drawRidge(p,color,pts){
 }
 function drawTree(o){
     let sx=o.x-cameraX,sy=o.y;
+    if(o.type==='giantTree'){
+        ctx.save();
+        // Ancient trunk with flared roots, bark ribs, and a canopy that marks the climb route.
+        ctx.fillStyle="rgba(13,28,20,.3)";ctx.beginPath();ctx.ellipse(sx+o.w/2,sy+o.h+5,112,18,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#50351F";ctx.beginPath();ctx.moveTo(sx+24,sy+o.h);ctx.lineTo(sx+35,sy+18);
+        ctx.quadraticCurveTo(sx+o.w/2,sy-8,sx+o.w-34,sy+18);ctx.lineTo(sx+o.w-18,sy+o.h);
+        ctx.lineTo(sx+o.w+26,sy+o.h+12);ctx.lineTo(sx+o.w*.67,sy+o.h-10);ctx.lineTo(sx+o.w*.48,sy+o.h+18);
+        ctx.lineTo(sx+o.w*.34,sy+o.h-8);ctx.lineTo(sx-25,sy+o.h+10);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#72502D";ctx.beginPath();ctx.moveTo(sx+52,sy+o.h);ctx.lineTo(sx+56,sy+24);
+        ctx.quadraticCurveTo(sx+72,sy+4,sx+85,sy+22);ctx.lineTo(sx+80,sy+o.h);ctx.closePath();ctx.fill();
+        ctx.strokeStyle="#9B7040";ctx.lineWidth=5;
+        for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(sx+29+i*24,sy+o.h-8);ctx.bezierCurveTo(sx+42+i*14,sy+o.h*.58,sx+32+i*25,sy+o.h*.34,sx+43+i*18,sy+30);ctx.stroke();}
+        ctx.strokeStyle="#3B291A";ctx.lineWidth=4;
+        for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(sx+8,sy+o.h-6-i*3);ctx.quadraticCurveTo(sx-16-i*8,sy+o.h-18-i*4,sx-28-i*9,sy+o.h+7);ctx.stroke();}
+        ctx.fillStyle="#28513A";
+        for(const [lx,ly,rx,ry] of [[-35,40,68,44],[25,5,86,52],[100,-4,70,48],[154,28,78,47],[52,43,95,42],[134,59,66,35]]){
+            ctx.beginPath();ctx.ellipse(sx+lx+o.w/2,sy+ly,rx,ry,(lx%2?-.12:.1),0,Math.PI*2);ctx.fill();
+        }
+        ctx.fillStyle="#46754A";
+        for(let i=0;i<12;i++){
+            const lx=sx+10+(i*31%180),ly=sy+7+(i*19%58);
+            ctx.beginPath();ctx.ellipse(lx,ly,18,8,-.25,0,Math.PI*2);ctx.fill();
+        }
+        ctx.strokeStyle="#B2C685";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+o.w+2,sy+67);ctx.quadraticCurveTo(sx+o.w+112,sy+58,sx+o.w+180,sy+76);ctx.stroke();
+        if(!lynx.isClimbing&&Math.abs(lynx.x+lynx.width/2-(o.x+o.w/2))<100){
+            ctx.fillStyle="rgba(13,31,23,.84)";ctx.fillRect(sx-22,sy+o.h+18,194,24);
+            ctx.fillStyle="#F4E4A5";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText("↑ CLIMB THE GIANT TREE",sx+o.w/2+74,sy+o.h+34);ctx.textAlign="left";
+        }
+        ctx.restore();return;
+    }
     ctx.fillStyle="#5C3A10";ctx.fillRect(sx,sy,TW,TH);
     ctx.fillStyle="#1A5C1A";ctx.beginPath();ctx.arc(sx+TW/2,sy-12,TR,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#228B22";ctx.beginPath();ctx.arc(sx+TW/2,sy-30,TR*.75,0,Math.PI*2);ctx.fill();
@@ -5806,7 +6168,7 @@ function loadStage(stageNum, options) {
         buildMountainStage(st.id);
         lynx.y = groundAt(lynx.x + lynx.width / 2) - lynx.height;
         initClouds('mountain');
-        initWeather('snow', 60);
+        initWeather(currentLevel===6?'leaf':'snow', currentLevel===6?42:60);
     } else if (st.world === 3) {
         lynx.ground = 350;
         lynx.y = 320;
@@ -6694,6 +7056,16 @@ window.__HSL__ = {
             eagleBoss: Object.assign({}, eagleBoss),
             cityBoss: { active:cityBoss.active, defeated:cityBoss.defeated, hp:cityBoss.hp, maxHp:cityBoss.maxHp },
             avalanche: Object.assign({}, avalanche),
+            oasis:{
+                pools:oasisPools.map(p=>Object.assign({},p)),
+                stones:desertPlatforms.filter(p=>p.oasisStone).map(p=>({x:p.x,y:p.y,w:p.w}))
+            },
+            mountain:{
+                terrain:terrain.map(t=>Object.assign({},t)),
+                platforms:mtnPlatforms.map(p=>Object.assign({},p)),
+                climbables:mtnObjs.filter(o=>o.type==='tree'||o.type==='giantTree').map(o=>({type:o.type,x:o.x,y:o.y,w:o.w,h:o.h,climbTopY:o.climbTopY})),
+                nestStart:EYRIE_FLOOR_X
+            },
             volcano: {
                 lavaY:volcanoLavaY,
                 platforms:volcanoPlatforms.map(p=>Object.assign({},p)),
