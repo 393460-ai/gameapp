@@ -12,7 +12,7 @@ out=Path(args.output).resolve()
 out.mkdir(parents=True,exist_ok=True)
 src=Path(__file__).resolve().parent.parent/"artifacts/high-speed-lynx/public"
 game=(src/"game.html").read_text()
-for name in ("route-scenery.js","campaign-art.js","enemy-sprites.js","campaign-roster.js","campaign-rewards.js","campaign-saves.js","greek-art.js","greece-world.js"):
+for name in ("route-scenery.js","campaign-art.js","enemy-sprites.js","campaign-roster.js","campaign-rewards.js","campaign-saves.js","greek-art.js","greece-world.js","campaign-story.js","campaign-inventory.js","campaign-super-star.js"):
     code=(src/name).read_text()
     tag=f'<script src="{name}"></script>'
     assert game.count(tag)==1 and "</script>" not in code
@@ -22,7 +22,7 @@ game=game.replace("const SAVE_KEY = 'hsl_savegame';","const SAVE_KEY = 'hsl_code
 game=game.replace('const HSL_REWARD_KEY="hsl_codex_rewards_v1";','const HSL_REWARD_KEY="hsl_codex_local_rewards_v1";')
 game=game.replace("function fetchLeaderboard() {","function fetchLeaderboard() { return;",1)
 game=game.replace("function saveScore(score) {","function saveScore(score) { return false;",1)
-game=game.replace('<a href="/" target="_top" class="back-btn">RETURN TO MENU</a>', '<p class="offline-controls"><strong>← → / A D</strong> Move · <strong>Space</strong> Jump · <strong>Z</strong> Dash · <strong>↑</strong> Climb · <strong>P</strong> Pause</p>')
+game=game.replace('<a href="/" target="_top" class="back-btn">RETURN TO MENU</a>', '<p class="offline-controls"><strong>← → / A D</strong> Move · <strong>Space</strong> Jump · <strong>Z</strong> Dash · <strong>↑</strong> Climb · <strong>E</strong> Pick up · <strong>Q</strong> Super Star · <strong>M</strong> Magnet · <strong>P</strong> Pause</p>')
 game=game.replace('</style>', '''</style>
 <style>
 :root{color-scheme:dark}
@@ -71,6 +71,11 @@ on mobile. The Act Clear screen advances on its own or when you press Space.
 
 Ancient Greece (World 4) sits between Neon City and Egypt. An older save
 already past Greece keeps its exact place; start a new save to run all 21 acts.
+
+Press E near a power-up to store it. Use Q for Super Star or M for Magnet
+(or use the buttons). A Super Star lasts 8 seconds and defeats foes and bosses
+on contact. Scripted escapes still play out. Advance captions with Space or tap;
+Esc skips them. During a caption the fight is paused.
 
 Amber shields block head-on ground dashes. Jump, hit from behind, or wait
 for the guard to open. Red hearts are scarce and restore one HP.

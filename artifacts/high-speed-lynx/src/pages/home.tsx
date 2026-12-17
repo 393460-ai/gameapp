@@ -74,6 +74,9 @@ export default function Home() {
               <ControlRow input="↑ / ↓, Enter" action="Choose a pause-menu action" />
               <ControlRow input="R" action="Respawn at an activated checkpoint after game over" />
               <ControlRow input="S" action="Save the current act and checkpoint" />
+              <ControlRow input="E" action="Store a nearby power-up" />
+              <ControlRow input="Q / M" action="Use a stored Super Star / Magnet" />
+              <ControlRow input="Space / Enter" action="Advance a story caption" />
               <ControlRow input="F" action="Toggle fullscreen" />
               <ControlRow input="Space / Enter / Esc" action="Skip a world-transition scene" />
             </ControlGroup>
@@ -87,7 +90,8 @@ export default function Home() {
               <ControlRow input="Pause" action="Open the pause menu" />
               <ControlRow input="Save Game" action="Save the current act and checkpoint" />
               <ControlRow input="Fullscreen" action="Toggle fullscreen or fit-to-window fallback" />
-              <ControlRow input="Tap the scene" action="Skip a world-transition scene" />
+              <ControlRow input="Pick up / Super Star / Magnet" action="Store a nearby power-up or use one from your inventory" />
+              <ControlRow input="Tap the scene" action="Advance a caption or skip a world transition" />
             </ControlGroup>
           </div>
           <div className="mt-7 flex flex-wrap gap-3">

@@ -329,9 +329,9 @@ function tickGreeceStorm(st){
  drawGreekStrike(m,warn);greekStrikeCollision(m,warn);
  if(++m.age>=warn+20)a.mark=null;
 }
-function greekBossHit(b,st,stomp){
- if(b.mode!=="exposed"||b.hit||b.defeated)return false;
- b.hit=true;b.hp=Math.max(0,b.hp-1);b.flash=26;
+function greekBossHit(b,st,stomp,superStar=false){
+ if((!superStar&&(b.mode!=="exposed"||b.hit))||b.defeated)return false;
+ b.hit=true;b.hp=superStar?0:Math.max(0,b.hp-1);b.flash=26;
  if(stomp){lynx.grounded=false;lynx.dy=-9;}
  registerComboHit(b.x+30,b.y);triggerShake(4);playSfx("hit",.65);
  spawnParticles(b.x+b.w/2,b.y+b.h*.35,b.type==="zeus"?"#E9C8FF":"#9DEFFF",20);
@@ -374,11 +374,9 @@ function tickGreekBoss(st,oldFoot){
  const b=greeceBoss;
  if(!st.bossX||b.defeated)return;
  const zeus=b.type==="zeus";
- if(!b.active&&lynx.x>=st.bossX-265){
-  b.active=true;b.mode="intro";b.timer=143;b.backGate=st.bossX-390;
+ if(!b.active&&lynx.x>=st.bossX-265&&battleCaptionReady(zeus?"zeus":"poseidon")){
+  b.active=true;b.mode="intro";b.timer=52;b.backGate=st.bossX-390;
   b.dir=-1;
-  if(!b.said){b.said=true;greekMessage(zeus?"ZEUS":"POSEIDON",
-    zeus?"“Defy the sky, and see what it costs you.”":"“No wind carries you past me, little runner.”",132);}
  }
  if(!b.active){
   if(b.x<cameraX+W+75)greekSprite(b);

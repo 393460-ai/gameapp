@@ -97,6 +97,9 @@
 <script src="greece-world.js"></script>
 <script src="campaign-rewards.js"></script>
 <script src="campaign-saves.js"></script>
+<script src="campaign-story.js"></script>
+<script src="campaign-inventory.js"></script>
+<script src="campaign-super-star.js"></script>
 <script>
   if (new URLSearchParams(window.location.search).get("embed") === "1") {
     document.body.classList.add("embedded");
@@ -131,6 +134,8 @@
   <button type="button" id="pauseGameButton" aria-label="Pause game">Pause</button>
   <button type="button" id="restartCampaignButton" hidden>Restart Campaign</button>
   <button type="button" id="fullscreenGameButton" aria-label="Enter fullscreen">Fullscreen</button>
+  <button type="button" id="storyNextButton" hidden>Next caption</button>
+  <button type="button" id="storySkipButton" hidden>Skip story</button>
   <button type="button" id="playtestMenuButton" hidden aria-label="Open development Playtest menu">Playtest</button>
 </div>
 <div id="gameStatus" role="status" aria-live="polite"></div>
@@ -1093,6 +1098,9 @@ function saveGame() {
             greeceState: getStage(currentLevel).world===4 ? serializeGreeceState() : null,
             levelScores: {...levelScores},
             seenCutscenes: seenCutscenes.slice(),
+            storySeen:CampaignStory.seen(),
+            inventory:serializeCampaignInventory(),
+            starDefeated:[...superStarDefeated],
             checkpointResume: {
                 stageId:currentLevel,
                 active:Boolean(checkpoint.active),
@@ -1313,7 +1321,7 @@ function drawMiniMap(totalLen, enemyObjs) {
     }
     // Power-ups
     for (let p of powerUps) {
-        if (p.collected) continue;
+        if (p.collected||isCampaignPowerUpCollected(p)) continue;
         let px2 = mx + (p.x/totalLen)*mw;
         ctx.fillStyle="#CC44FF"; ctx.fillRect(px2-1,my+4,2,6);
     }
@@ -1422,24 +1430,22 @@ function placePowerUps(startX, endX, groundFn, count) {
     powerUps = [];
     let spacing = Math.floor((endX-startX)/count);
     for (let i=0;i<count;i++) {
-        let x=startX+i*spacing+spacing*0.4+Math.random()*spacing*0.2;
+        let x=startX+i*spacing+spacing*0.44+artRand(i,currentLevel*41+3)*spacing*.12;
         let g=groundFn ? groundFn(x) : 350;
-        let type=Math.random()<0.5?'star':'magnet';
-        powerUps.push({x, y:g-80-Math.random()*40, type, collected:false, bobOffset:Math.random()*Math.PI*2});
+        if(!Number.isFinite(g)||g>H||g<70){
+            const nearby=[52,-52,104,-104,160,-160,224,-224].find(dx=>{
+                const floor=groundFn?.(x+dx);return Number.isFinite(floor)&&floor<=H&&floor>=70;
+            });
+            if(nearby===undefined)continue;
+            x+=nearby;g=groundFn(x);
+        }
+        // One or two predictable stars per act, with magnets filling the other slots.
+        const type=(i===0||(count>=8&&i===Math.floor(count*.66)))?'star':'magnet';
+        powerUps.push({x,y:g-46-artRand(i,currentLevel*41+7)*19,type,slot:i,collected:false,bobOffset:artRand(i,currentLevel*41+13)*Math.PI*2});
     }
 }
 
 function checkPowerUpCollect() {
-    for (let p of powerUps) {
-        if (p.collected) continue;
-        if (lynx.x<p.x+20&&lynx.x+lynx.width>p.x&&lynx.y<p.y+20&&lynx.y+lynx.height>p.y) {
-            p.collected=true;
-            playSfx('powerup',0.7);
-            registerComboHit(p.x,p.y);
-            if (p.type==='star')   { lynx.starTimer=180; }
-            if (p.type==='magnet') { lynx.magnetTimer=300; }
-        }
-    }
     // Tick timers
     if (lynx.starTimer>0)   lynx.starTimer--;
     if (lynx.magnetTimer>0) {
@@ -1456,7 +1462,7 @@ function checkPowerUpCollect() {
 
 function drawPowerUps() {
     for (let p of powerUps) {
-        if (p.collected) continue;
+        if (p.collected||isCampaignPowerUpCollected(p)) continue;
         let sx=p.x-cameraX;
         if (sx<-30||sx>W+30) continue;
         let bob=Math.sin(frameCount*0.07+p.bobOffset)*5;
@@ -1496,22 +1502,23 @@ function drawPowerUps() {
         }
         ctx.shadowBlur=0;
     }
+    drawCampaignPowerUpPrompt();
 }
 
 function drawPowerUpHUD() {
     let hx=W-62, hy=H-60;
     // Star timer bar
     if (lynx.starTimer>0) {
-        let pct=lynx.starTimer/180;
+        let pct=Math.min(1,lynx.starTimer/CAMPAIGN_POWER_UPS.star.duration);
         let rainbow=`hsl(${frameCount*8%360},100%,55%)`;
         ctx.fillStyle="rgba(0,0,0,0.5)"; ctx.fillRect(hx-70,hy,64,12);
         ctx.fillStyle=rainbow; ctx.fillRect(hx-70,hy,64*pct,12);
         ctx.fillStyle="white"; ctx.font="bold 10px Arial"; ctx.textAlign="center";
-        ctx.fillText("⭐ STAR",hx-38,hy+10); ctx.textAlign="left";
+        ctx.fillText("★ SUPER STAR",hx-38,hy+10); ctx.textAlign="left";
     }
     // Magnet timer bar
     if (lynx.magnetTimer>0) {
-        let pct=lynx.magnetTimer/300;
+        let pct=lynx.magnetTimer/CAMPAIGN_POWER_UPS.magnet.duration;
         ctx.fillStyle="rgba(0,0,0,0.5)"; ctx.fillRect(hx-70,hy+16,64,12);
         ctx.fillStyle="#CC44FF"; ctx.fillRect(hx-70,hy+16,64*pct,12);
         ctx.fillStyle="white"; ctx.font="bold 10px Arial"; ctx.textAlign="center";
@@ -1928,6 +1935,23 @@ const WORLD_ROUTE_NODES = [
     { world:6, name:"Nightfall", color:"#22D3EE", accent:"#A5F3FC" },
 ];
 
+function beginCampaignCaption(id){
+    if(!CampaignStory.start(id))return false;
+    for(const k of Object.keys(keys))keys[k]=false;
+    campaignRunVx=0;campaignJumpHeld=false;airDashQueued=false;groundSlamQueued=false;
+    return true;
+}
+function battleCaptionReady(id){
+    return !CampaignStory.active()&&!beginCampaignCaption(id);
+}
+function onCampaignCaptionClosed(){
+    if(!practiceMode&&["playing","win"].includes(gameState))saveGame();
+}
+function stepCampaignCaption(skip,x,y){
+    if(!CampaignStory.active())return;
+    if(skip)CampaignStory.skip();else CampaignStory.input(x,y);
+    if(!CampaignStory.active())onCampaignCaptionClosed();
+}
 const CUTSCENE_SKIP_RECT = { x:626, y:352, w:156, h:34 };
 const CUTSCENE_DURATION_TICKS = 330; // 5.5 seconds at fixed 60 Hz
 let cutsceneState = {
@@ -1946,7 +1970,8 @@ function getWorldCutsceneMeta(fromWorld, toWorld) {
 }
 
 function startWorldCutscene(fromWorld, toWorld, nextStageId) {
-    let meta = getWorldCutsceneMeta(fromWorld, toWorld);
+    const base=getWorldCutsceneMeta(fromWorld,toWorld), story=CampaignStory.travel(fromWorld,toWorld);
+    const meta=story?{...base,title:story.title,subtitle:story.subtitle}:base;
     cutsceneState = {
         active:true, id:meta.id, fromWorld, toWorld, nextStageId,
         frame:0, duration:CUTSCENE_DURATION_TICKS,
@@ -3080,8 +3105,8 @@ function checkStompDesert(o) {
 
 function damageScorpionBoss(attackType) {
     let b = scorpionBoss;
-    if (!b.active || b.defeated || b.hitInvulnTimer > 0 || b.state !== 'recover') return false;
-    b.hp = Math.max(0, b.hp - 1);
+    if (!b.active || b.defeated || (attackType!=="star"&&(b.hitInvulnTimer > 0 || b.state !== 'recover'))) return false;
+    b.hp = attackType==="star"?0:Math.max(0,b.hp-1);
     b.hitInvulnTimer = 55;
     b.hitFlash = 42;
     b.lastHitType = attackType;
@@ -3114,6 +3139,7 @@ function updateScorpionBoss() {
     let b = scorpionBoss;
     if (!lynx.dashActive) b.hitByCurrentDash = false;
     if (!b.active && !b.defeated && lynx.x >= SCORPION_ARENA_X - 140) {
+        if(!battleCaptionReady("scorpion"))return;
         b.active = true;
         b.state = 'patrol';
         b.stateTimer = 70;
@@ -4176,8 +4202,8 @@ function updateDrawAvalanche() {
 
 function damageEagleBoss(attackType) {
     let b = eagleBoss;
-    if (!b.active || b.defeated || b.hitInvulnTimer > 0 || b.state !== 'recover') return false;
-    b.hp = Math.max(0, b.hp - 1);
+    if (!b.active || b.defeated || (attackType!=="star"&&(b.hitInvulnTimer > 0 || b.state !== 'recover'))) return false;
+    b.hp = attackType==="star"?0:Math.max(0,b.hp-1);
     campaignEagleCue=65;
     b.hitInvulnTimer = 55;
     b.hitFlash = 42;
@@ -4206,8 +4232,8 @@ function updateDrawEagleBoss() {
     let b = eagleBoss;
     if (!lynx.dashActive) b.hitByCurrentDash = false;
     if (!b.active && !b.defeated && lynx.x >= EAGLE_ARENA_X - 140) {
+        if(!battleCaptionReady("eagle"))return;
         b.active = true; b.state = 'circle'; b.stateTimer = 65;
-        if(!campaignEyrieLineSeen){campaignEyrieLineSeen=true;campaignEyrieIntroCue=54;}
     }
     if (!b.active || b.defeated) return;
     if (b.hitInvulnTimer > 0) b.hitInvulnTimer--;
@@ -4802,6 +4828,8 @@ function activateCityBoss() {
     if (currentLevel !== 9) return;
     const onRooftop=lynx.y+lynx.height<=CITY_ROOF_Y+14;
     if (!cityBoss.active&&!cityBoss.defeated&&lynx.x>CITY_BOSS_X-120&&onRooftop) {
+        cityBoss.y=CITY_ROOF_Y-cityBoss.h;
+        if(!battleCaptionReady("guardian"))return;
         let d=D();
         cityBoss.active=true;
         cityBoss.hp=d.bossHp+2; cityBoss.maxHp=d.bossHp+2;
@@ -4821,6 +4849,7 @@ function updateCityBoss(nAlpha) {
     if (cityBoss.x<cityBoss.patrolMin) cityBoss.dir=1;
 
     if (cityBoss.hitFlash>0) cityBoss.hitFlash--;
+    if(!lynx.dashActive)cityBoss.hitByDash=false;
 
     // Laser sweep
     cityBoss.laserTimer++;
@@ -4886,31 +4915,44 @@ function updateCityBoss(nAlpha) {
         }
     }
 
-    // Body contact
-    if (!lynx.isHit&&!(lynx.starTimer>0||lynx.dashActive)&&lynx.x<cityBoss.x+cityBoss.w&&lynx.x+lynx.width>cityBoss.x&&lynx.y<cityBoss.y+cityBoss.h&&lynx.y+lynx.height>cityBoss.y) {
+    // Resolve player attacks before body contact. A downward stomp or a
+    // well-timed ground spin dash uses the same hit cooldown and defeat path.
+    const b=cityBoss;
+    const overlap=campaignOverlap(b.x+3,b.y+4,b.w-6,b.h-4);
+    const stomp=!lynx.dashActive&&lynx.dy>0&&lynx.x+lynx.width>b.x+8&&lynx.x<b.x+b.w-8&&
+        lynx.y+lynx.height>=b.y&&lynx.y+lynx.height<=b.y+18;
+    if(lynx.starTimer>0&&overlap&&damageCityBoss("star"))return;
+    if(stomp&&damageCityBoss("stomp"))return;
+    if(lynx.dashActive&&overlap&&damageCityBoss("dash"))return;
+    if(!lynx.isHit&&!(lynx.starTimer>0||lynx.dashActive||lynx.dashSafeTimer>0||lynx.airDashActive)&&overlap){
         lynx.hp--;lynx.isHit=true;triggerShake(10);playSfx('hit',0.6);
         combo.count=0;combo.multiplier=1;combo.timer=0;
-        lynx.dy=-9;lynx.x+=lynx.x<cityBoss.x+cityBoss.w/2?-25:25;
+        lynx.dy=-9;lynx.x+=lynx.x<b.x+b.w/2?-25:25;
         startPlayerHitTimer();
         if(lynx.hp<=0){playSfx('die',0.8);gameState="gameover";}
     }
-
-    // Stomp head
-    if (lynx.dy>0&&lynx.x+lynx.width>cityBoss.x+8&&lynx.x<cityBoss.x+cityBoss.w-8&&lynx.y+lynx.height>=cityBoss.y&&lynx.y+lynx.height<=cityBoss.y+18) {
-        if (!cityBoss.isHit) {
-            cityBoss.hp--;cityBoss.isHit=true;cityBoss.hitFlash=20;lynx.dy=-10;triggerShake(6);playSfx('boss',0.7);
-            spawnParticles(cityBoss.x+cityBoss.w/2,cityBoss.y,"#00FFFF",16);
-            registerComboHit(cityBoss.x+cityBoss.w/2,cityBoss.y);
-            cityBoss.hitTimer=30;
-            if (cityBoss.hp<=0) {
-                cityBoss.defeated=true;cityBoss.active=false;lynx.score+=800*combo.multiplier;
-                spawnDeath('bot_fizzle',cityBoss.x+cityBoss.w/2,cityBoss.y+cityBoss.h/2);
-                spawnParticles(cityBoss.x+cityBoss.w/2,cityBoss.y+cityBoss.h/2,"#FF00FF",40);
-                spawnParticles(cityBoss.x+cityBoss.w/2,cityBoss.y+cityBoss.h/2,"#00FFFF",40);
-                playSfx('win',0.6);
-            }
-        }
+}
+function damageCityBoss(method) {
+    const b=cityBoss;
+    if(!b.active||b.defeated||CampaignStory.active())return false;
+    if(method!=="star"&&(b.isHit||(method==="dash"&&(b.laser||b.hitByDash))))return false;
+    b.hp=method==="star"?0:Math.max(0,b.hp-1);
+    b.isHit=true;b.hitFlash=20;b.hitTimer=30;
+    if(method==="stomp")lynx.dy=-10;
+    if(method==="dash"){b.hitByDash=true;lynx.dashSafeTimer=25;lynx.dy=-4;}
+    triggerShake(6);playSfx('boss',0.7);
+    spawnParticles(b.x+b.w/2,b.y,"#00FFFF",16);
+    registerComboHit(b.x+b.w/2,b.y);
+    if(b.hp===0){
+        b.defeated=true;b.active=false;b.laser=null;b.miniDrones=[];
+        lynx.score+=800*combo.multiplier;
+        spawnDeath('bot_fizzle',b.x+b.w/2,b.y+b.h/2);
+        spawnParticles(b.x+b.w/2,b.y+b.h/2,"#FF00FF",40);
+        spawnParticles(b.x+b.w/2,b.y+b.h/2,"#00FFFF",40);
+        playSfx('win',0.6);
+        if(method==="star")rememberStarVictory();
     }
+    return true;
 }
 
 function drawCityBossHP() {
@@ -4923,11 +4965,14 @@ function drawCityBossHP() {
     ctx.strokeStyle="#FF00FF";ctx.lineWidth=2;ctx.shadowColor="#FF00FF";ctx.shadowBlur=8;ctx.strokeRect(bx,by,bw,bh);ctx.shadowBlur=0;
     ctx.fillStyle="white";ctx.font="bold 12px Arial";ctx.textAlign="center";
     ctx.fillText("⚡ CYBER GUARDIAN  "+cityBoss.hp+"/"+cityBoss.maxHp,W/2,by+13);
+    ctx.shadowBlur=0;
+    ctx.fillStyle=cityBoss.laser?"#FFA9DD":"#AAFFF2";ctx.font="bold 11px Arial";
+    ctx.fillText(cityBoss.laser?"LASER ACTIVE · WAIT OR STOMP":"CORE OPEN · SPIN DASH [Z] OR STOMP",W/2,by+35);
     ctx.textAlign="left";
 }
 
 function drawCyberGuardian(nAlpha) {
-    if (cityBoss.defeated||!cityBoss.active) return;
+    if (cityBoss.defeated||(!cityBoss.active&&!CampaignStory.active())) return;
     let sx=cityBoss.x-cameraX, sy=cityBoss.y;
     if (sx>W+100||sx+cityBoss.w<-100) return;
     let flash=cityBoss.hitFlash>0&&frameCount%4<2;
@@ -5393,15 +5438,19 @@ function updateGameActionBar() {
     const saveFilesButton = document.getElementById("campaignSaveButton");
     const testButton = document.getElementById("playtestMenuButton");
     if (!saveButton) return;
-    const saveAvailable = gameState === "playing" || gameState === "paused";
+    const talking=CampaignStory.active();
+    const saveAvailable = !talking&&(gameState === "playing" || gameState === "paused");
+    document.getElementById("storyNextButton").hidden=!talking;
+    document.getElementById("storySkipButton").hidden=!talking;
+    updateCampaignInventoryButtons();
     saveButton.hidden = !saveAvailable;
     saveButton.disabled = practiceMode;
     saveButton.textContent = practiceMode ? "Save Game (Practice Disabled)" : "Save Game";
     saveButton.title = practiceMode ? "Practice never writes campaign saves." : "Save this act and its latest activated checkpoint.";
-    pauseButton.hidden = gameState !== "playing" && gameState !== "paused";
+    pauseButton.hidden = talking||gameState !== "playing" && gameState !== "paused";
     pauseButton.textContent = gameState === "paused" ? "Resume" : "Pause";
-    restartButton.hidden = practiceMode || !["paused","gameover","win"].includes(gameState);
-    saveFilesButton.hidden=practiceMode;
+    restartButton.hidden = talking||practiceMode || !["paused","gameover","win"].includes(gameState);
+    saveFilesButton.hidden=practiceMode||talking;
     saveFilesButton.title=`Current file: Save ${activeCampaignSlot}`;
     fullButton.textContent = document.fullscreenElement === document.body || parentFullscreen
         ? "Exit fullscreen"
@@ -5442,6 +5491,7 @@ function finishCampaignStage() {
         fetchLeaderboard();
         playSfx('win', 0.8);
         saveGame();
+        beginCampaignCaption("ending");
     }
 }
 
@@ -5834,6 +5884,7 @@ function serializeEgyptState() {
         state:egyptPhoenix.state,
         timer:egyptPhoenix.timer,
         firstPhaseDown:egyptPhoenix.firstPhaseDown,
+        starFelled:Boolean(egyptPhoenix.starFelled),
         secondPhaseDown:egyptPhoenix.secondPhaseDown,
         escapeActive:egyptPhoenix.escapeActive,
         escaped:egyptPhoenix.escaped,
@@ -5849,10 +5900,11 @@ function restoreEgyptState(saved) {
     egyptPhoenix = Object.assign({}, egyptPhoenix, {
         active:Boolean(saved.active),
         phase:saved.phase === 2 ? 2 : 1,
-        hp:Math.max(0,Math.min(egyptPhoenix.maxHp,Number(saved.hp)||egyptPhoenix.maxHp)),
+        hp:Number.isFinite(saved.hp)?Math.max(0,Math.min(egyptPhoenix.maxHp,saved.hp)):egyptPhoenix.maxHp,
         state:typeof saved.state === "string" ? saved.state : "hover",
         timer:Math.max(0,Number(saved.timer)||0),
         firstPhaseDown:Boolean(saved.firstPhaseDown),
+        starFelled:Boolean(saved.starFelled),
         secondPhaseDown:Boolean(saved.secondPhaseDown),
         escapeActive:Boolean(saved.escapeActive),
         escaped:Boolean(saved.escaped),
@@ -6100,7 +6152,10 @@ function beginEgyptEscape() {
 function updateEgyptPhoenix() {
     const st=getStage(currentLevel), b=egyptPhoenix;
     if(currentLevel!==12)return;
-    if(lynx.x>st.bossX-470&&!b.firstPhaseDown)b.active=true;
+    if(lynx.x>st.bossX-470&&!b.firstPhaseDown&&!b.active){
+        if(!battleCaptionReady("phoenix")){drawEgyptPhoenix(b,false);return;}
+        b.active=true;
+    }
     if(!b.firstPhaseDown)b.alive=true;
     if(b.hitCooldown>0)b.hitCooldown--;
     if(b.hitByDash&&!lynx.dashActive)b.hitByDash=false;
@@ -6117,6 +6172,7 @@ function updateEgyptPhoenix() {
                 b.active=true;egyptShots=[];playSfx("boss",.76);triggerShake(8);spawnParticles(b.x+b.w/2,b.y+b.h/2,"#EF4439",34);
             }else beginEgyptEscape();
         }else if(b.timer<=0&&b.state==="rise"){
+            if(b.starFelled){b.hp=0;b.secondPhaseDown=true;unlockGroundSlam();beginEgyptEscape();return;}
             b.state="hover";b.timer=45;b.y=b.baseY;
         }
         drawEgyptPhoenixMeter(b);
@@ -6727,13 +6783,17 @@ function updateDrawNightfall() {
         let scanOn=scanPhase>76&&scanPhase<116;
         let telegraph=scanPhase>=57&&scanPhase<=76;
         drawNightfallDrone(d,scanOn,telegraph);
-        let danger=scanOn&&lynx.x+lynx.width> d.x+d.w/2-12&&lynx.x<d.x+d.w/2+12&&lynx.y+lynx.height>d.y+20&&!lynx.isHit&&!lynx.airDashActive&&!lynx.dashActive;
+        let danger=lynx.starTimer<=0&&scanOn&&lynx.x+lynx.width> d.x+d.w/2-12&&lynx.x<d.x+d.w/2+12&&lynx.y+lynx.height>d.y+20&&!lynx.isHit&&!lynx.airDashActive&&!lynx.dashActive;
         if(danger){lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";}
     }
     updateNightfallGroundEnemies();
     let inv=lynx.starTimer>0||lynx.dashActive||lynx.airDashActive;
     if(currentLevel===15){
-        let b=mechBoss;if(lynx.x>MECHA_BOSS_X-580)b.active=true;
+        let b=mechBoss;
+        if(!b.active&&!b.defeated&&lynx.x>MECHA_BOSS_X-580){
+            if(battleCaptionReady("mech"))b.active=true;
+            else drawNightfallMech(b,false);
+        }
         if(b.hitCooldown>0)b.hitCooldown--;
         if(b.hitByDash&&!lynx.dashActive)b.hitByDash=false;
         if(b.active&&!b.defeated){
@@ -7058,6 +7118,7 @@ function updateLynxVisual(){
 
 function drawLynx(){
     if (skipLynxDraw) return;
+    drawSuperStarHalo();
     const grounded=lynx.dy===0;
     const speed=lynxVisual.speed;
     const moving=speed>.25;
@@ -7218,6 +7279,7 @@ function loadStage(stageNum, options) {
 }
 
 function resetAll(){
+    resetCampaignInventory();CampaignStory.reset();superStarDefeated.clear();
     newHslRunToken();campaignEyrieLineSeen=false;campaignLinesSeen.clear();
     let d=D();
     lynx.hp=d.playerHp;lynx.maxHp=d.playerHp+2;lynx.score=0;
@@ -7346,12 +7408,15 @@ function runWorldTick() {
     else if (w === 4) updateDrawGreece();
     else if (w === 5) updateDrawEgypt();
     else updateDrawNightfall();
+    if(!CampaignStory.active())applySuperStarContacts();
     drawFastLanes();
     polishFootsteps();
-    tickCampaignRoster();
-    tickHslRay();
+    if(!CampaignStory.active()){
+        tickCampaignRoster();
+        tickHslRay();
+        if(currentLevel===1&&!practiceMode)beginCampaignCaption("opening");
+    }
     campaignBossReadability(boss,hpBefore);
-    campaignBossBanter();
     drawSpeedRouteCue();
 }
 
@@ -7396,6 +7461,11 @@ function updateMenuAnimations() {
 
 function simulateFixedTick() {
     if(campaignSaveDialogOpen)return;
+    if(CampaignStory.active()){
+        CampaignStory.update();
+        if(!CampaignStory.active())onCampaignCaptionClosed();
+        return;
+    }
     frameCount++;
     simulationTickCount++;
     if (gameState === "start") updateMenuAnimations();
@@ -7752,6 +7822,7 @@ function drawGame(timestamp) {
     }
 
     if (practiceMode) drawPracticeStatus();
+    if(CampaignStory.active())CampaignStory.draw(ctx,{width:W,height:H,displayWidth:canvas.clientWidth});
     updateGameActionBar();
     requestAnimationFrame(drawGame);
 }
@@ -7830,6 +7901,7 @@ function respawnAtCheckpoint(){
             chaseMech.catchTimer = 0;
         }
     }
+    applySavedStarVictory();
     gameState = "playing";
 }
 
@@ -7845,6 +7917,7 @@ function continueFromSave(){
         ? sg.seenCutscenes.filter(id=>typeof id==="string")
         : [];
     const targetStage = sg.currentLevel;
+    CampaignStory.reset({seen:sg.storySeen??(targetStage!==1?["opening"]:[])});
     loadStage(targetStage);
     egyptPursuerAlive = Boolean(sg.egyptPursuerAlive);
     restoreCollectedCoinSlots(sg.collectedCoinSlots);
@@ -7875,6 +7948,8 @@ function continueFromSave(){
         lynx.airDashUnlocked = Boolean(sg.airDashUnlocked);
         lynx.groundSlamUnlocked = Boolean(sg.groundSlamUnlocked);
     }
+    restoreCampaignInventory(sg.inventory);
+    restoreStarBossVictories(sg.starDefeated);
     startIntro(getStageIntroLabel(targetStage), st.introBg);
     const fromCheckpoint=resume?.stageId===targetStage&&resume.active&&checkpoint.active;
     const where=fromCheckpoint
@@ -7888,6 +7963,7 @@ function retryPlayerAct(){
     if(checkpoint.active){respawnAtCheckpoint();return;}
     const id=currentLevel, st=getStage(id), picked=collectedCoinSlots();
     loadStage(id);
+    applySavedStarVictory();
     restoreCollectedCoinSlots(picked);
     lynx.hp=D().playerHp;
     startIntro(getStageIntroLabel(id),st.introBg);
@@ -7927,6 +8003,7 @@ function startNewCampaign(){
 }
 
 function handleSpaceAction() {
+    if(CampaignStory.active()){stepCampaignCaption(false);return;}
     if (gameState === "practicecomplete") {
         exitPracticeToTitle();
     } else if (gameState === "gameover" && practiceMode && practiceRun) {
@@ -7957,6 +8034,20 @@ function handleSpaceAction() {
 
 document.addEventListener("keydown",function(e){
     if(hslShopOpen||campaignSaveDialogOpen||document.getElementById("campaignRestartDialog").open)return;
+    if(CampaignStory.active()){
+        if(["Space","Enter","Escape"].includes(e.code)&&!e.repeat){
+            e.preventDefault();stepCampaignCaption(e.code==="Escape");
+        }
+        return;
+    }
+    if(["KeyE","KeyQ","KeyM"].includes(e.code)&&gameState==="playing"){
+        e.preventDefault();
+        if(!e.repeat){
+            if(e.code==="KeyE")collectCampaignPowerUp();
+            else activateCampaignPowerUp(e.code==="KeyQ"?"star":"magnet");
+        }
+        return;
+    }
     if(e.code==="KeyG"&&!e.repeat){e.preventDefault();shootHslRay();}
     if(e.code==="KeyA"){e.preventDefault();keys.ArrowLeft=true;}
     if(e.code==="KeyD"){e.preventDefault();keys.ArrowRight=true;}
@@ -8038,6 +8129,9 @@ window.addEventListener("focus", resetFrameClock);
 // Mouse click — difficulty buttons on start screen
 canvas.addEventListener("click",function(e){
     let rect=canvas.getBoundingClientRect();
+    if(CampaignStory.active()){
+        stepCampaignCaption(false,(e.clientX-rect.left)*W/rect.width,(e.clientY-rect.top)*H/rect.height);return;
+    }
     let scaleX=800/rect.width, scaleY=400/rect.height;
     let mx=(e.clientX-rect.left)*scaleX;
     let my=(e.clientY-rect.top)*scaleY;
@@ -8076,6 +8170,13 @@ canvas.addEventListener("click",function(e){
 });
 
 canvas.addEventListener("touchstart",function(e){
+    if(CampaignStory.active()){
+        e.preventDefault();
+        const r=canvas.getBoundingClientRect(),t=e.touches[0];
+        if(t)stepCampaignCaption(false,(t.clientX-r.left)*W/r.width,(t.clientY-r.top)*H/r.height);
+        else stepCampaignCaption(false);
+        return;
+    }
     if(gameState==="cutscene"){
         e.preventDefault();
         finishWorldCutscene();
@@ -8121,6 +8222,8 @@ if ('ontouchstart' in window) {
     document.getElementById('touchControls').style.display='flex';
 }
 
+document.getElementById("storyNextButton").addEventListener("click",()=>stepCampaignCaption(false));
+document.getElementById("storySkipButton").addEventListener("click",()=>stepCampaignCaption(true));
 document.getElementById("saveGameButton").addEventListener("click", saveCampaignManually);
 document.getElementById("pauseGameButton").addEventListener("click", () => {
     if (gameState === "playing") { _prevState="playing"; gameState="paused"; pauseHover=0; }
