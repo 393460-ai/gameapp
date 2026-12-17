@@ -103,7 +103,7 @@ export default function Home() {
             High<br />Speed<br /><span className="text-primary [-webkit-text-stroke:2px_hsl(250_45%_14%)]">Lynx</span>
           </h1>
           <p className="rise mt-5 max-w-md text-lg" style={{ animationDelay: ".16s" }}>
-            Sprint from the desert and alpine peaks through Neon City, Egypt, and Nightfall. Sixteen acts across five worlds, ending with a desperate city escape.
+            Sprint from the desert and alpine peaks through Neon City, Ancient Greece, Egypt, and Nightfall. Twenty-one acts across six worlds, ending with a desperate city escape.
           </p>
           <form onSubmit={start} className="rise mt-8 max-w-md" style={{ animationDelay: ".24s" }}>
             <label htmlFor="pn" className="font-mono text-xs uppercase tracking-wider">Leaderboard name (optional)</label>

@@ -12,7 +12,7 @@ out=Path(args.output).resolve()
 out.mkdir(parents=True,exist_ok=True)
 src=Path(__file__).resolve().parent.parent/"artifacts/high-speed-lynx/public"
 game=(src/"game.html").read_text()
-for name in ("route-scenery.js","campaign-art.js","enemy-sprites.js","campaign-roster.js","campaign-rewards.js","campaign-saves.js"):
+for name in ("route-scenery.js","campaign-art.js","enemy-sprites.js","campaign-roster.js","campaign-rewards.js","campaign-saves.js","greek-art.js","greece-world.js"):
     code=(src/name).read_text()
     tag=f'<script src="{name}"></script>'
     assert game.count(tag)==1 and "</script>" not in code
@@ -68,6 +68,9 @@ coins. Up climbs. X and C become available as you earn their abilities. P pauses
 checkpoints save automatically, or use Save Game from the pause menu. F toggles
 fullscreen. Touch controls appear
 on mobile. The Act Clear screen advances on its own or when you press Space.
+
+Ancient Greece (World 4) sits between Neon City and Egypt. An older save
+already past Greece keeps its exact place; start a new save to run all 21 acts.
 
 Look for gold-edged Speed Routes in every act. They are optional: follow the
 coins up to run faster, or stay on the regular path below.

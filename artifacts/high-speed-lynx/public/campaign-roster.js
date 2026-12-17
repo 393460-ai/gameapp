@@ -40,6 +40,7 @@ function campaignTerrain(x,id=currentLevel){
  if(id<=6)return groundAt(x,id===6&&x>10970);
  if(id<=9)return cityGroundAt(x,id);
  if(id<=12)return groundAtEgypt(x);
+ if(getStage(id).world===4)return groundAtGreece(x,id);
  return groundAtNightfall(x);
 }
 function egyptRosterNear(stageId,x,distance){

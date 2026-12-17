@@ -93,6 +93,8 @@
 <script src="campaign-art.js"></script>
 <script src="enemy-sprites.js"></script>
 <script src="campaign-roster.js"></script>
+<script src="greek-art.js"></script>
+<script src="greece-world.js"></script>
 <script src="campaign-rewards.js"></script>
 <script src="campaign-saves.js"></script>
 <script>
@@ -424,6 +426,13 @@ function playSfx(id, relVol) {
 // ── Music engine — chiptune loop per level ──────────────────
 // Each track is a sequence of [freq, duration] notes
 const MUSIC_TRACKS = {
+    greece:{loop:true,type:'triangle',leadVol:.23,bassType:'sine',bassVol:.21,arpType:'sine',arpVol:.10,
+        notes:[[392,.28],[440,.14],[466,.28],[523,.28],[587,.42],[523,.14],[466,.28],[440,.28],[392,.56],[0,.28],[349,.28],[392,.28],[440,.42],[392,.42]],
+        bass:[[98,.56],[0,.42],[131,.42],[117,.56],[98,.56],[87,.56],[98,.84]],
+        arp:[[784,.28],[0,.28],[932,.28],[1046,.28],[0,.28],[880,.28],[784,.56]]},
+    aegean:{loop:true,type:'triangle',leadVol:.25,bassType:'sine',bassVol:.26,hihat:true,
+        notes:[[294,.25],[0,.125],[311,.125],[349,.25],[370,.25],[349,.5],[294,.5],[262,.25],[294,.25],[349,.25],[392,.25],[370,.5],[311,.5],[294,.5]],
+        bass:[[73,.5],[0,.25],[87,.25],[73,.5],[65,.5],[73,.5],[98,.5],[77,.5],[73,.5]]},
     egypt:{loop:true,type:'triangle',leadVol:.24,bassType:'sine',bassVol:.19,arpType:'sine',arpVol:.08,
         notes:[[330,.36],[349,.18],[415,.36],[440,.36],[415,.18],[349,.36],[330,.72],[0,.36],[262,.36],[294,.18],[330,.36],[349,.36],[330,.18],[294,.36],[247,.72],[0,.36]],
         bass:[[82,.72],[0,.36],[110,.36],[82,.72],[0,.72],[65,.72],[0,.36],[73,.36],[62,.72],[0,.72]],
@@ -773,7 +782,7 @@ function updateTutorial() {
     }
 }
 
-//  GAME STATE & 16-ACT CAMPAIGN REGISTRY
+//  GAME STATE & 21-ACT CAMPAIGN REGISTRY
 // ═══════════════════════════════════════════════════════════════
 const STAGES = [
     { id:1,  world:1, worldName:"Desert",         code:"1.1", name:"Dune Run",         len:21000, accent:"#FF8C00", introBg:"#C8963E", music:"desert",   checkpointX:10500 },
@@ -792,7 +801,18 @@ const STAGES = [
     { id:14, world:6, worldName:"Nightfall City",  code:"6.2", name:"Rooftop Breakout", len:24000, accent:"#C1B7A7", introBg:"#111923", music: "nightfall",     checkpointX:12000 },
     { id:15, world:6, worldName:"Nightfall City",  code:"6.3", name:"Mecha Showdown",   len:18200, accent:"#E59D5F", introBg:"#24191A", music: "nightfall",     checkpointX:16100, bossX:16850, lockX:17800, bossType:"mecha" },
     { id:16, world:6, worldName:"Nightfall City",  code:"6.4", name:"Last Run",         len:18000, accent:"#D96E5C", introBg:"#141B23", music: "nightfall",     checkpointX:8800 },
+    // New acts use stable IDs. Old Egypt/Nightfall saves keep their original IDs.
+    { id:17, world:4, worldName:"Ancient Greece", code:"4.1", name:"Athena’s Garden",       len:19200, accent:"#C9F8D9", introBg:"#2A6D61", music:"greece", checkpointX:9500 },
+    { id:18, world:4, worldName:"Ancient Greece", code:"4.2", name:"Labyrinth of Knossos",  len:21000, accent:"#FFD887", introBg:"#8A4939", music:"greece", checkpointX:12800 },
+    { id:19, world:4, worldName:"Ancient Greece", code:"4.3", name:"Poseidon’s Passage",   len:16400, accent:"#A9E9FF", introBg:"#23466A", music:"aegean", checkpointX:14670, bossX:15240, lockX:15660 },
+    { id:20, world:4, worldName:"Ancient Greece", code:"4.4", name:"Athens Under Watch",   len:21400, accent:"#FFE5B1", introBg:"#695469", music:"greece", checkpointX:11600 },
+    { id:21, world:4, worldName:"Ancient Greece", code:"4.5", name:"Zeus & the Road to Rome", len:20200, accent:"#F0DCFF", introBg:"#4E4474", music:"aegean", checkpointX:16200, bossX:16810, lockX:17270 },
 ];
+const CAMPAIGN_ACTS = Object.freeze([...STAGES].sort((a,b)=>a.world-b.world||a.id-b.id));
+function nextCampaignStage(id=currentLevel) {
+    const i=CAMPAIGN_ACTS.findIndex(s=>s.id===id);
+    return i<0?null:CAMPAIGN_ACTS[i+1]||null;
+}
 function getStage(n) {
     let idx = Math.max(1, Math.min(STAGES.length, n || currentLevel)) - 1;
     return STAGES[idx];
@@ -814,7 +834,7 @@ function getWorldScoreSum(worldNum) {
 }
 function getPrevStagesScoreSum(upToStageId) {
     let sum = 0;
-    for (let i = 1; i < upToStageId; i++) sum += (levelScores[i] || 0);
+    for(const st of CAMPAIGN_ACTS){if(st.id===upToStageId)break;sum+=levelScores[st.id]||0;}
     return sum;
 }
 
@@ -1070,6 +1090,7 @@ function saveGame() {
             groundSlamUnlocked: lynx.groundSlamUnlocked,
             egyptPursuerAlive: Boolean(egyptPursuerAlive),
             egyptState: currentLevel === 12 ? serializeEgyptState() : null,
+            greeceState: getStage(currentLevel).world===4 ? serializeGreeceState() : null,
             levelScores: {...levelScores},
             seenCutscenes: seenCutscenes.slice(),
             checkpointResume: {
@@ -1844,6 +1865,7 @@ const WORLD_ROUTE_NODES = [
     { world:1, name:"Desert",    color:"#F59E0B", accent:"#FDE68A" },
     { world:2, name:"Mountain",  color:"#38BDF8", accent:"#BAE6FD" },
     { world:3, name:"Neon City", color:"#E879F9", accent:"#F5D0FE" },
+    { world:4, name:"Greece",    color:"#FFD68E", accent:"#FFF4CC" },
     { world:5, name:"Egypt",     color:"#2FBF9B", accent:"#D9E89A" },
     { world:6, name:"Nightfall", color:"#22D3EE", accent:"#A5F3FC" },
 ];
@@ -1859,7 +1881,8 @@ let cutsceneState = {
 function getWorldCutsceneMeta(fromWorld, toWorld) {
     if (fromWorld === 1 && toWorld === 2) return { id:"1-2", title:"DUNES TO FOOTHILLS", subtitle:"Speed leaves the Sunbaked Desert for the Alpine Peaks" };
     if (fromWorld === 2 && toWorld === 3) return { id:"2-3", title:"FOREST TO SKYLINE", subtitle:"Speed leaves the Giantwood forest for Neon City" };
-    if (fromWorld === 3 && toWorld === 5) return { id:"3-5", title:"NEON TO GIZA", subtitle:"Speed leaves Neon City for the fields and pyramids of Egypt" };
+    if (fromWorld === 3 && toWorld === 4) return { id:"3-greece", title:"SKYLINE TO SACRED GROVE", subtitle:"Speed leaves Neon City for the waterfalls beneath Athena’s statue." };
+    if (fromWorld === 4 && toWorld === 5) return { id:"4-5", title:"FROM ROME TO GIZA", subtitle:"Safe in Rome at last, Speed follows the coast toward Egypt." };
     if (fromWorld === 5 && toWorld === 6) return { id:"5-6", title:"PYRAMID ESCAPE", subtitle:"Speed emerges into Nightfall as the phoenix still follows" };
     return { id:"5-6", title:"PYRAMID ESCAPE", subtitle:"Speed emerges into Nightfall as the phoenix still follows" };
 }
@@ -1973,6 +1996,10 @@ function drawRouteMap(currentWorld, nextWorld, travelProgress, boxY) {
         } else if (node.world === 3) {
             // Neon towers glyph
             ctx.fillRect(nx - 6, lineY - 2, 3, 7); ctx.fillRect(nx - 1.5, lineY - 6, 3, 11); ctx.fillRect(nx + 3, lineY - 4, 3, 9);
+        } else if (node.world === 4) {
+            ctx.beginPath();ctx.moveTo(nx-8,lineY-2);ctx.lineTo(nx,lineY-7);ctx.lineTo(nx+8,lineY-2);ctx.closePath();ctx.fill();
+            for(let k=-1;k<=1;k++)ctx.fillRect(nx+k*5-1,lineY-1,2,6);
+            ctx.fillRect(nx-8,lineY+6,16,2);
         } else if (node.world === 5) {
             // Pyramid and sun glyph
             ctx.beginPath(); ctx.moveTo(nx - 7, lineY + 5); ctx.lineTo(nx, lineY - 5); ctx.lineTo(nx + 7, lineY + 5); ctx.closePath(); ctx.fill();
@@ -2051,35 +2078,10 @@ function drawWorldCutscene() {
         ctx.fillRect(Math.max(0, 320 - p*160), groundY, W, H - groundY);
         ctx.fillStyle = "#00F5FF";
         ctx.fillRect(Math.max(0, 320 - p*160), groundY, W, 3);
-    } else if (cs.id === "3-5") {
-        // Neon towers recede as the village fields and Giza skyline take over.
-        let sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, "#492A5C"); sky.addColorStop(.52, "#E6A66C"); sky.addColorStop(1, "#D8C17B");
-        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-        for (let i = 0; i < 7; i++) {
-            let bx = 18 + i * 58 - p * 160, bh = 72 + (i * 27) % 78;
-            ctx.fillStyle = "#221B3A"; ctx.fillRect(bx, groundY - bh, 42, bh);
-            ctx.fillStyle = i % 2 ? "#FF39C8" : "#20E6EE"; ctx.fillRect(bx + 9, groundY - bh + 18, 24, 4);
-        }
-        ctx.fillStyle = "#B98956";
-        ctx.beginPath(); ctx.moveTo(250 - p * 60, groundY); ctx.lineTo(555 - p * 60, 116); ctx.lineTo(860 - p * 60, groundY); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#E1BE7B";
-        ctx.beginPath(); ctx.moveTo(555 - p * 60, 116); ctx.lineTo(860 - p * 60, groundY); ctx.lineTo(560 - p * 60, groundY); ctx.closePath(); ctx.fill();
-        for (let i = 0; i < 5; i++) {
-            let hx = 420 + i * 80 - p * 190;
-            ctx.fillStyle = "#9C6947"; ctx.fillRect(hx, groundY - 38, 54, 38);
-            ctx.fillStyle = "#C88F55"; ctx.fillRect(hx - 5, groundY - 45, 64, 8);
-        }
-        let ground = ctx.createLinearGradient(0, 0, W, 0);
-        ground.addColorStop(0, "#241C37"); ground.addColorStop(Math.max(.15, .66 - p * .48), "#8E6242"); ground.addColorStop(1, "#C3955C");
-        ctx.fillStyle = ground; ctx.fillRect(0, groundY, W, H - groundY);
-        for (let i = 0; i < 8; i++) {
-            let px = 460 + i * 52 - p * 220;
-            ctx.strokeStyle = "rgba(66,116,66,.8)"; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(px, groundY); ctx.lineTo(px - 3, groundY - 34); ctx.stroke();
-            ctx.fillStyle = "#477444"; ctx.beginPath(); ctx.ellipse(px - 10, groundY - 34, 12, 4, -.3, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.ellipse(px + 9, groundY - 38, 12, 4, .3, 0, Math.PI * 2); ctx.fill();
-        }
+    } else if (cs.id === "3-greece" || cs.id === "4-5") {
+        const act=cs.id==="3-greece"?1:6;
+        window.GreekArt.backdrop(ctx,{act,width:W,height:H,camera:cs.frame*2.5,time:cs.frame,ground:groundY});
+        window.GreekArt.floor(ctx,{act,width:W,height:H,camera:cs.frame*4,time:cs.frame,ground:groundY});
     } else if (cs.id === "5-6") {
         // Speed exits the torchlit pyramid toward Nightfall while the phoenix follows.
         let sky = ctx.createLinearGradient(0, 0, W, H);
@@ -2179,7 +2181,7 @@ function drawIntro() {
     let slideX=W-(W*0.76)*Math.min(1,introFrame/30);
     ctx.fillStyle="rgba(0,0,0,0.72)"; ctx.fillRect(0,0,W,H);
     // Compact illustrated route map above intro card
-    drawRouteMap(st.world, Math.min(5, st.world + 1), 0, 18);
+    drawRouteMap(st.world, Math.min(6, st.world + 1), 0, 18);
     // Panel
     ctx.fillStyle=introBg;
     ctx.beginPath(); ctx.roundRect(slideX,H/2-45,W*0.76,126,14); ctx.fill();
@@ -5055,7 +5057,7 @@ function updateDrawCity(){
     }
     for(const t of cityTerrain)if(t.isRoof||t.isGround)strataB(t.x,t.y,t.w,t.isGround?H-t.y:13);
     let exitLocked = (currentLevel === 9 && !cityBoss.defeated);
-    drawNeonFlag(CITY_LEN-150,currentLevel===9?CITY_ROOF_Y-86:260,nAlpha,getStage(Math.min(STAGES.length,currentLevel+1)).code);
+    drawNeonFlag(CITY_LEN-150,currentLevel===9?CITY_ROOF_Y-86:260,nAlpha,(nextCampaignStage()?.code || "EXIT"));
     if (exitLocked) drawLockedGate(CITY_LOCK_X, "DEFEAT GUARDIAN", currentLevel===9?CITY_ROOF_Y-100:undefined, currentLevel===9?100:undefined);
     drawCheckpoint();
     drawProgressBar(lynx.x,CITY_LEN);
@@ -5364,7 +5366,7 @@ function finishCampaignStage() {
         return;
     }
     levelScores[currentLevel] = Math.max(0, lynx.score - getPrevStagesScoreSum(currentLevel));
-    if (currentLevel < STAGES.length) {
+    if (nextCampaignStage()) {
         gameState = "levelclear";
         campaignAdvanceAt=frameCount+105;
     } else {
@@ -5538,7 +5540,7 @@ function updateDrawVolcano() {
     HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
     for(let p of volcanoPlatforms)drawVolcanoPlatform(p);
     let exitLocked=currentLevel===12&&!calderaBoss.defeated;
-    drawFlag(VOLCANO_LEN-100,260,exitLocked?"#FF3333":"#FFD700",exitLocked?"LOCK":getStage(Math.min(STAGES.length,currentLevel+1)).code);
+    drawFlag(VOLCANO_LEN-100,260,exitLocked?"#FF3333":"#FFD700",exitLocked?"LOCK":(nextCampaignStage()?.code || "EXIT"));
     if(exitLocked)drawLockedGate(CALDERA_LOCK_X,"DEFEAT CALDERA");
     drawCheckpoint();drawProgressBar(lynx.x,VOLCANO_LEN);
 
@@ -6119,7 +6121,7 @@ function updateDrawEgypt() {
     for(const p of egyptPlatforms)drawEgyptPlatform(p);
     campaignCivilianCrowd();
     const exitLocked=currentLevel===12&&!egyptPhoenix.escapeActive&&!egyptPhoenix.escaped;
-    drawFlag(len-100,260,exitLocked?"#FF3333":"#FFD700",exitLocked?"LOCK":getStage(Math.min(STAGES.length,currentLevel+1)).code);
+    drawFlag(len-100,260,exitLocked?"#FF3333":"#FFD700",exitLocked?"LOCK":(nextCampaignStage()?.code || "EXIT"));
     if(exitLocked)drawLockedGate(st.lockX,"FOLLOW THE PHOENIX");
     drawCheckpoint();drawProgressBar(lynx.x,len);
     updateNewAbilityInput();
@@ -6237,6 +6239,12 @@ let chaseMech={active:false,x:-230,y:208,w:156,h:126,speed:3.7,catchTimer:0};
 let brokenStreetFloors=0;
 let nightfallScanPhase=0;
 
+// The Last Run's patrols are an approach to the checkpoint, not extra hazards piled
+// onto the mech set piece. Keep the existing checkpoint and all saved coordinates.
+function nightfallChaseStart() {
+    return getStage(16).checkpointX+36;
+}
+
 function resetNightfallStage(stageId,preserveCheckpoint) {
     let d=D();
     let st=getStage(stageId);
@@ -6252,35 +6260,43 @@ function resetNightfallStage(stageId,preserveCheckpoint) {
     }
     let hp=Math.max(6,d.bossHp);
     mechBoss={active:false,defeated:false,x:MECHA_BOSS_X+150,y:240,w:150,h:110,hp,maxHp:hp,state:"patrol",timer:70,dir:-1,phase:1,hitCooldown:0,hitByDash:false};
-    chaseMech={active:stageId===16,x:-250,y:208,w:156,h:126,speed:3.8,catchTimer:0};
+    chaseMech={active:false,x:-250,y:208,w:156,h:126,speed:3.8,catchTimer:0};
     const populateMix=(start,end,spacing,airY)=>{
+        const variant=stageId===13?"street":stageId===14?"roof":"security";
         let index=0;
         for(let x=start;x<end;x+=spacing,index++){
             if(safeNf(x))continue;
-            if(index%4===3){
-                let variant=stageId===13?"street":stageId===14?"roof":"security";
+            if(index%2===0){
+                // Patrol the actual street or one rooftop; don't float between levels.
+                const roof=stageId===14?nightfallTerrain.find(t=>t.isRoof&&t.w>=130&&
+                    Math.abs(x-(t.x+t.w/2))<85):null;
+                const baseX=roof?Math.max(roof.x+22,Math.min(roof.x+roof.w-58,x)):x;
                 nightfallGroundEnemies.push({
-                    x,y:groundAtNightfall(x)-27,w:38,h:27,baseX:x,
-                    patrolMin:Math.max(480,x-92),patrolMax:Math.min(end-80,x+92),
-                    dir:index%2?1:-1,speed:stageId===13?1.05:1.2,
-                    type:stageId===13?"patrol":"charger",variant,state:"patrol",
-                    timer:46+(index%3)*11,cooldown:100,dead:false
+                    x:baseX,y:(roof?.y??350)-27,w:38,h:27,baseX,surfaceY:roof?.y??350,
+                    patrolMin:roof?roof.x+6:Math.max(480,x-93),
+                    patrolMax:roof?roof.x+roof.w-44:Math.min(end-45,x+93),
+                    chargeRunout:roof?0:65,
+                    dir:index%4?1:-1,speed:(stageId===13?1.05:1.2)*d.enemySpeed,
+                    type:roof||stageId!==13&&stageId!==16&&index%4===2?"charger":"patrol",
+                    variant,state:"patrol",timer:46+(index%3)*11,cooldown:64+(index%3)*18,dead:false
                 });
             }else{
                 nightfallDrones.push({
                     x,y:airY+(index%3)*11,w:38,h:22,baseX:x,
-                    phase:x%150,dir:index%2?1:-1,
-                    variant:stageId===13?"market":stageId===14?"roof":"security"
+                    phase:x%150,scanOffset:(index*41)%150,dir:index%4===1?1:-1,
+                    variant:stageId===13?"market":variant
                 });
             }
         }
     };
     if(stageId===13){
-        populateMix(520,NIGHTFALL_LEN-520,540,164);
+        populateMix(520,NIGHTFALL_LEN-520,365,164);
     }else if(stageId===14){
-        populateMix(460,NIGHTFALL_LEN-480,360,144);
+        populateMix(560,NIGHTFALL_LEN-510,315,144);
     }else if(stageId===15){
-        populateMix(560,st.checkpointX-450,460,154);
+        populateMix(560,st.checkpointX-520,330,154);
+    }else if(stageId===16){
+        populateMix(570,st.checkpointX-630,305,159);
     }
     if(!preserveCheckpoint)resetCheckpoint(NIGHTFALL_LEN,()=>350,st.checkpointX);
 }
@@ -6383,7 +6399,7 @@ function drawNightfallGroundEnemy(e) {
 function updateNightfallGroundEnemies() {
     for(const e of nightfallGroundEnemies){
         if(e.dead)continue;
-        e.y=groundAtNightfall(e.x+e.w/2)-e.h;
+        e.y=e.surfaceY-e.h;
         if(e.cooldown>0)e.cooldown--;
         if(e.state==="patrol"){
             e.x+=e.dir*e.speed;
@@ -6396,13 +6412,13 @@ function updateNightfallGroundEnemies() {
             if(--e.timer<=0){e.state="charge";e.timer=36;}
         }else if(e.state==="charge"){
             e.x+=e.dir*5.2;
-            if(e.x<e.patrolMin-70||e.x>e.patrolMax+70||--e.timer<=0){
-                e.x=Math.max(e.patrolMin-70,Math.min(e.patrolMax+70,e.x));e.state="recover";e.timer=28;
+            if(e.x<e.patrolMin-e.chargeRunout||e.x>e.patrolMax+e.chargeRunout||--e.timer<=0){
+                e.x=Math.max(e.patrolMin-e.chargeRunout,Math.min(e.patrolMax+e.chargeRunout,e.x));e.state="recover";e.timer=28;
             }
         }else if(e.state==="recover"){
             if(--e.timer<=0)e.state="patrol";
         }
-        e.y=groundAtNightfall(e.x+e.w/2)-e.h;
+        e.y=e.surfaceY-e.h;
         drawNightfallGroundEnemy(e);
         const overlaps=lynx.x<e.x+e.w&&lynx.x+lynx.width>e.x&&lynx.y<e.y+e.h&&lynx.y+lynx.height>e.y;
         const invincible=lynx.starTimer>0||lynx.dashActive||lynx.dashSafeTimer>0||lynx.airDashActive;
@@ -6594,9 +6610,16 @@ function updateDrawNightfall() {
     if(currentLevel===13)repeatWorld(79,.90,(k,x)=>artLine('#ffbf8267',1,[[x,361+k%3*4],[x+18,361+k%3*4]]));
     drawNightfallCrowds();
     let exitLocked=currentLevel===15&&!mechBoss.defeated;
-    drawNeonFlag(NIGHTFALL_LEN-100,260,0.9,currentLevel<STAGES.length?getStage(currentLevel+1).code:"EXIT");
+    drawNeonFlag(NIGHTFALL_LEN-100,260,0.9,nextCampaignStage()?.code || "EXIT");
     if(exitLocked)drawLockedGate(MECHA_LOCK_X,"EXPOSE THE CORE");
     drawCheckpoint();drawProgressBar(lynx.x,NIGHTFALL_LEN);
+    if(currentLevel===16&&lynx.x>=nightfallChaseStart()&&!chaseMech.active){
+        chaseMech.active=true;
+        chaseMech.x=lynx.x-300;
+        chaseMech.catchTimer=0;
+        triggerShake(5);
+        playSfx("boss",.65);
+    }
     if(currentLevel===16&&chaseMech.active){
         ctx.fillStyle="rgba(12,18,32,.78)";ctx.fillRect(10,47,116,23);
         ctx.fillStyle="#FF6870";ctx.fillRect(10,47,3,23);
@@ -6630,8 +6653,9 @@ function updateDrawNightfall() {
     nightfallScanPhase=(nightfallScanPhase+1)%150;
     for(let d of nightfallDrones){
         d.x=d.baseX+Math.sin((frameCount+d.phase)*0.025)*85;
-        let scanOn=nightfallScanPhase>76&&nightfallScanPhase<116;
-        let telegraph=nightfallScanPhase>=57&&nightfallScanPhase<=76;
+        const scanPhase=(nightfallScanPhase+d.scanOffset)%150;
+        let scanOn=scanPhase>76&&scanPhase<116;
+        let telegraph=scanPhase>=57&&scanPhase<=76;
         drawNightfallDrone(d,scanOn,telegraph);
         let danger=scanOn&&lynx.x+lynx.width> d.x+d.w/2-12&&lynx.x<d.x+d.w/2+12&&lynx.y+lynx.height>d.y+20&&!lynx.isHit&&!lynx.airDashActive&&!lynx.dashActive;
         if(danger){lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";}
@@ -6665,8 +6689,7 @@ function updateDrawNightfall() {
             let bw=220;ctx.fillStyle="rgba(0,0,0,.7)";ctx.fillRect(W/2-bw/2,42,bw,18);ctx.fillStyle=b.phase===2?"#D65755":"#D4A260";ctx.fillRect(W/2-bw/2,42,bw*(b.hp/b.maxHp),18);ctx.strokeStyle="#E2C89D";ctx.strokeRect(W/2-bw/2,42,bw,18);
             if(!b.defeated&&!lynx.isHit&&!inv&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y){lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();if(lynx.hp<=0)gameState="gameover";}
         }
-    }else if(currentLevel===16){
-        chaseMech.active=true;
+    }else if(currentLevel===16&&chaseMech.active){
         let distance=lynx.x-(chaseMech.x+chaseMech.w);
         chaseMech.speed=Math.max(3.4,Math.min(6.2,4.2+(distance>500?0.2:distance<170?1.5:0)));
         chaseMech.x+=chaseMech.speed;
@@ -7100,6 +7123,10 @@ function loadStage(stageNum, options) {
         buildCityStage(st.id);
         initClouds('city');
         initWeather('rain', 100);
+    } else if (st.world === 4) {
+        lynx.ground = 350;
+        lynx.y = groundAtGreece(lynx.x+lynx.width/2,st.id)-lynx.height;
+        buildGreeceStage(st.id);
     } else if (st.world === 5) {
         lynx.ground = 350;
         lynx.y = 320;
@@ -7246,6 +7273,7 @@ function runWorldTick() {
     if (w === 1) updateDrawDesert();
     else if (w === 2) updateDrawMountain();
     else if (w === 3) updateDrawCity();
+    else if (w === 4) updateDrawGreece();
     else if (w === 5) updateDrawEgypt();
     else updateDrawNightfall();
     drawFastLanes();
@@ -7584,7 +7612,7 @@ function drawGame(timestamp) {
             if(w===1){ctx.fillStyle="#87CEEB";ctx.fillRect(0,0,W,H);ctx.fillStyle="#C8963E";ctx.fillRect(0,355,W,H-355);}
             else if(w===2){let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#4A90D9");sky.addColorStop(1,"#A8D5F0");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);}
             else if(w===3){ctx.fillStyle="#050518";ctx.fillRect(0,0,W,H);}
-            else if(w===4){ctx.fillStyle="#401008";ctx.fillRect(0,0,W,H);ctx.fillStyle="#D83B10";ctx.fillRect(0,355,W,H-355);}
+            else if(w===4){drawGreeceScenery(0,introFrame);}
             else{ctx.fillStyle="#071527";ctx.fillRect(0,0,W,H);}
             drawIntro();
 
@@ -7593,11 +7621,11 @@ function drawGame(timestamp) {
 
         } else if(gameState==="levelclear"){
             let st = getStage(currentLevel);
-            let nextSt = getStage(Math.min(STAGES.length, currentLevel + 1));
+            let nextSt = nextCampaignStage() || st;
             if(st.world===1){ctx.fillStyle="#87CEEB";ctx.fillRect(0,0,W,H);ctx.fillStyle="#C8963E";ctx.fillRect(0,355,W,H-355);}
             else if(st.world===2){let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#4A90D9");sky.addColorStop(1,"#A8D5F0");ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);}
             else if(st.world===3){ctx.fillStyle="#050518";ctx.fillRect(0,0,W,H);}
-            else if(st.world===4){ctx.fillStyle="#401008";ctx.fillRect(0,0,W,H);ctx.fillStyle="#D83B10";ctx.fillRect(0,355,W,H-355);}
+            else if(st.world===4){drawGreeceScenery(cameraX,frameCount);}
             else{ctx.fillStyle="#071527";ctx.fillRect(0,0,W,H);}
             drawLynx();
             drawRouteMap(st.world, nextSt.world, 0, 12);
@@ -7622,8 +7650,8 @@ function drawGame(timestamp) {
             ctx.fillStyle="rgba(0,0,0,0.72)";ctx.fillRect(80,80,640,310);
             ctx.textAlign="center";
             ctx.fillStyle="#FFD700";ctx.font="bold 44px Arial";ctx.fillText("🏆  YOU WIN!",W/2,130);
-            ctx.fillStyle="white";ctx.font="18px Arial";ctx.fillText("Desert:"+getWorldScoreSum(1)+" + Mountain:"+getWorldScoreSum(2)+" + Neon:"+getWorldScoreSum(3)+" + Egypt:"+getWorldScoreSum(5)+" + Nightfall:"+getWorldScoreSum(6)+" = "+lynx.score,W/2,160);
-            ctx.fillStyle="#FFD700";ctx.font="14px Arial";ctx.fillText("All 16 acts cleared. Nightfall escaped. Space opens Save Files.",W/2,185);
+            ctx.fillStyle="white";ctx.font="15px Arial";ctx.fillText("Desert: "+getWorldScoreSum(1)+" · Mountain: "+getWorldScoreSum(2)+" · Neon: "+getWorldScoreSum(3)+" · Greece: "+getWorldScoreSum(4)+" · Egypt: "+getWorldScoreSum(5)+" · Nightfall: "+getWorldScoreSum(6),W/2,160);
+            ctx.fillStyle="#FFD700";ctx.font="14px Arial";ctx.fillText("Nightfall escaped. Campaign complete. Space opens Save Files.",W/2,185);
             if(location.protocol!=="file:"&&PLAYER_NAME!=="Guest"){
                 const secAgo=Math.floor((Date.now()-_lbLastFetch)/1000);
                 ctx.fillStyle=_lbFetching?"#00FFAA":"rgba(255,255,255,0.55)";
@@ -7671,6 +7699,8 @@ function respawnAtCheckpoint(){
         lynx.y = groundAt(checkpoint.x + lynx.width / 2) - lynx.height;
     } else if (st.world === 3) {
         lynx.y = cityGroundAt(checkpoint.x + lynx.width / 2, currentLevel) - lynx.height;
+    } else if (st.world === 4) {
+        lynx.y = groundAtGreece(checkpoint.x+lynx.width/2,st.id)-lynx.height;
     } else if (st.world === 5) {
         lynx.y = groundAtEgypt(checkpoint.x + lynx.width / 2) - lynx.height;
     } else {
@@ -7718,11 +7748,13 @@ function respawnAtCheckpoint(){
         cityBoss.x = CITY_BOSS_X + 150; cityBoss.dir = 1; cityBoss.phase = 1;
         cityBoss.laserTimer = 0; cityBoss.laser = null; cityBoss.spawnTimer = 0;
         cityBoss.miniDrones = []; cityBoss.isHit = false; cityBoss.hitFlash = 0; cityBoss.hitTimer = 0;
+    } else if (st.world===4) {
+        resetGreeceEncounter(checkpoint.x);
     } else if (currentLevel >= 10 && currentLevel <= 12) {
         resetEgyptStage(currentLevel, true);
     } else if (currentLevel >= 13 && currentLevel <= 16) {
         resetNightfallStage(currentLevel, true);
-        if (currentLevel === 16) {
+        if (currentLevel === 16 && checkpoint.x >= nightfallChaseStart()) {
             chaseMech.active = true;
             chaseMech.x = Math.max(-250, checkpoint.x - 320);
             chaseMech.catchTimer = 0;
@@ -7731,7 +7763,7 @@ function respawnAtCheckpoint(){
     gameState = "playing";
 }
 
-// Continue from old 1..3 / 1..9 saves and the expanded 1..16 campaign
+// Continue from old 1..3 / 1..9 saves and the expanded campaign
 function continueFromSave(){
     let sg = loadGame();
     if (!sg) return;
@@ -7740,7 +7772,7 @@ function continueFromSave(){
     if(typeof sg.runToken==="string")hslRunToken=sg.runToken;
     levelScores = Object.assign(Object.fromEntries(STAGES.map(s=>[s.id,0])), sg.levelScores || {});
     seenCutscenes = Array.isArray(sg.seenCutscenes)
-        ? sg.seenCutscenes.map(id => id === "3-4" ? "3-5" : id)
+        ? sg.seenCutscenes.filter(id=>typeof id==="string")
         : [];
     const targetStage = sg.currentLevel;
     loadStage(targetStage);
@@ -7752,6 +7784,7 @@ function continueFromSave(){
             : sg.egyptState;
         restoreEgyptState(bossSave);
     }
+    if(getStage(targetStage).world===4)restoreGreeceState(sg.greeceState);
     lynx.score = sg.score || 0;
     lynx.hp = Math.max(1, sg.hp || D().playerHp);
     lynx.coins = sg.coins || 0;
@@ -7836,9 +7869,10 @@ function handleSpaceAction() {
         finishWorldCutscene();
     } else if (gameState === "levelclear") {
         let curSt = getStage(currentLevel);
-        let nextNum = Math.min(STAGES.length, currentLevel + 1);
-        let nextSt = getStage(nextNum);
-        let csId = curSt.world + "-" + nextSt.world;
+        let nextSt = nextCampaignStage();
+        if(!nextSt)return;
+        let nextNum = nextSt.id;
+        let csId = getWorldCutsceneMeta(curSt.world,nextSt.world).id;
         if (nextSt.world > curSt.world && !seenCutscenes.includes(csId)) {
             startWorldCutscene(curSt.world, nextSt.world, nextNum);
         } else {
@@ -8098,6 +8132,7 @@ window.__HSL__ = {
                 climbables:mtnObjs.filter(o=>o.type==='tree'||o.type==='giantTree').map(o=>({type:o.type,x:o.x,y:o.y,w:o.w,h:o.h,climbTopY:o.climbTopY})),
                 nestStart:EYRIE_FLOOR_X
             },
+            greece:getStage(currentLevel).world===4?{boss:{...greeceBoss},storm:{...greeceStorm},race:{...greeceRace},platformCount:greecePlatforms.length,enemies:greeceEnemies.length}:null,
             egypt: {
                 platforms:egyptPlatforms.map(p=>Object.assign({},p)),
                 defenders:egyptDefenders.map(e=>Object.assign({},e)),

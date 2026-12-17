@@ -60,6 +60,7 @@ function tickHslRay(){
    if(e){e.dead=true;scored=true;lynx.score+=60;}
    if(!scored&&currentLevel===3&&scorpionBoss.active&&hits(p,scorpionBoss))scored=damageScorpionBoss('ray');
    if(!scored&&currentLevel===6&&eagleBoss.active&&hits(p,eagleBoss))scored=damageEagleBoss('ray');
+   if(!scored&&getStage(currentLevel).world===4)scored=hitGreeceRay(p,hits);
    if(scored){spawnParticles(p.x,p.y,'#ffe17a',5);playSfx('hit',.27);}
    if(scored||p.life<=0)hslRayShots.splice(i,1);
  }
