@@ -8,14 +8,14 @@ const GREECE_ROSTER={
  21:{guardian:[910,4020,7110,9810,12980,14540],helios:[1850,5440,8240,10730,13850,15240],cerberus:[3130,6210,9260,11720,14190]}
 };
 const GREEK_FOES={
- guardian:{w:36,h:48,tell:34,active:28,recover:55,detect:145,color:"#FFDEA0"},
- cerberus:{w:79,h:47,tell:45,active:35,recover:62,detect:220,color:"#FFADAB"},
- helios:{w:46,h:62,tell:50,active:30,recover:68,detect:280,color:"#FFE287"}
+ guardian:{w:36,h:48,tell:32,active:30,recover:56,detect:300,color:"#FFDEA0"},
+ cerberus:{w:79,h:47,tell:38,active:39,recover:60,detect:375,color:"#FFADAB"},
+ helios:{w:46,h:62,tell:43,active:34,recover:63,detect:365,color:"#FFE287"}
 };
 const GREECE_RACE_START=1650, GREECE_RACE_FINISH=10020;
 const GREECE_ESCAPE_X=17330;
 const GREECE_CUES={
- 17:[["ATHENA’S GARDEN","Follow the waterfalls through the sacred grove."],["THE OLIVE TERRACES","The low trail winds between the pools. Gold edges mark the fast route."]],
+ 17:[["ATHENA’S GARDEN","Jump over amber shields, or hit from behind."],["THE OLIVE TERRACES","The low trail winds between the pools. Gold edges mark the fast route."]],
  18:[["LABYRINTH OF KNOSSOS","Race Hermes over the walls or take the lower trail past Cerberus."],["THE HARBOR GATE","Follow the red columns to the ship bound for Athens."]],
  19:[["POSEIDON’S PASSAGE","Stay on deck. Glowing marks warn where lightning will hit."],["LAND AHEAD","Athens is in sight. Poseidon is still between you and the shore."]],
  20:[["ATHENS UNDER WATCH","Zeus is watching from the clouds. Get to the Acropolis."],["ACROPOLIS APPROACH","Cross the market roofs or climb the marble terraces."]],
@@ -165,7 +165,8 @@ function tickGreeceFoes(oldFoot){
   if(e.mode==="idle"){
    if(Math.abs(e.x-greekPlayerCenter())<d.detect&&Math.abs(e.y-lynx.y)<152){
     e.mode="tell";e.timer=d.tell;e.dir=greekPlayerCenter()<e.x+e.w/2?-1:1;
-    if(e.type==="cerberus")playSfx("tyrantRoar",.28);
+    if(e.type==="cerberus")playSfx("tyrantRoar",.34);
+   if(e.type==="guardian")playSfx("armor",.22);
    }
   }else if(--e.timer<=0){
    if(e.mode==="tell"){
@@ -177,7 +178,7 @@ function tickGreeceFoes(oldFoot){
    }
   }
   if(e.mode==="active"&&e.type!=="helios"){
-   e.x=Math.max(e.home-166,Math.min(e.home+166,e.x+e.dir*(e.type==="cerberus"?5.8:3.3)*D().enemySpeed));
+   e.x=Math.max(e.home-166,Math.min(e.home+166,e.x+e.dir*(e.type==="cerberus"?6.65:4.45)*Math.max(.82,D().enemySpeed)));
   }else if(e.mode==="idle"&&Math.abs(e.x-e.home)>1){
    e.x+=Math.sign(e.home-e.x)*Math.min(1.2,Math.abs(e.home-e.x));
   }
@@ -193,9 +194,14 @@ function tickGreeceFoes(oldFoot){
    else artLine(d.color,2,[[mid,e.ground-2],[mid+e.dir*(22+65*charge),e.ground-2]]);
    ctx.restore();
   }
+  const braced=(e.type==="guardian"||e.type==="cerberus")&&(e.mode==="tell"||e.mode==="active");
+  if(braced){
+   drawRushGuard(e,e.dir);
+   if(blockEnemyRush(e,e.dir)){greekSprite(e);continue;}
+  }
   const hit=greekMelee(e,oldFoot);
   if(hit.attack){greekFoeDown(e,hit.stomp);continue;}
-  if(e.mode==="active"&&e.type!=="helios"&&!e.hit&&campaignOverlap(e.x+9,e.y+8,e.w-18,e.h-8)&&campaignHurt())e.hit=true;
+  if((e.mode==="active"||braced)&&e.type!=="helios"&&!e.hit&&campaignOverlap(e.x+9,e.y+8,e.w-18,e.h-8)&&campaignHurt())e.hit=true;
   greekSprite(e);
  }
 }

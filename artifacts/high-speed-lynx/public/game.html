@@ -1571,6 +1571,14 @@ const pickupGlints = [];
 function drawSpinCoin(sx, cy, type, frame, bobOffset) {
     const phase=frame*0.105+(bobOffset||0), bob=Math.sin(phase*.78)*2.2;
     const face=Math.abs(Math.cos(phase)), cx=sx+7, top=Math.round(cy+bob);
+    if(type==="core"){
+        ctx.save();ctx.translate(cx,top+6);
+        const pulse=1+Math.sin(frame*.10)*.09;ctx.scale(pulse,pulse);
+        ctx.beginPath();ctx.moveTo(0,6);ctx.bezierCurveTo(-16,-3,-6,-11,0,-5);
+        ctx.bezierCurveTo(6,-11,16,-3,0,6);ctx.closePath();
+        ctx.lineWidth=2;ctx.strokeStyle="#6C263B";ctx.fillStyle="#FF667C";ctx.fill();ctx.stroke();
+        ctx.fillStyle="#FFE6DD";ctx.fillRect(-5,-5,3,2);ctx.restore();return;
+    }
     const gold=type==='gold', chip=type==='chip';
     const edge=gold?"#75420D":chip?"#07516D":"#762B32";
     const rim=gold?"#D58A18":chip?"#1386A5":"#B75A55";
@@ -1649,13 +1657,28 @@ function restoreCollectedCoinSlots(slots){
 function placeLevelCoins(startX,endX,groundFn,density) {
     coins=[];
     let spacing=Math.floor((endX-startX)/density);
+    const safeHearts=[];
     for (let i=0;i<density;i++) {
         let x=startX+i*spacing+artRand(i,currentLevel*11+13)*spacing*0.5;
         let g=groundFn?groundFn(x):350;
         let r=artRand(i,currentLevel*11+17);
-        let type=r<0.65?'gold':r<0.88?'chip':'core';
+        let type=r>=0.65&&r<0.88?'chip':'gold';
         let elev=(artRand(i,currentLevel*11+29)<0.4)?60+artRand(i,currentLevel*11+31)*80:20;
         coins.push({x,y:g-elev,type,collected:false,bobOffset:Math.random()*Math.PI*2});
+        const safeSurface=Number.isFinite(g)&&g>=110&&g<=H-40&&
+            (!groundFn||[-24,-12,12,24].every(dx=>Math.abs(groundFn(x+dx)-g)<13));
+        if(safeSurface&&x>startX+370&&x<endX-95)safeHearts.push({i,x,g});
+    }
+    // Replace existing coin slots rather than inserting/removing them: old saves
+    // still refer to precisely the same collected slots. Pick reachable stops,
+    // not random clusters of auto-healing in the middle of a coin trail.
+    const count=({easy:3,normal:2,hard:1})[difficulty]+(endX-startX>=20500&&difficulty==="easy"?1:0);
+    const fractions=count===4?[.21,.43,.64,.84]:count===3?[.26,.54,.82]:count===2?[.36,.76]:[.65];
+    for(const t of fractions){
+        const target=startX+t*(endX-startX);
+        const best=safeHearts.reduce((a,b)=>coins[b.i].type!=="core"&&
+            (!a||Math.abs(b.x-target)<Math.abs(a.x-target))?b:a,null);
+        if(best){coins[best.i].type="core";coins[best.i].y=best.g-24;}
     }
 }
 
@@ -1844,9 +1867,44 @@ function handleDash() {
     }
 }
 
+function drawRushGuard(o,dir) {
+    const x=o.x-cameraX+(dir>0?o.w+2:-2),y=o.y+o.h*.45;
+    if(x<-40||x>W+40)return;
+    ctx.save();
+    const span=Math.min(17,o.h*.42),pulse=.72+Math.sin(frameCount*.18)*.18;
+    ctx.globalAlpha=pulse;
+    artLine("#604557",5,[[x-dir*4,y-span],[x+dir*4,y-span*.48],[x+dir*4,y+span*.48],[x-dir*4,y+span]]);
+    artLine("#FFDEA2",2,[[x-dir*4,y-span],[x+dir*4,y-span*.48],[x+dir*4,y+span*.48],[x-dir*4,y+span]]);
+    ctx.restore();
+}
+function blockEnemyRush(o,dir) {
+    if(!lynx.dashActive||lynx.starTimer>0||lynx.groundSlamActive||!campaignOverlap(o.x,o.y,o.w,o.h))return false;
+    const mid=o.x+o.w*.5, center=lynx.x+lynx.width*.5;
+    const dashDir=keys.ArrowLeft?-1:keys.ArrowRight?1:lynx.facing||1;
+    // Sample the incoming side too: a fast dash can cross the shield's
+    // midpoint in a single fixed tick before its front touch is resolved.
+    if(dashDir===dir||(center-dashDir*lynx.dashSpeed-mid)*dir<-2)return false;
+    if(lynx.dy>0&&lynx.y+lynx.height<=o.y+12)return false;
+    lynx.x=dir<0?Math.max(0,o.x-lynx.width-8):o.x+o.w+8;
+    campaignRunVx=dir*2.4;
+    lynx.dashActive=false;lynx.dashTimer=0;lynx.dashCooldown=40;
+    lynx.dashSafeTimer=Math.max(lynx.dashSafeTimer,16);
+    lynx.dy=-3.5;lynx.grounded=false;
+    playSfx("armor",.62);triggerShake(4);
+    spawnParticles(dir<0?o.x:o.x+o.w,o.y+o.h*.44,"#FFD995",10);
+    return true;
+}
+function legacyRushGuard(o) {
+    if(o.type==="charger"&&["windup","charge"].includes(o.state))return o.chargeDir||o.dir||-1;
+    if(o.type==="goat"&&o.state==="charge")return o.chargeDir||o.dir||-1;
+    if(o.type==="bot"&&o.rushGuard)return o.dir||-1;
+    return 0;
+}
 // Check if lynx dash-attacks an enemy object (call per enemy during update)
 function checkDashAttack(o) {
     if (!lynx.dashActive) return false;
+    const shield=legacyRushGuard(o);
+    if(shield&&blockEnemyRush(o,shield))return false;
     if (lynx.x<o.x+o.w && lynx.x+lynx.width>o.x && lynx.y<o.y+o.h && lynx.y+lynx.height>o.y) {
         lynx.score += 60*combo.multiplier;
         registerComboHit(o.x, o.y);
@@ -3553,6 +3611,8 @@ function updateDrawDesert() {
         if (!o.authored && o.x + o.w < cameraX - 150) { desertObjs.splice(i, 1); continue; }
         if (o.x - cameraX < -120 || o.x - cameraX > W + 140) continue;
         drawDesertObj(o);
+        const desertShield=legacyRushGuard(o);
+        if(desertShield)drawRushGuard(o,desertShield);
         let invincible = lynx.starTimer > 0 || lynx.dashActive || lynx.dashSafeTimer > 0;
         if (frameCount % 120 === 0 && Math.random() < 0.3) {
             let dx = Math.abs(lynx.x - o.x);
@@ -4360,7 +4420,7 @@ function updateDrawMountain(){
             if (o.chargeCooldown > 0) o.chargeCooldown--;
             if (o.state === 'patrol' && o.chargeCooldown === 0 && Math.abs(distToLynx) < 280) {
                 o.state = 'charge'; o.chargeDir = distToLynx > 0 ? 1 : -1; o.dir = o.chargeDir;
-                o.speed = o.chargeSpeed * d.enemySpeed; playSfx('goat_charge', 0.5);
+                o.speed = o.chargeSpeed * Math.max(.72,d.enemySpeed); playSfx('goat_charge', 0.5);
             }
             if (o.state === 'charge') {
                 if (o.x > o.patrolMax + 120 || o.x < o.patrolMin - 120) {
@@ -4372,6 +4432,8 @@ function updateDrawMountain(){
             o.x += o.speed * (o.state === 'charge' ? o.chargeDir : o.dir);
             o.y = groundAt(o.x + o.w/2) - o.h;
             drawGoat(o);
+            const goatShield=legacyRushGuard(o);
+            if(goatShield)drawRushGuard(o,goatShield);
             if (lynx.dashActive && checkDashAttack(o)) {
                 spawnDeath('rat_squash', o.x+o.w/2, o.y+o.h/2); playSfx('stomp', 0.5); o.dead = true; continue;
             }
@@ -4720,6 +4782,8 @@ function buildCityStage(stageId) {
 
     resetCheckpoint(CITY_LEN, x=>cityGroundAt(x,stageId), st.checkpointX);
     placeLevelCoins(200, (stageId === 9 ? st.checkpointX - 240 : CITY_LEN - 260), x=>cityGroundAt(x,stageId), stageId === 9 ? 110 : 138);
+    let securityCount=0;
+    for(const o of cityObjs)if(o.type==="bot")o.rushGuard=securityCount++%3===0;
     placePowerUps(500, (stageId === 9 ? st.checkpointX - 480 : CITY_LEN - 500), x=>cityGroundAt(x,stageId), stageId === 9 ? 8 : 10);
 }
 
@@ -5096,6 +5160,8 @@ function updateDrawCity(){
             }
             if(!lynx.isHit&&!inv)checkHit(o);
         } else if(o.type==='bot'){o.x+=o.speed*o.dir;if(o.x>o.patrolMax)o.dir=-1;if(o.x<o.patrolMin)o.dir=1;drawBot(o,nAlpha);
+            const botShield=legacyRushGuard(o);
+            if(botShield)drawRushGuard(o,botShield);
             let inv=lynx.starTimer>0||lynx.dashActive||lynx.dashSafeTimer>0;
             if(lynx.dashActive&&checkDashAttack(o)){
                 spawnDeath('bot_fizzle',o.x+o.w/2,o.y+o.h/2);o.x=-9999;continue;
@@ -6154,7 +6220,7 @@ function updateDrawEgypt() {
         // Riders stay on a consistent floor rather than snapping onto floating platforms.
         e.y=350-e.h;
         if(e.state==="patrol"){
-            if(Math.abs(lynx.x-e.x)<265&&Math.abs(lynx.y-e.y)<135){
+            if(Math.abs(lynx.x-e.x)<(e.kind==="horse"?410:340)&&Math.abs(lynx.y-e.y)<135){
                 e.state="telegraph";e.timer=e.kind==="horse"?36:49;e.dir=lynx.x<e.x?-1:1;
                 playSfx(e.kind==="camel"?"spearTell":"pawScrape",.4);
             }
@@ -6165,7 +6231,7 @@ function updateDrawEgypt() {
                 playSfx("wingWhistle",.23);
             }
         }else if(e.state==="charge"){
-            if(e.kind==="horse")e.x+=e.dir*6.2;
+            if(e.kind==="horse")e.x+=e.dir*(difficulty==="easy"?6.5:7.4);
             if(--e.timer<=0){e.state="recover";e.timer=63;}
         }else if(e.state==="recover"&&--e.timer<=0)e.state="patrol";
         drawEgyptRider(e);
@@ -6175,6 +6241,8 @@ function updateDrawEgypt() {
           artLine('#ffe4aa',2,[[x-6,y-8],[x,y-2],[x+6,y-8]]);
           artLine('#d6a273',1.5,[[x,349],[x+e.dir*(e.kind==="camel"?125:82)*flash,349]]);
         }
+        const braced=e.kind==="horse"&&(e.state==="telegraph"||e.state==="charge");
+        if(braced){drawRushGuard(e,e.dir);if(blockEnemyRush(e,e.dir))continue;}
         const overlap=campaignOverlap(e.x+3,e.y-15,e.w-6,e.h+15);
         const stomp=lynx.dy>1.5&&lynx.y+lynx.height<e.y+8;
         if(overlap&&(lynx.dashActive||lynx.airDashActive||lynx.groundSlamActive||stomp)){
@@ -6405,13 +6473,13 @@ function updateNightfallGroundEnemies() {
             e.x+=e.dir*e.speed;
             if(e.x<e.patrolMin){e.x=e.patrolMin;e.dir=1;}
             if(e.x>e.patrolMax){e.x=e.patrolMax;e.dir=-1;}
-            if(e.type==="charger"&&e.cooldown<=0&&Math.abs(lynx.x-(e.x+e.w/2))<240){
-                e.dir=lynx.x<e.x+e.w/2?-1:1;e.state="windup";e.timer=30;e.cooldown=132;
+            if(e.type==="charger"&&e.cooldown<=0&&Math.abs(lynx.x-(e.x+e.w/2))<325){
+                e.dir=lynx.x<e.x+e.w/2?-1:1;e.state="windup";e.timer=29;e.cooldown=125;
             }
         }else if(e.state==="windup"){
             if(--e.timer<=0){e.state="charge";e.timer=36;}
         }else if(e.state==="charge"){
-            e.x+=e.dir*5.2;
+            e.x+=e.dir*(difficulty==="easy"?5.8:6.55);
             if(e.x<e.patrolMin-e.chargeRunout||e.x>e.patrolMax+e.chargeRunout||--e.timer<=0){
                 e.x=Math.max(e.patrolMin-e.chargeRunout,Math.min(e.patrolMax+e.chargeRunout,e.x));e.state="recover";e.timer=28;
             }
@@ -6420,6 +6488,8 @@ function updateNightfallGroundEnemies() {
         }
         e.y=e.surfaceY-e.h;
         drawNightfallGroundEnemy(e);
+        const shield=legacyRushGuard(e);
+        if(shield)drawRushGuard(e,shield);
         const overlaps=lynx.x<e.x+e.w&&lynx.x+lynx.width>e.x&&lynx.y<e.y+e.h&&lynx.y+lynx.height>e.y;
         const invincible=lynx.starTimer>0||lynx.dashActive||lynx.dashSafeTimer>0||lynx.airDashActive;
         if(lynx.dashActive&&checkDashAttack(e)){

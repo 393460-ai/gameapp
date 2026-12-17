@@ -105,6 +105,8 @@ function campaignTell(e){
   artLine(d.accent,2,[[x+e.w*.5-6,y-10],[x+e.w*.5,y-15],[x+e.w*.5+6,y-10]]);
  }
 }
+const HSL_BRACED_BODIES=new Set(["beetle","goat","skate","sentry","scarab","tyrant","crowdBot"]);
+const HSL_DANGEROUS_BODIES=new Set(["beetle","goat","skate","salvage","sentry","scarab","tyrant","crowdBot"]);
 function drawCampaignFoe(e){
  if(e.mode==="tell")campaignTell(e);
  // The sandworm stays beneath the floor before bursting through it.
@@ -127,7 +129,9 @@ function tickCampaignRoster(){
  for(const e of campaignRoster){
   if(e.dead||e.x<cameraX-132||e.x>cameraX+W+155)continue;
   const d=e.def;
-  if(e.mode==="idle"&&Math.abs(lynx.x-e.x)<d.notice&&Math.abs(lynx.y-e.y)<175){
+  const dangerous=HSL_DANGEROUS_BODIES.has(e.type);
+  const pounceLead=dangerous||d.air?90:55;
+  if(e.mode==="idle"&&Math.abs(lynx.x-e.x)<d.notice+pounceLead&&Math.abs(lynx.y-e.y)<175){
    e.mode="tell";e.timer=d.tell;e.dir=lynx.x<e.x?-1:1;
    e.target=e.type==="ibis"?lynx.x+lynx.width/2:Math.max(e.home-110,Math.min(e.home+125,lynx.x+lynx.width/2));
    if(d.cue)playSfx(d.cue,.43);
@@ -150,7 +154,7 @@ function tickCampaignRoster(){
     e.x=e.home+(e.target-e.home)*Math.sin(t*Math.PI);
     e.y=e.base+(e.ground-d.h-e.base-2)*Math.sin(t*Math.PI);
    }else if(d.pace>0){
-    const to=e.x+e.dir*d.pace,gy=id>=10&&id<=12&&e.type!=="sentry"?350:campaignTerrain(to+d.w/2);
+    const to=e.x+e.dir*d.pace*(difficulty==="hard"?1.22:difficulty==="normal"?1.12:1.03),gy=id>=10&&id<=12&&e.type!=="sentry"?350:campaignTerrain(to+d.w/2);
     if(Math.abs(to-e.home)<(e.type==="tyrant"?250:205)&&Math.abs(gy-e.ground)<43)e.x=to;
     if(e.type==="jackal")e.y=e.ground-d.h-Math.sin(t*Math.PI)*32;
     else if(e.type!=="frog")e.y=gy-d.h;
@@ -160,6 +164,8 @@ function tickCampaignRoster(){
    e.mode="idle";e.x=e.home;e.y=e.base;
   }
   drawCampaignFoe(e);
+  const braced=HSL_BRACED_BODIES.has(e.type)&&(e.mode==="tell"||e.mode==="active");
+  if(braced){drawRushGuard(e,e.dir);if(blockEnemyRush(e,e.dir))continue;}
   if(e.mode==="idle"&&e.type==="scorpion")continue;
   const worm=e.type==="sandworm", rise=worm?(e.mode==="active"?Math.min(1,(1-e.timer/e.def.hot)*7):e.mode==="recover"?Math.max(0,(e.timer-e.def.recover+13)/13):0):1;
   if(rise<=0||!campaignOverlap(e.x,worm?e.ground-e.h*rise:e.y,e.w,e.h*rise))continue;
@@ -173,7 +179,7 @@ function tickCampaignRoster(){
    e.dead=true;lynx.score+=90;
    if(!lynx.dashActive)lynx.dy=-8;
    spawnParticles(e.x+e.w/2,e.y+5,e.def.accent,9);playSfx('stomp',.4);
-  }else if(e.mode==="active"&&!e.hit&&campaignHurt())e.hit=true;
+  }else if((e.mode==="active"||dangerous&&e.mode==="tell")&&!e.hit&&campaignHurt())e.hit=true;
  }
  for(let i=campaignEffects.length-1;i>=0;i--){
   const e=campaignEffects[i];e.x+=e.dx;e.y+=e.dy||0;

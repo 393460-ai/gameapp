@@ -72,6 +72,9 @@ on mobile. The Act Clear screen advances on its own or when you press Space.
 Ancient Greece (World 4) sits between Neon City and Egypt. An older save
 already past Greece keeps its exact place; start a new save to run all 21 acts.
 
+Amber shields block head-on ground dashes. Jump, hit from behind, or wait
+for the guard to open. Red hearts are scarce and restore one HP.
+
 Look for gold-edged Speed Routes in every act. They are optional: follow the
 coins up to run faster, or stay on the regular path below.
 
