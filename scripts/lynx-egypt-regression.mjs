@@ -234,10 +234,10 @@ try {
   assert.equal(stomp.groundSlam, false, "Stomp should remain separate from the Ground Slam unlock");
 
   // Distinct horse/camel/phoenix attack states are observable and remain in the Preview engine.
-  await game(`(()=>{__HSL__.loadStage(10);const horse=egyptDefenders.find(e=>e.kind==='horse'),camel=egyptDefenders.find(e=>e.kind==='camel');horse.state='telegraph';horse.timer=1;const hx=horse.x;__HSL__.stepTicks(2);const horseResult={state:horse.state,delta:horse.x-hx};camel.state='telegraph';camel.timer=1;__HSL__.stepTicks(1);return {horse:horseResult,camel:{state:camel.state,shots:egyptShots.length}}})()`).then(result => {
+  await game(`(()=>{__HSL__.loadStage(10);const horse=egyptDefenders.find(e=>e.kind==='horse');horse.state='telegraph';horse.timer=1;const hx=horse.x;__HSL__.stepTicks(2);const horseResult={state:horse.state,delta:horse.x-hx};__HSL__.loadStage(11);const camel=egyptDefenders.find(e=>e.kind==='camel');lynx.x=camel.x-120;camel.state='telegraph';camel.timer=1;__HSL__.stepTicks(1);return {horse:horseResult,camel:{state:camel.state,shots:egyptShots.length}}})()`).then(result => {
     assert.equal(result.horse.state, "charge");
     assert(result.horse.delta !== 0, "Horse charge should move as a distinct attack");
-    assert(result.camel.shots > 0, "Camel spit should create its visible projectile");
+    assert(result.camel.shots > 0, "Camel rider should create its visible sandburst");
   });
   await game("__HSL__.loadStage(11)");
   const smallPhoenix = await game("(()=>{const bird=egyptPhoenixes[0];bird.state='telegraph';bird.timer=1;__HSL__.stepTicks(1);return {state:bird.state,shots:egyptShots.length}})()");

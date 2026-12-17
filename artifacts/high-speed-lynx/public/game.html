@@ -59,10 +59,22 @@
             #gameActionBar button { padding:7px 8px; font-size:10px; }
             #gameStatus { top:48px; right:6px; }
         }
+    #campaignShopButton { position:fixed; z-index:1002; top:11px;left:12px;padding:9px 12px;border:1px solid #d5b478;border-radius:9px;background:#1a2a44;color:#ffe2a8;font:700 12px system-ui;cursor:pointer;}
+        #campaignShop { width:min(90vw,525px);background:#152641;color:#eff6ff;border:1px solid #b0c7e2;border-radius:14px;padding:22px;text-align:left;font:15px system-ui; }
+        #campaignShop::backdrop { background:#071225d9; }
+        #campaignShop h2,#campaignShop strong {color:#ffdc93;}
+        #campaignShopItems>div { border-top:1px solid #455870;padding:10px 0; }
+        #campaignShopItems p {font-size:13px;margin:4px 0;}
+        #campaignShop button {background:#f5ce8c;color:#182238;border:0;border-radius:6px;padding:7px 10px;font-weight:700;}
+        #campaignShop button:disabled {opacity:.55;}
+        #touchControls [hidden] { display:none!important; }
     </style>
 </head>
 <body>
 <script src="route-scenery.js"></script>
+<script src="campaign-art.js"></script>
+<script src="campaign-roster.js"></script>
+<script src="campaign-rewards.js"></script>
 <script>
   if (new URLSearchParams(window.location.search).get("embed") === "1") {
     document.body.classList.add("embedded");
@@ -85,6 +97,7 @@
         <div class="tc-btn" id="tc-up">▲</div>
         <div class="tc-btn" id="tc-jump">⬆</div>
         <div class="tc-btn" id="tc-dash">⚡</div>
+        <div class="tc-btn" id="tc-ray" aria-label="Ray blaster" hidden>✦</div>
         <div class="tc-btn" id="tc-airdash" aria-label="Air Dash, X, one midair burst per jump" title="Air Dash (X)">↗</div>
         <div class="tc-btn" id="tc-slam" aria-label="Ground Slam, C, dive down" title="Ground Slam (C)">⬇</div>
     </div>
@@ -97,6 +110,11 @@
   <button type="button" id="playtestMenuButton" hidden aria-label="Open development Playtest menu">Playtest</button>
 </div>
 <div id="gameStatus" role="status" aria-live="polite"></div>
+<button type="button" id="campaignShopButton" hidden>Replay shop</button>
+<dialog id="campaignShop" aria-labelledby="campaignShopTitle">
+  <h2 id="campaignShopTitle">Replay shop</h2><p id="campaignShopInfo"></p>
+  <div id="campaignShopItems"></div><button id="campaignShopClose" type="button">Back to game</button>
+</dialog>
 <div id="playtestPanel" hidden role="dialog" aria-modal="true" aria-labelledby="playtestTitle">
   <div class="panel">
     <h2 id="playtestTitle">Development Playtest</h2>
@@ -774,6 +792,7 @@ function updateCamera(levelLen, prevX) {
 
 // ── Idea #1: Forgiving jump helpers (coyote + buffer) ────────
 function requestJump() {
+    campaignJumpHeld=true;
     if (lynx.isClimbing) {
         lynx.isClimbing = false;
         lynx.climbTree = null;
@@ -797,7 +816,7 @@ function updateJumpMechanics(isGrounded) {
     }
     if (lynx.jumpBufferTimer > 0) {
         if (lynx.grounded || lynx.coyoteTimer > 0) {
-            lynx.dy = lynx.jumpPower;
+            lynx.dy = campaignJumpHeld?lynx.jumpPower:lynx.jumpPower*.74;
             lynx.grounded = false;
             lynx.coyoteTimer = 0;
             lynx.jumpBufferTimer = 0;
@@ -964,6 +983,7 @@ function saveGame() {
             ? Math.min(STAGES.length, currentLevel + 1)
             : (gameState === "cutscene" && cutsceneState.active ? cutsceneState.nextStageId : currentLevel);
         let data = {
+            runToken:hslRunToken||newHslRunToken(),
             currentLevel,
             nextLevel,
             score: lynx.score,
@@ -1714,8 +1734,9 @@ function handleDash() {
         let dir = keys.ArrowLeft ? -1 : (keys.ArrowRight ? 1 : (lynx.facing || 1));
         lynx.x+=lynx.dashSpeed*dir;
         // Fiery dash trail — more dramatic during attack
-        spawnParticles(lynx.x,lynx.y+10,"#FF8C00",3);
-        spawnParticles(lynx.x+lynx.width/2,lynx.y+15,"#FFD700",2);
+        const r=getHslRewards(),trail=practiceMode?"":r.trail;
+        spawnParticles(lynx.x,lynx.y+10,trail==="sun"?"#ffb446":"#66affe",3);
+        spawnParticles(lynx.x+lynx.width/2,lynx.y+15,trail==="blue"?"#9bddff":"#ffdb66",2);
         if (lynx.dashTimer<=0) { lynx.dashActive=false; lynx.dashCooldown=50; }
     }
     if (keys.KeyZ&&!lynx.dashActive&&lynx.dashCooldown===0) {
@@ -2120,64 +2141,15 @@ function drawIntro() {
 //  ANIMATED GROUND TILES
 // ═══════════════════════════════════════════════════════════════
 function drawAnimDesertGround() {
-    if (currentLevel === 3) {
-        ctx.fillStyle="#3B2B28"; ctx.fillRect(0,lynx.ground+lynx.height,W,H-(lynx.ground+lynx.height));
-        ctx.fillStyle="#8E644C"; ctx.fillRect(0,lynx.ground+lynx.height,W,8);
-        ctx.fillStyle="rgba(255,173,88,.14)";
-        for(let i=0;i<5;i++)ctx.fillRect((i*187-frameCount*.35)%W,lynx.ground+lynx.height+12+i%2*5,48,2);
-        ctx.strokeStyle="rgba(205,156,107,.24)";ctx.lineWidth=2;
-        for(let i=0;i<7;i++){let x=((i*139-cameraX*.58)%W+W)%W;ctx.beginPath();ctx.moveTo(x,lynx.ground+lynx.height+25);ctx.lineTo(x+18,lynx.ground+lynx.height+31);ctx.lineTo(x+11,lynx.ground+lynx.height+45);ctx.stroke();}
-        return;
-    }
-    ctx.fillStyle=currentLevel===2?"#A67845":"#C8963E";
-    ctx.fillRect(0,lynx.ground+lynx.height,W,H-(lynx.ground+lynx.height));
-    ctx.fillStyle=currentLevel===2?"#D4B078":"#DEB060";
-    ctx.fillRect(0,lynx.ground+lynx.height,W,8);
-    if(currentLevel===2){
-        for(let i=0;i<12;i++){
-            let sx=((i*97-cameraX*.38)%W+W)%W;
-            ctx.fillStyle="rgba(237,213,162,.34)";
-            ctx.fillRect(sx,lynx.ground+lynx.height+18+(i%3)*8,34+(i%4)*7,2);
-        }
-        for(let i=0;i<8;i++){
-            let sx=((i*113-cameraX*.62)%W+W)%W, sy=lynx.ground+lynx.height+13+(i%3)*8;
-            ctx.fillStyle="rgba(75,177,181,.58)";ctx.fillRect(sx,sy,16+(i%3)*7,2);
-            ctx.strokeStyle=i%2?"#5F8B54":"#78A45D";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+4,sy+5);ctx.lineTo(sx+2,sy-8);ctx.moveTo(sx+10,sy+5);ctx.lineTo(sx+14,sy-6);ctx.stroke();
-        }
-        return;
-    }
-    // Heat shimmer bands
-    for (let b=0;b<3;b++) {
-        let yy=lynx.ground+lynx.height+6+b*4;
-        let alpha=0.12-b*0.03;
-        let off=Math.sin(frameCount*0.07+b*2)*8;
-        ctx.fillStyle=`rgba(255,220,100,${alpha})`;
-        ctx.fillRect(off,yy,W,3);
-    }
-    ctx.strokeStyle="rgba(112,73,37,.24)";ctx.lineWidth=1;
-    for(let i=0;i<10;i++){let x=((i*101-cameraX*.72)%W+W)%W;ctx.beginPath();ctx.moveTo(x,lynx.ground+lynx.height+17);ctx.lineTo(x+27,lynx.ground+lynx.height+24+(i%3)*5);ctx.stroke();}
+    const p=lynx.ground+lynx.height;
+    strataB(0,p,DESERT_LEN,H-p);
 }
-
 function drawAnimMtnGround(terrain) {
     for (let t of terrain) {
         let sx=t.x-cameraX;
         if (sx>W+100||sx+t.w<-100) continue;
-        if (currentLevel === 5) {
-            ctx.fillStyle="#657D8D";ctx.fillRect(sx,t.y,t.w,14);
-            ctx.fillStyle="#43596B";ctx.fillRect(sx,t.y+14,t.w,H-t.y);
-            ctx.fillStyle="#EAF7FF";ctx.beginPath();ctx.moveTo(sx,t.y+7);ctx.lineTo(sx+Math.min(35,t.w*.12),t.y);
-            ctx.lineTo(sx+t.w*.68,t.y);ctx.lineTo(sx+t.w*.74,t.y+4);ctx.lineTo(sx+t.w,t.y+2);
-            ctx.lineTo(sx+t.w,t.y+14);ctx.lineTo(sx,t.y+14);ctx.closePath();ctx.fill();
-            ctx.fillStyle="rgba(182,224,243,.72)";ctx.fillRect(sx,t.y+14,t.w,3);
-            ctx.strokeStyle="rgba(48,74,96,.42)";ctx.lineWidth=1;
-            for(let seam=sx+34;seam<sx+t.w;seam+=76){ctx.beginPath();ctx.moveTo(seam,t.y+18);ctx.lineTo(seam-11,t.y+27);ctx.lineTo(seam+4,t.y+38);ctx.stroke();}
-            for(let k=1;k<Math.floor(t.w/120);k++){
-                const cx=sx+k*120+(frameCount%2);
-                ctx.strokeStyle="rgba(218,242,255,.24)";ctx.lineWidth=2;
-                ctx.beginPath();ctx.moveTo(cx,t.y+20);ctx.lineTo(cx-14,t.y+38);ctx.lineTo(cx+5,t.y+51);ctx.stroke();
-            }
-            continue;
-        }
+        if(currentLevel===4||(currentLevel===6&&t.x<15400)){strataB(t.x,t.y,t.w,H-t.y);continue;}
+        if(currentLevel===5){summitGroundB(t,sx);continue;}
         if (currentLevel === 6) {
             const inNest=t.x>=15400;
             ctx.fillStyle=inNest?"#4A2C21":"#3B3027";ctx.fillRect(sx,t.y,t.w,14);
@@ -2367,6 +2339,7 @@ function drawMountainFox(o) {
 }
 
 function drawMountainPanda(o) {
+    if(currentLevel===5||currentLevel===6){summitPandaB(o);return;}
     const sx=o.x-cameraX, sy=o.y;
     ctx.save();
     // Snowy pine branch or thick canopy branch, with the panda clearly above the route.
@@ -3240,6 +3213,7 @@ function drawDesertPlatforms() {
             ctx.strokeStyle="#243838";ctx.lineWidth=2;ctx.strokeRect(sx+2,p.y+4,p.w-4,p.h-4);
             continue;
         }
+        if(!p.crumble){strataB(p.x,p.y,p.w,p.h);continue;}
         ctx.fillStyle = p.crumble ? "#A05A2C" : "#C48A3F";
         ctx.fillRect(sx + shake, p.y, p.w, p.h);
         ctx.fillStyle = p.crumble ? "#D48B54" : "#E8BE70";
@@ -3377,34 +3351,7 @@ function updateDrawDesert() {
     let st = getStage(currentLevel);
     ctx.save(); ctx.translate(lynx.shakeX, lynx.shakeY);
     lynx.shakeX *= 0.8; lynx.shakeY *= 0.8;
-    let skyG = ctx.createLinearGradient(0, 0, 0, H);
-    if (currentLevel === 3) {
-        skyG.addColorStop(0, "#703030"); skyG.addColorStop(1, "#F5B971");
-    } else if (currentLevel === 2) {
-        skyG.addColorStop(0, "#6BAAD8"); skyG.addColorStop(1, "#F7D08A");
-    } else {
-        skyG.addColorStop(0, "#87CEEB"); skyG.addColorStop(1, "#FDE68A");
-    }
-    ctx.fillStyle = skyG; ctx.fillRect(0, 0, W, H);
-    let sunX = W - 80 - cameraX * 0.02, sunY = 55;
-    for (let r = 0; r < 8; r++) {
-        let ang = r / 8 * Math.PI * 2 + frameCount * 0.005;
-        let len = 44 + Math.sin(frameCount * 0.05 + r) * 6;
-        ctx.strokeStyle = "rgba(255,220,50,0.25)"; ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.moveTo(sunX + Math.cos(ang)*34, sunY + Math.sin(ang)*34);
-        ctx.lineTo(sunX + Math.cos(ang)*len, sunY + Math.sin(ang)*len); ctx.stroke();
-    }
-    ctx.shadowColor = "#FFD700"; ctx.shadowBlur = 30;
-    ctx.fillStyle = "#FFE44D"; ctx.beginPath(); ctx.arc(sunX, sunY, 32, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = "#FFF176"; ctx.beginPath(); ctx.arc(sunX-6, sunY-6, 12, 0, Math.PI*2); ctx.fill();
-    ctx.shadowBlur = 0;
-    drawDune(0.06, "#F0D898", 360);
-    drawClouds(DESERT_LEN);
-    drawDune(0.12, "#E8C97A", 355); drawDune(0.28, "#D4A844", 362);
-    HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
-    drawDesertLandmarks();
-    drawSandstoneCavern();
-    drawOasisPalms();
+    extraBackdrop();
     drawAnimDesertGround();
     drawOasisPools();
     drawDesertPlatforms();
@@ -3420,10 +3367,7 @@ function updateDrawDesert() {
     // Movement + platform & ground collision + Idea #1 jump mechanics
     let prevX = lynx.x;
     lynx.dy += gravity; lynx.y += lynx.dy;
-    if (!lynx.dashActive) {
-        if (keys.ArrowLeft) lynx.x -= lynx.speed;
-        if (keys.ArrowRight) lynx.x += lynx.speed;
-    }
+    campaignStep();
     handleDash();
     if (lynx.x < 0) lynx.x = 0;
     if (exitLocked && lynx.x > SCORPION_LOCK_X - lynx.width) {
@@ -3574,11 +3518,7 @@ function updateDrawDesert() {
     if (currentLevel === 1) updateTutorial();
     ctx.restore();
 
-    if (lynx.x >= DESERT_LEN - 100 && !exitLocked) {
-        levelScores[currentLevel] = Math.max(0, lynx.score - getPrevStagesScoreSum(currentLevel));
-        gameState = "levelclear";
-        saveGame();
-    }
+    if (lynx.x >= DESERT_LEN - 100 && !exitLocked) finishCampaignStage();
 }
 
 function drawDune(p,color,baseY) {
@@ -3992,6 +3932,10 @@ function buildMountainStage(stageId) {
     resetCheckpoint(MTN_LEN, groundAt, st.checkpointX);
     placeLevelCoins(200, (stageId === 6 ? st.checkpointX - 240 : MTN_LEN - 260), groundAt, stageId === 6 ? 105 : 132);
     placePowerUps(500, (stageId === 6 ? st.checkpointX - 450 : MTN_LEN - 500), groundAt, stageId === 6 ? 8 : 10);
+    if(stageId===5){
+      for(const shelf of ridgeRunway)for(let dx=20;dx<shelf.w-14;dx+=27)coins.push({x:shelf.x+dx,y:shelf.y-20,type:'gold',collected:false});
+      mtnObjs=mtnObjs.filter(o=>o.x<avalanche.startX||o.x>=avalanche.endX||!['bear','goat','eagle','pandaCannon','foxAmbush'].includes(o.type));
+    }
 }
 
 function updateDrawAvalanche() {
@@ -4000,6 +3944,8 @@ function updateDrawAvalanche() {
         avalanche.active = true;
         avalanche.started = true;
         avalanche.x = lynx.x - 360;
+        campaignSnowCue=105;
+        playSfx('boss',.52);
         mtnProjectiles.length = 0;
     }
     if (!avalanche.active) return;
@@ -4047,14 +3993,8 @@ function updateDrawAvalanche() {
     ctx.fillStyle = "rgba(255,255,255,0.65)";
     ctx.beginPath(); ctx.arc(sx - 55, gy - 32, 48, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(sx - 95, gy - 22, 38, 0, Math.PI * 2); ctx.fill();
-    // Warning HUD banner if close
-    if (dist < 420) {
-        ctx.fillStyle = "rgba(0,40,80,0.65)"; ctx.fillRect(W/2 - 115, 52, 230, 24);
-        ctx.fillStyle = "#88EEFF"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
-        ctx.fillText("AVALANCHE! RUN DOWNHILL!", W/2, 68);
-        ctx.textAlign = "left";
-    }
     ctx.restore();
+    sliceSnowFront();
 
     // Hit check
     let inv = lynx.starTimer > 0 || lynx.dashActive || lynx.dashSafeTimer > 0;
@@ -4092,6 +4032,7 @@ function damageEagleBoss(attackType) {
     let b = eagleBoss;
     if (!b.active || b.defeated || b.hitInvulnTimer > 0 || b.state !== 'recover') return false;
     b.hp = Math.max(0, b.hp - 1);
+    campaignEagleCue=65;
     b.hitInvulnTimer = 55;
     b.hitFlash = 42;
     b.state = 'hurt';
@@ -4120,6 +4061,7 @@ function updateDrawEagleBoss() {
     if (!lynx.dashActive) b.hitByCurrentDash = false;
     if (!b.active && !b.defeated && lynx.x >= EAGLE_ARENA_X - 140) {
         b.active = true; b.state = 'circle'; b.stateTimer = 65;
+        if(!campaignEyrieLineSeen){campaignEyrieLineSeen=true;campaignEyrieIntroCue=54;}
     }
     if (!b.active || b.defeated) return;
     if (b.hitInvulnTimer > 0) b.hitInvulnTimer--;
@@ -4192,63 +4134,12 @@ function updateDrawEagleBoss() {
         }
     }
 
-    // Draw Giant Eagle Boss
-    let sx = b.x - cameraX, sy = b.y;
-    let flash = b.hitFlash > 0 && frameCount % 4 < 2;
-    ctx.save();
-    // Dive telegraph reticle
-    if (b.state === 'telegraph') {
-        let tx = b.targetX - cameraX, ty = groundAt(b.targetX);
-        let pulse = 0.45 + Math.sin(frameCount * 0.45) * 0.35;
-        ctx.strokeStyle = `rgba(255,60,30,${pulse})`; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(sx + b.w/2, sy + b.h); ctx.lineTo(tx, ty); ctx.stroke();
-        ctx.fillStyle = `rgba(255,80,30,${pulse * 0.45})`;
-        ctx.fillRect(tx - 38, ty - 12, 76, 12);
-        ctx.fillStyle = "#FFDD00"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
-        ctx.fillText("! EAGLE DIVE !", tx, ty - 18);
-        ctx.textAlign = "left";
-    }
-    // Wings
-    let flap = (b.state === 'recover') ? 6 : Math.sin(frameCount * 0.28) * 16;
-    ctx.fillStyle = flash ? "#FFFFFF" : "#5A3316";
-    ctx.beginPath();
-    ctx.moveTo(sx + b.w/2, sy + 18);
-    ctx.lineTo(sx - 26, sy + 6 - flap);
-    ctx.lineTo(sx + 6, sy + 30);
-    ctx.closePath(); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(sx + b.w/2, sy + 18);
-    ctx.lineTo(sx + b.w + 26, sy + 6 - flap);
-    ctx.lineTo(sx + b.w - 6, sy + 30);
-    ctx.closePath(); ctx.fill();
-    // Body
-    ctx.fillStyle = flash ? "#FFFFFF" : "#7A441E";
-    ctx.beginPath(); ctx.ellipse(sx + b.w/2, sy + 24, 30, 18, 0, 0, Math.PI * 2); ctx.fill();
-    // White head & golden beak
-    let hx = b.dir > 0 ? sx + b.w - 16 : sx + 16;
-    ctx.fillStyle = flash ? "#FFFFFF" : "#F5F7FA";
-    ctx.beginPath(); ctx.arc(hx, sy + 16, 13, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#FFAA00";
-    ctx.beginPath();
-    ctx.moveTo(hx + b.dir * 10, sy + 13);
-    ctx.lineTo(hx + b.dir * 22, sy + 18);
-    ctx.lineTo(hx + b.dir * 10, sy + 21);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#111"; ctx.fillRect(hx + b.dir * 3, sy + 12, 4, 4);
-    if (b.state === 'recover') {
-        ctx.fillStyle = "#00FF88"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
-        ctx.fillText("STUNNED! STOMP OR DASH [Z]!", sx + b.w/2, sy - 10);
-        ctx.textAlign = "left";
-    }
-    ctx.restore();
+    sliceEagleArt(b,groundAt(b.targetX));
+    const x=W-123,y=34;
+    ctx.fillStyle="#111f33e6";ctx.beginPath();ctx.roundRect(x,y,110,27,4);ctx.fill();
+    ctx.font="bold 9px system-ui";ctx.textAlign="left";ctx.fillStyle="#e0eafa";ctx.fillText("GIANT EAGLE",x+6,y+10);
+    for(let i=0;i<b.maxHp;i++){ctx.fillStyle=i<b.hp?(b.state==="recover"?"#acd989":"#ffbf77"):"#4f5a72";ctx.fillRect(x+6+i*33,y+15,28,6);}
 
-    // HUD
-    let bw = 220, bh = 28, bx = W/2 - bw/2, by = 48;
-    ctx.fillStyle = "rgba(0,0,0,0.68)"; ctx.beginPath(); ctx.roundRect(bx-4, by-4, bw+8, bh+8, 8); ctx.fill();
-    ctx.strokeStyle = "#7ECEF4"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = "#A8E6FF"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
-    ctx.fillText("GIANT EAGLE  " + "❤️".repeat(b.hp) + "🖤".repeat(Math.max(0, b.maxHp - b.hp)), W/2, by + 18);
-    ctx.textAlign = "left";
 }
 
 function updateDrawMountain(){
@@ -4290,8 +4181,8 @@ function updateDrawMountain(){
         mist.addColorStop(0, "rgba(200,230,255,0.4)"); mist.addColorStop(1, "rgba(200,230,255,0)");
         ctx.fillStyle = mist; ctx.fillRect(wfX-20, 300, 60, 40);
     }
-    if(currentLevel===5)drawSnowlineBackdrop();
-    else if(currentLevel===6)drawGiantForestBackdrop();
+    if(currentLevel===5)summitSkyB();
+    else if(currentLevel===6||currentLevel===4)extraBackdrop();
     else{
         ctx.fillStyle = "rgba(200,220,240,0.12)";ctx.fillRect(0, 300, W, 30);
         drawClouds(MTN_LEN);
@@ -4299,9 +4190,10 @@ function updateDrawMountain(){
         drawRidge(0.30,"#8EC9A8",[[0,330],[180,260],[400,230],[620,270],[880,210],[1100,265],[1380,280],[1650,245],[2000,330]]);
         HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
     }
-    drawGiantNest();
+    sliceNestBackdrop();
     drawAnimMtnGround(terrain);
     drawMountainPlatforms();
+    if(currentLevel===5){sliceRunwayArt();sliceMountainSigns();}
 
     let nextStage = getStage(currentLevel + 1);
     let exitLocked = (currentLevel === 6 && !eagleBoss.defeated);
@@ -4321,15 +4213,15 @@ function updateDrawMountain(){
         lynx.grounded = false;
     } else {
         lynx.dy += gravity; lynx.y += lynx.dy;
-        if (!lynx.dashActive) { if (keys.ArrowLeft) lynx.x -= lynx.speed; if (keys.ArrowRight) lynx.x += lynx.speed; }
+        campaignStep(chaseWasActive);
         handleDash();
         if(chaseWasActive)lynx.x=Math.max(prevX,lynx.x);
         lynx.x = Math.max(0, Math.min(MTN_LEN - lynx.width, lynx.x));
         if (exitLocked && lynx.x > EAGLE_LOCK_X - lynx.width) lynx.x = EAGLE_LOCK_X - lynx.width;
         const footX=lynx.x+lynx.width/2;
         let surface=groundAt(footX,false);
-        if(currentLevel===6){
-            for(const p of mtnPlatforms){
+        if(currentLevel===6||currentLevel===5){
+            for(const p of (currentLevel===5?ridgeRunway:mtnPlatforms)){
                 if(footX>=p.x&&footX<p.x+p.w&&lynx.dy>=0&&lynx.y+lynx.height>=p.y&&lynx.y+lynx.height<=p.y+18){
                     surface=Math.min(surface,p.y);
                 }
@@ -4345,7 +4237,7 @@ function updateDrawMountain(){
                 const center=o.x+(o.type==='giantTree'?o.w/2:TW/2);
                 let d = Math.abs(lynx.x + lynx.width/2 - center);
                 if (d < (o.type==='giantTree'?46:25) && lynx.y + lynx.height > o.y && lynx.y < o.y + o.h) {
-                    lynx.isClimbing = true; lynx.climbTree = o; lynx.dy = 0; break;
+                    lynx.isClimbing = true; lynx.climbTree = o; lynx.dy = 0; campaignRunVx=0; break;
                 }
             }
         }
@@ -4447,6 +4339,7 @@ function updateDrawMountain(){
     updateMountainProjectiles();
     updateDrawAvalanche();
     updateDrawEagleBoss();
+    sliceEagleSignals();
     if(chaseWasActive&&lynx.x<prevX){
         lynx.x=prevX;
         updateCamera(MTN_LEN,prevX);
@@ -4466,11 +4359,7 @@ function updateDrawMountain(){
     drawLynx(); drawHUD(getStageLabel(currentLevel), st.accent); drawAbilityHUD(); drawHpBar();
     drawMiniMap(MTN_LEN, mtnObjs);
     ctx.restore();
-    if (lynx.x >= MTN_FLAG_X - 50 && !exitLocked) {
-        levelScores[currentLevel] = Math.max(0, lynx.score - getPrevStagesScoreSum(currentLevel));
-        gameState = "levelclear";
-        saveGame();
-    }
+    if (lynx.x >= MTN_FLAG_X - 50 && !exitLocked) finishCampaignStage();
 }
 
 function drawRidge(p,color,pts){
@@ -4481,6 +4370,7 @@ function drawRidge(p,color,pts){
     ctx.closePath(); ctx.fill();
 }
 function drawTree(o){
+    if(currentLevel===5&&o.type==="tree"){summitTreeB(o);return;}
     let sx=o.x-cameraX,sy=o.y;
     if(o.type==='giantTree'){
         ctx.save();
@@ -5025,26 +4915,20 @@ function updateDrawCity(){
     let nAlpha=0.55+Math.sin(cityNeonPulse)*0.45;
     ctx.save(); ctx.translate(lynx.shakeX,lynx.shakeY);
     lynx.shakeX*=0.8; lynx.shakeY*=0.8;
-    if(currentLevel===7){
-        let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#050518");sky.addColorStop(.6,"#0D0D2B");sky.addColorStop(1,"#1A0A2E");
-        ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-        for(let i=0;i<80;i++){
-            let sx2=((42*37+i*173)%W),sy2=((42*19+i*97)%130)+3;
-            let br=.3+Math.sin(frameCount*.04+i*1.3)*.7,sz=i%7===0?2.5:i%3===0?1.5:1;
-            ctx.globalAlpha=Math.max(0,br);ctx.fillStyle=i%5===0?"#AADDFF":i%4===0?"#FFCCFF":"white";ctx.fillRect(sx2,sy2,sz,sz);
-        }
-        ctx.globalAlpha=1;
-        let moonX=120-cameraX*.015;
-        ctx.shadowColor="#AA88FF";ctx.shadowBlur=20;ctx.fillStyle="#EEE8FF";ctx.beginPath();ctx.arc(moonX,38,18,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle="#0D0D2B";ctx.beginPath();ctx.arc(moonX+7,35,14,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-        drawClouds(CITY_LEN);drawCitySilhouette(.2,"rgba(20,10,50,.9)",80);drawCitySilhouette(.45,"rgba(15,5,40,.95)",60);
-        HSLRouteScenery.draw(ctx,getStage(currentLevel),cameraX,frameCount);
-    }else if(currentLevel===8){
-        drawRuinedCityBackdrop();
-    }else{
+    if(currentLevel!==9)extraBackdrop();
+    else {
         drawAnimCityGround(nAlpha);
-        if(lynx.x<CITY_TOWER_ENTRY_X)drawTowerApproachBackdrop();
-        else drawGuardianTowerBackdrop();
+        if(lynx.x<CITY_TOWER_ENTRY_X){
+            if(lynx.x<CITY_TOWER_ENTRY_X-380)extraBackdrop();
+            else drawTowerApproachBackdrop();
+        }else{
+            drawGuardianTowerBackdrop();
+            for(const x of [95,316,537]){
+                artLine("#e4a174",2,[[x+4,65],[x+4,174],[x+157,174]]);
+                artLine("#e8b78c75",1,[[x+15,87],[x+45,110],[x+65,145]]);
+                artLine("#a7b4b9a0",2,[[x+78,63],[x+78,176]]);
+            }
+        }
     }
     if(currentLevel!==9)drawAnimCityGround(nAlpha);
     for(let t of cityTerrain){
@@ -5084,6 +4968,7 @@ function updateDrawCity(){
             ctx.beginPath();ctx.moveTo(sx2,t.y);ctx.lineTo(sx2+t.w,t.y);ctx.stroke();
         }
     }
+    for(const t of cityTerrain)if(t.isRoof||t.isGround)strataB(t.x,t.y,t.w,t.isGround?H-t.y:13);
     let exitLocked = (currentLevel === 9 && !cityBoss.defeated);
     drawNeonFlag(CITY_LEN-150,currentLevel===9?CITY_ROOF_Y-86:260,nAlpha,getStage(Math.min(STAGES.length,currentLevel+1)).code);
     if (exitLocked) drawLockedGate(CITY_LOCK_X, "DEFEAT GUARDIAN", currentLevel===9?CITY_ROOF_Y-100:undefined, currentLevel===9?100:undefined);
@@ -5092,7 +4977,7 @@ function updateDrawCity(){
 
     let prevX = lynx.x;
     lynx.dy+=gravity; lynx.y+=lynx.dy;
-    if(!lynx.dashActive){if(keys.ArrowLeft)lynx.x-=lynx.speed;if(keys.ArrowRight)lynx.x+=lynx.speed;}
+    campaignStep();
     handleDash();
     lynx.x=Math.max(0,Math.min(CITY_LEN-lynx.width,lynx.x));
     if (exitLocked && lynx.x > CITY_LOCK_X - lynx.width) lynx.x = CITY_LOCK_X - lynx.width;
@@ -5184,19 +5069,7 @@ function updateDrawCity(){
     drawLynx(); drawHUD(getStageLabel(currentLevel), st.accent); drawAbilityHUD(); drawHpBar();
     drawMiniMap(CITY_LEN, cityObjs);
     ctx.restore();
-    if(lynx.x>=CITY_LEN-100 && !exitLocked){
-        levelScores[currentLevel] = Math.max(0, lynx.score - getPrevStagesScoreSum(currentLevel));
-        if (currentLevel < STAGES.length) {
-            gameState = "levelclear";
-            saveGame();
-        } else {
-            gameState = "win";
-            saveScore(lynx.score);
-            fetchLeaderboard();
-            playSfx('win', 0.8);
-            saveGame();
-        }
-    }
+    if(lynx.x>=CITY_LEN-100 && !exitLocked)finishCampaignStage();
 }
 
 // Retired legacy Volcano implementation. It is intentionally not registered in
@@ -5405,6 +5278,7 @@ function finishCampaignStage() {
         saveGame();
     } else {
         gameState = "win";
+        awardHslNormalClear();
         saveScore(lynx.score);
         fetchLeaderboard();
         playSfx('win', 0.8);
@@ -5718,12 +5592,12 @@ function resetEgyptStage(stageId, preserveCheckpoint) {
     const enemyEnd = stageId === 12 ? st.checkpointX - 560 : st.len - 650;
     for (let x = 1180, i = 0; x < enemyEnd; x += stageId === 11 ? 1120 : 1280, i++) {
         if (nearRouteCheckpoint(x, st)) continue;
-        egyptDefenders.push({
-            x, y:318, w:stageId === 11 && i % 2 ? 48 : 54, h:32,
-            kind:i % 2 ? "camel" : "horse", state:"patrol", timer:58 + (i % 3) * 14,
+        if(stageId!==12)egyptDefenders.push({
+            x, y:318, w:stageId === 11 ? 48 : 54, h:32,
+            kind:stageId===11 ? "camel" : "horse", state:"patrol", timer:58 + (i % 3) * 14,
             dir:i % 2 ? -1 : 1, hp:1, dead:false, attackCooldown:0
         });
-        if (stageId !== 12 && i % 3 === 1) {
+        if (stageId === 11 && i % 3 === 1) {
             egyptPhoenixes.push({
                 x:x + 360, y:142 + (i % 2) * 18, baseY:142 + (i % 2) * 18,
                 w:42, h:28, state:"fly", timer:78 + (i % 3) * 16,
@@ -6139,7 +6013,9 @@ function updateDrawEgypt() {
         ctx.fillRect(sx+5,366+(seed%4)*5,18+(seed%3)*5,2);
         if(currentLevel===11&&seed%5===0){ctx.fillStyle="#8A6948";ctx.fillRect(sx+27,351,8,8);}
     }
+    strataB(0,350,len,50);
     for(const p of egyptPlatforms)drawEgyptPlatform(p);
+    campaignCivilianCrowd();
     const exitLocked=currentLevel===12&&!egyptPhoenix.escapeActive&&!egyptPhoenix.escaped;
     drawFlag(len-100,260,exitLocked?"#FF3333":"#FFD700",exitLocked?"LOCK":getStage(Math.min(STAGES.length,currentLevel+1)).code);
     if(exitLocked)drawLockedGate(st.lockX,"FOLLOW THE PHOENIX");
@@ -6149,7 +6025,7 @@ function updateDrawEgypt() {
     if(lynx.airDashActive){lynx.x+=14*lynx.airDashDir;lynx.dy=0;}
     else{
         lynx.dy+=lynx.groundSlamActive?1.8:gravity;lynx.y+=lynx.dy;
-        if(!lynx.dashActive){if(keys.ArrowLeft)lynx.x-=lynx.speed;if(keys.ArrowRight)lynx.x+=lynx.speed;}
+        campaignStep();
     }
     if(lynx.groundSlamActive)lynx.dy=Math.min(22,Math.max(lynx.dy,18));
     handleDash();
@@ -6178,7 +6054,10 @@ function updateDrawEgypt() {
                 if(e.kind==="horse"){e.state="charge";e.timer=28;}
                 else{
                     e.state="recover";e.timer=72;
-                    egyptShots.push({x:e.x+e.w/2,y:e.y+7,vx:(lynx.x<e.x?-1:1)*3.2,vy:-1.4,r:8,life:170,color:"#E9B85D"});
+                    if(Math.abs(lynx.x-e.x)<510){
+                      spawnParticles(e.x+e.w*.5,e.y+20,"#DAB87E",9);
+                      for(const v of [2.6,3.5])egyptShots.push({x:e.x+e.w/2,y:e.y+12,vx:(lynx.x<e.x?-1:1)*v,vy:-.5,r:6,life:105,color:"#DDB47C"});
+                    }
                 }
             }
         }else if(e.state==="charge"){
@@ -6188,6 +6067,11 @@ function updateDrawEgypt() {
         }
         if(e.x<cameraX-90||e.x>cameraX+W+90)continue;
         drawEgyptRider(e);
+        if(e.kind==="horse"&&e.state==="telegraph"){
+          const x=e.x-cameraX+e.w*.55,y=e.y-20;
+          artLine('#dcb788',2,[[x,y+15],[x+12*e.dir,y]]);
+          artPoly('#e29d56',[[x+12*e.dir,y],[x-9*e.dir,y+2],[x-5*e.dir,y+11],[x+7*e.dir,y+9]]);
+        }
         const overlap=lynx.x<e.x+e.w&&lynx.x+lynx.width>e.x&&lynx.y<e.y+e.h&&lynx.y+lynx.height>e.y;
         if(lynx.dashActive&&overlap){e.dead=true;spawnParticles(e.x+e.w/2,e.y+10,"#E8C47A",12);}
         else if(!inv&&overlap)egyptDamagePlayer();
@@ -6196,7 +6080,10 @@ function updateDrawEgypt() {
         if(b.dead)continue;
         b.timer--;
         if(b.state==="fly"){b.y=b.baseY+Math.sin(frameCount*.055+b.x*.02)*10;if(b.timer<=0){b.state="telegraph";b.timer=24;}}
-        else if(b.state==="telegraph"){if(b.timer<=0)b.state="dive",b.timer=22;}
+        else if(b.state==="telegraph"){if(b.timer<=0){
+          b.state="dive";b.timer=22;
+          if(Math.abs(lynx.x-b.x)<290)egyptShots.push({x:b.x+b.w/2,y:b.y+b.h,vx:lynx.x<b.x?-1.45:1.45,vy:2.9,r:6,life:60,color:"#FF9855"});
+        }}
         else if(b.state==="dive"){b.y=Math.min(305,b.y+5.2);b.x+=lynx.x<b.x?-1.4:1.4;if(b.timer<=0||b.y>=300){b.state="fly";b.timer=92;b.y=b.baseY;}}
         if(b.x-cameraX>-50&&b.x-cameraX<W+50)drawSmallEgyptPhoenix(b);
         const overlap=lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y;
@@ -6561,25 +6448,7 @@ function drawNightfallMech(mech,damaged) {
 
 function updateDrawNightfall() {
     let st=getStage(currentLevel);
-    let sky=ctx.createLinearGradient(0,0,0,H);
-    if(currentLevel===13){sky.addColorStop(0,"#081522");sky.addColorStop(.62,"#1A2734");sky.addColorStop(1,"#453332");}
-    else if(currentLevel===14){sky.addColorStop(0,"#0B1525");sky.addColorStop(.58,"#1B2636");sky.addColorStop(1,"#30313B");}
-    else if(currentLevel===15){sky.addColorStop(0,"#111923");sky.addColorStop(.58,"#29313A");sky.addColorStop(1,"#4A3A33");}
-    else{sky.addColorStop(0,"#06131F");sky.addColorStop(.58,"#182735");sky.addColorStop(1,"#392D31");}
-    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
-    for(let i=0;i<10;i++){
-        let bx=((i*155-cameraX*0.22)%1500+1500)%1500-200;
-        let bh=100+(i*31%115);
-        ctx.fillStyle=i%2?"#122130":"#1C2631";ctx.fillRect(bx,350-bh,105,bh);
-        ctx.fillStyle=currentLevel===16?(i%3?"#D2745A":"#E6B16E"):currentLevel===14?(i%3?"#C39568":"#7F8C93"):"#D49A5E";
-        for(let wy=350-bh+18;wy<335;wy+=25)for(let wx=bx+14;wx<bx+95;wx+=25)if((i+wy+wx)%4!==0)ctx.fillRect(wx,wy,8,4);
-        if(currentLevel===13){
-            ctx.fillStyle="#A95D43";ctx.fillRect(bx+4,350-bh+8,92,4);
-            ctx.fillStyle="#E7B66F";ctx.fillRect(bx+15,350-bh+13,24,2);ctx.fillRect(bx+55,350-bh+13,28,2);
-        }
-    }
-    HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
-    HSLRouteScenery.drawNightfall(ctx, st, cameraX, frameCount);
+    extraBackdrop();
     ctx.fillStyle="#111A2A";ctx.fillRect(0,350,W,50);
     ctx.fillStyle=currentLevel===16?"#B85A51":currentLevel===15?"#D3A261":"#9C8067";ctx.fillRect(0,350,W,4);
     if(currentLevel===13){
@@ -6608,6 +6477,9 @@ function updateDrawNightfall() {
         for(let seam=sx+34;seam<sx+t.w;seam+=62){ctx.beginPath();ctx.moveTo(seam,t.y+2);ctx.lineTo(seam+7,t.y+11);ctx.stroke();}
         if(t.weak){ctx.fillStyle="#FFD366";ctx.font="bold 8px Arial";ctx.fillText("WEAK FLOOR — C",sx+4,t.y-4);}
     }
+    strataB(0,350,NIGHTFALL_LEN,50);
+    for(const t of nightfallTerrain)if(t.isRoof&&!t.broken&&!t.weak)strataB(t.x,t.y,t.w,12);
+    if(currentLevel===13)repeatWorld(79,.90,(k,x)=>artLine('#ffbf8267',1,[[x,361+k%3*4],[x+18,361+k%3*4]]));
     drawNightfallCrowds();
     let exitLocked=currentLevel===15&&!mechBoss.defeated;
     drawNeonFlag(NIGHTFALL_LEN-100,260,0.9,currentLevel<STAGES.length?getStage(currentLevel+1).code:"EXIT");
@@ -6624,7 +6496,7 @@ function updateDrawNightfall() {
     let prevX=lynx.x;
     let previousBottom=lynx.y+lynx.height;
     if(lynx.airDashActive){lynx.x+=14*lynx.airDashDir;lynx.dy=0;}
-    else{lynx.dy+=lynx.groundSlamActive?1.8:gravity;lynx.y+=lynx.dy;if(!lynx.dashActive){if(keys.ArrowLeft)lynx.x-=lynx.speed;if(keys.ArrowRight)lynx.x+=lynx.speed;}}
+    else{lynx.dy+=lynx.groundSlamActive?1.8:gravity;lynx.y+=lynx.dy;campaignStep();}
     if(lynx.groundSlamActive)lynx.dy=Math.min(22,Math.max(lynx.dy,18));
     handleDash();
     lynx.x=Math.max(0,Math.min(NIGHTFALL_LEN-lynx.width,lynx.x));
@@ -6685,6 +6557,7 @@ function updateDrawNightfall() {
         let distance=lynx.x-(chaseMech.x+chaseMech.w);
         chaseMech.speed=Math.max(3.4,Math.min(6.2,4.2+(distance>500?0.2:distance<170?1.5:0)));
         chaseMech.x+=chaseMech.speed;
+        campaignMechBreakaway();
         drawNightfallMech(chaseMech,true);
         ctx.fillStyle="rgba(255,50,105,.8)";ctx.font="bold 13px Arial";ctx.textAlign="center";ctx.fillText("ESCAPE — DO NOT FIGHT THE MECH!",W/2,66);ctx.textAlign="left";
         if(distance<10&&!inv){
@@ -6880,8 +6753,9 @@ function drawLynxSprite(x,y,opts){
     const frame=opts.frame||0,dir=opts.dir||1,state=opts.state||"idle",scale=opts.scale||1;
     const moving=state==="run"||state==="dash"||state==="airdash";
     const phase=opts.stridePhase!==undefined?opts.stridePhase:frame*(state==="dash"?.5:.23);
-    const gait=Math.sin(phase),ink="#38251E",coat=opts.hit?"#FFD2A0":"#D98137";
-    const sun=opts.hit?"#FFF0D1":"#F2B75B",cream="#FFE3B4",shadow="#75452E",teal="#36D7C6";
+    const neo=true;
+    const gait=Math.sin(phase),ink=neo?"#101c48":"#38251E",coat=neo?(opts.hit?"#87c4ff":"#315fce"):(opts.hit?"#FFD2A0":"#D98137");
+    const sun=neo?"#5084e8":(opts.hit?"#FFF0D1":"#F2B75B"),cream=neo?"#ffcd54":"#FFE3B4",shadow=neo?"#234293":"#75452E",teal=neo?"#f9bc22":"#36D7C6";
     const grounded=["idle","run","accelerate","brake","land","hurt"].includes(state);
     const dash=state==="dash"||state==="airdash";
     const crouch=state==="brake"?5:state==="land"?7:state==="slam"?-2:state==="hurt"?3:0;
@@ -6925,20 +6799,25 @@ function drawLynxSprite(x,y,opts){
     const hx=state==="accelerate"?20:state==="hurt"?17:20;
     ctx.fillStyle=ink;ctx.beginPath();ctx.moveTo(hx+1,headY+8);ctx.lineTo(hx+4,headY-2);ctx.lineTo(hx+8,headY+5);ctx.lineTo(hx+12,headY-3);ctx.lineTo(hx+15,headY+7);ctx.lineTo(hx+18,headY+11);ctx.lineTo(hx+17,headY+18);ctx.lineTo(hx+11,headY+21);ctx.lineTo(hx+4,headY+18);ctx.lineTo(hx,headY+13);ctx.closePath();ctx.fill();
     ctx.fillStyle=coat;ctx.beginPath();ctx.moveTo(hx+3,headY+8);ctx.lineTo(hx+5,headY+1);ctx.lineTo(hx+8,headY+8);ctx.lineTo(hx+12,headY);ctx.lineTo(hx+14,headY+9);ctx.lineTo(hx+16,headY+12);ctx.lineTo(hx+15,headY+17);ctx.lineTo(hx+10,headY+19);ctx.lineTo(hx+5,headY+16);ctx.lineTo(hx+2,headY+12);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#F7C6A0";ctx.beginPath();ctx.moveTo(hx+6,headY+4);ctx.lineTo(hx+7,headY+9);ctx.lineTo(hx+9,headY+6);ctx.closePath();ctx.fill();
+    ctx.fillStyle=neo?"#f8c230":"#F7C6A0";ctx.beginPath();ctx.moveTo(hx+6,headY+4);ctx.lineTo(hx+7,headY+9);ctx.lineTo(hx+9,headY+6);ctx.closePath();ctx.fill();
     ctx.beginPath();ctx.moveTo(hx+12,headY+4);ctx.lineTo(hx+13,headY+9);ctx.lineTo(hx+15,headY+6);ctx.closePath();ctx.fill();
     ctx.fillStyle=cream;ctx.beginPath();ctx.moveTo(hx+3,headY+12);ctx.lineTo(hx-1,headY+15);ctx.lineTo(hx+4,headY+16);ctx.lineTo(hx+1,headY+20);ctx.lineTo(hx+8,headY+18);ctx.closePath();ctx.fill();
     ctx.beginPath();ctx.moveTo(hx+14,headY+12);ctx.lineTo(hx+20,headY+14);ctx.lineTo(hx+16,headY+17);ctx.lineTo(hx+19,headY+20);ctx.lineTo(hx+11,headY+18);ctx.closePath();ctx.fill();
     ctx.fillStyle=sun;ctx.beginPath();ctx.ellipse(hx+15,headY+15,5.2,3.5,.1,0,Math.PI*2);ctx.fill();
     ctx.fillStyle=ink;ctx.beginPath();ctx.ellipse(hx+19,headY+15,1.7,1.2,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#FFF1D8";ctx.beginPath();ctx.ellipse(hx+13,headY+10,3.6,3,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=opts.hit?"#C92727":"#253022";ctx.beginPath();ctx.ellipse(hx+14,headY+10,1.4,2.2,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=neo?"#ffe187":"#FFF1D8";ctx.beginPath();ctx.ellipse(hx+13,headY+10,3.6,3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=neo?"#182854":(opts.hit?"#C92727":"#253022");ctx.beginPath();ctx.ellipse(hx+14,headY+10,1.4,2.2,0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle="#FFF";ctx.fillRect(hx+13,headY+9,1,1);
     ctx.strokeStyle=ink;ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(hx+17,headY+17);ctx.lineTo(hx+17,headY+20);ctx.moveTo(hx+17,headY+19);ctx.lineTo(hx+14,headY+21);ctx.moveTo(hx+18,headY+19);ctx.lineTo(hx+21,headY+20);ctx.stroke();
     ctx.fillStyle=ink;ctx.fillRect(hx+19,headY+17,1,1);ctx.fillRect(hx+14,headY+14,1,1);ctx.fillRect(hx+15,headY+16,1,1);
-    // Teal neck scarf is Speed's sole signature pop of color.
+    if(neo) {
+        artPoly("#101c48",[[hx+3,headY+4],[hx+1,headY-5],[hx+5,headY-2],[hx+7,headY+4]]);
+        artPoly("#ffcb48",[[hx+12,headY+1],[hx+12,headY-6],[hx+16,headY+3]]);
+        artPoly("#ffcb48",[[11,bodyY+2],[17,bodyY+1],[14,bodyY+5],[18,bodyY+4],[13,bodyY+9],[14,bodyY+5],[10,bodyY+6]]);
+    }
+    // Neck accent.
     ctx.fillStyle=teal;ctx.beginPath();ctx.moveTo(19,bodyY-1);ctx.lineTo(23,bodyY+1);ctx.lineTo(22,bodyY+8);ctx.lineTo(18,bodyY+5);ctx.closePath();ctx.fill();
-    ctx.strokeStyle=ink;ctx.lineWidth=1.4;ctx.stroke();ctx.fillStyle="#B5FFF0";ctx.fillRect(19,bodyY+1,2,2);
+    ctx.strokeStyle=ink;ctx.lineWidth=1.4;ctx.stroke();ctx.fillStyle=neo?"#ffe386":"#B5FFF0";ctx.fillRect(19,bodyY+1,2,2);
     // State accents stay small and outside the danger-reading area.
     if(state==="brake"){ctx.strokeStyle="#EAA94F";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(3,35);ctx.lineTo(-1,38);ctx.moveTo(7,37);ctx.lineTo(3,39);ctx.stroke();}
     else if(state==="land"){ctx.strokeStyle="rgba(255,217,150,.8)";ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(4,39);ctx.lineTo(0,39);ctx.moveTo(32,39);ctx.lineTo(36,39);ctx.stroke();}
@@ -7120,10 +6999,14 @@ function loadStage(stageNum, options) {
         initClouds('city');
         initWeather('rain', 75);
     }
+    campaignRunVx=0;campaignJumpHeld=false;campaignSnowCue=0;campaignEagleCue=0;campaignEyrieIntroCue=0;
+    hslRayShots=[];hslRayCooldown=0;
+    loadCampaignRoster(st.id);
     if (!opts.silentMusic) playMusic(st.music);
 }
 
 function resetAll(){
+    newHslRunToken();campaignEyrieLineSeen=false;campaignLinesSeen.clear();
     let d=D();
     lynx.hp=d.playerHp;lynx.maxHp=d.playerHp+2;lynx.score=0;
     lynx.coins=0;lynx.dashUnlocked=false;
@@ -7249,6 +7132,9 @@ function runWorldTick() {
     else if (w === 3) updateDrawCity();
     else if (w === 5) updateDrawEgypt();
     else updateDrawNightfall();
+    tickCampaignRoster();
+    tickHslRay();
+    campaignBossBanter();
 }
 
 function captureLynxRenderState() {
@@ -7376,6 +7262,7 @@ function renderBufferedWorld(alpha) {
 }
 
 function drawGame(timestamp) {
+    hslShopButtonSync();
     const alpha = advanceSimulation(timestamp);
     ctx = mainCtx;
     renderFrameCount++;
@@ -7643,6 +7530,8 @@ function drawGame(timestamp) {
 
 // Checkpoint respawn helper
 function respawnAtCheckpoint(){
+    campaignRunVx=0;campaignJumpHeld=false;campaignEagleCue=0;campaignEyrieIntroCue=0;campaignLineTicks=0;hslRayShots=[];
+    loadCampaignRoster(currentLevel,checkpoint.x);
     let st = getStage(currentLevel);
     lynx.x = checkpoint.x;
     if (st.world === 1) {
@@ -7677,10 +7566,13 @@ function respawnAtCheckpoint(){
         resetScorpionBoss();
         desertObjs = desertObjs.filter(o => Math.abs(o.x-checkpoint.x) > 220);
     } else if (currentLevel === 5) {
-        avalanche.active = true;
-        avalanche.started = true;
-        avalanche.cleared = false;
-        avalanche.x = Math.max(-180, checkpoint.x - 360);
+        const inZone=checkpoint.x>=avalanche.startX&&checkpoint.x<avalanche.endX;
+        avalanche.active=inZone;
+        avalanche.started=checkpoint.x>=avalanche.startX;
+        avalanche.cleared=checkpoint.x>=avalanche.endX;
+        avalanche.x=inZone?checkpoint.x-360:-220;
+        campaignSnowCue=inZone?90:0;
+        mtnProjectiles.length=0;
         avalanche.speed = 4.4 * D().enemySpeed;
         avalanche.hitCooldown = 30;
         avalanche.contactLatched = false;
@@ -7714,6 +7606,7 @@ function continueFromSave(){
     if (!sg) return;
     difficulty = sg.difficulty || "normal";
     resetAll();
+    if(typeof sg.runToken==="string")hslRunToken=sg.runToken;
     levelScores = Object.assign(Object.fromEntries(STAGES.map(s=>[s.id,0])), sg.levelScores || {});
     seenCutscenes = Array.isArray(sg.seenCutscenes)
         ? sg.seenCutscenes.map(id => id === "3-4" ? "3-5" : id)
@@ -7803,6 +7696,10 @@ function handleSpaceAction() {
 }
 
 document.addEventListener("keydown",function(e){
+    if(hslShopOpen)return;
+    if(e.code==="KeyG"&&!e.repeat){e.preventDefault();shootHslRay();}
+    if(e.code==="KeyA"){e.preventDefault();keys.ArrowLeft=true;}
+    if(e.code==="KeyD"){e.preventDefault();keys.ArrowRight=true;}
     if (playtestAvailable && !document.getElementById("playtestPanel").hidden && e.code === "Escape") {
         e.preventDefault();
         document.getElementById("playtestPanel").hidden = true;
@@ -7855,6 +7752,9 @@ document.addEventListener("keydown",function(e){
     if(e.code==="ArrowDown"){e.preventDefault();keys.ArrowDown=true;}
 });
 document.addEventListener("keyup",function(e){
+    if(e.code==="Space")stopCampaignJump();
+    if(e.code==="KeyA")keys.ArrowLeft=false;
+    if(e.code==="KeyD")keys.ArrowRight=false;
     if(e.code==="KeyZ")keys.KeyZ=false;
     if(e.code==="KeyX")keys.KeyX=false;
     if(e.code==="KeyC")keys.KeyC=false;
@@ -7948,11 +7848,13 @@ function bindTouchControls() {
     tcBind('tc-right',()=>{keys.ArrowRight=true;},()=>{keys.ArrowRight=false;});
     tcBind('tc-up',   ()=>{keys.ArrowUp=true;},  ()=>{keys.ArrowUp=false;});
     tcBind('tc-dash', ()=>{keys.KeyZ=true;},      ()=>{keys.KeyZ=false;});
-    tcBind('tc-jump', ()=>{ handleSpaceAction(); }, ()=>{});
+    tcBind('tc-jump', ()=>{ handleSpaceAction(); }, ()=>stopCampaignJump());
+    tcBind('tc-ray',()=>shootHslRay(),()=>{});
     tcBind('tc-airdash', ()=>{keys.KeyX=true;airDashQueued=true;}, ()=>{keys.KeyX=false;});
     tcBind('tc-slam', ()=>{keys.KeyC=true;groundSlamQueued=true;}, ()=>{keys.KeyC=false;});
 }
 bindTouchControls();
+wireHslShop();
 if ('ontouchstart' in window) {
     document.getElementById('touchControls').style.display='flex';
 }
