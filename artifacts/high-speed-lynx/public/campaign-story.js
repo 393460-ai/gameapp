@@ -33,8 +33,9 @@
       line("Giantwood Eagle","Then I saw an old road in the sky. Every missing ray went down it, straight to that neon tower.",voice.eagle)
     ]),
     guardian:Object.freeze([
-      line("Tower Guardian","Unauthorized daylight detected. Runner, step away from the relay.",voice.guardian),
-      line("Tower Guardian","Nightfall tapped the ancient roads to feed its grid. This tower only passes the light along.",voice.guardian)
+      line("Tower Guardian","Cute speed, little lynx. Too bad you raced all the way up here just to watch me keep morning locked down.",voice.guardian),
+      line("Tower Guardian","Nightfall tapped the old roads and wired daylight straight into my grid. I'm literally running on stolen dawn.",voice.guardian),
+      line("Speed","Cool. Guess I'm unplugging you.",voice.speed)
     ]),
     poseidon:Object.freeze([
       line("Poseidon","I blamed the storm. But your missing daylight runs beneath my sea, against the tide.",voice.poseidon),
