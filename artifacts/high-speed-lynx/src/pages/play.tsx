@@ -1,18 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { Trophy, UserPen, ArrowLeft, Maximize, Minimize, Keyboard } from "lucide-react";
 import { Logo, usePlayerName } from "@/components/shell";
 
 export default function Play() {
   const [name] = usePlayerName();
-  const [, nav] = useLocation();
   const ref = useRef<HTMLIFrameElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [fitWindow, setFitWindow] = useState(false);
   const [fullscreenMessage, setFullscreenMessage] = useState("");
 
-  useEffect(() => { if (!name.trim()) nav("/"); }, [name, nav]);
   const focus = () => { ref.current?.focus(); ref.current?.contentWindow?.focus(); };
   useEffect(() => { const t = setTimeout(focus, 300); return () => clearTimeout(t); }, []);
   useEffect(() => {
@@ -82,9 +80,9 @@ export default function Play() {
     return () => window.removeEventListener("keydown", onKey);
   }, [fitWindow]);
 
-  if (!name.trim()) return null;
   const playtestRequested = import.meta.env.DEV && new URLSearchParams(window.location.search).get("playtest") === "1";
-  const src = `${import.meta.env.BASE_URL}game.html?embed=1&player=${encodeURIComponent(name)}${playtestRequested ? "&playtest=1" : ""}`;
+  const player = name.trim() || "Guest";
+  const src = `${import.meta.env.BASE_URL}game.html?embed=1&player=${encodeURIComponent(player)}&${playtestRequested ? "playtest=1" : "launch=1"}`;
 
   return (
     <div id="playSurface" ref={surfaceRef} className={`min-h-[100dvh] bg-secondary text-secondary-foreground flex flex-col ${fitWindow ? "fixed inset-0 z-[100] overflow-auto" : ""}`}>
@@ -94,7 +92,7 @@ export default function Play() {
             <Link href="/" data-testid="link-back-menu" className="p-2 rounded-md hover:bg-white/10 transition"><ArrowLeft className="w-4 h-4" /></Link>
             <Logo small />
             <span className="font-mono text-xs uppercase opacity-60 hidden sm:inline">Player</span>
-            <span className="font-arcade text-primary" data-testid="text-player-name">{name}</span>
+            <span className="font-arcade text-primary" data-testid="text-player-name">{player}</span>
           </div>
           <div className="flex items-center gap-2">
             <Link href="/" data-testid="link-switch-name" className="px-3 py-1.5 rounded-md border border-white/20 hover:border-primary hover:text-primary transition font-mono text-xs flex items-center gap-1.5"><UserPen className="w-3.5 h-3.5" /> Switch</Link>

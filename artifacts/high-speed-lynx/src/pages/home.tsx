@@ -6,7 +6,6 @@ import { Page, usePlayerName } from "@/components/shell";
 
 export default function Home() {
   const [name, setName] = usePlayerName();
-  const [err, setErr] = useState("");
   const [tab, setTab] = useState<"menu" | "controls">(() => new URLSearchParams(window.location.search).get("tab") === "controls" ? "controls" : "menu");
   const [playtest, setPlaytest] = useState(false);
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
@@ -39,7 +38,6 @@ export default function Home() {
 
   const start = (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) { setErr("Enter a name to start your run."); return; }
     setName(name.trim()); nav(playtest && import.meta.env.DEV ? "/play?playtest=1" : "/play");
   };
 
@@ -75,7 +73,6 @@ export default function Home() {
               <ControlRow input="Esc / P" action="Pause or resume" />
               <ControlRow input="↑ / ↓, Enter" action="Choose a pause-menu action" />
               <ControlRow input="R" action="Respawn at an activated checkpoint after game over" />
-              <ControlRow input="C on title" action="Continue the saved campaign" />
               <ControlRow input="S" action="Save the current act and checkpoint" />
               <ControlRow input="F" action="Toggle fullscreen" />
               <ControlRow input="Space / Enter / Esc" action="Skip a world-transition scene" />
@@ -109,18 +106,18 @@ export default function Home() {
             Sprint from the desert and alpine peaks through Neon City, Egypt, and Nightfall. Sixteen acts across five worlds, ending with a desperate city escape.
           </p>
           <form onSubmit={start} className="rise mt-8 max-w-md" style={{ animationDelay: ".24s" }}>
-            <label htmlFor="pn" className="font-mono text-xs uppercase tracking-wider">Player name</label>
+            <label htmlFor="pn" className="font-mono text-xs uppercase tracking-wider">Leaderboard name (optional)</label>
             <div className="mt-2 flex flex-col sm:flex-row gap-3">
-              <input id="pn" data-testid="input-player-name" maxLength={15} value={name} autoFocus
-                onChange={(e) => { setName(e.target.value.slice(0, 15)); setErr(""); }}
-                placeholder="LYNXRUNNER"
+              <input id="pn" data-testid="input-player-name" maxLength={15} value={name}
+                onChange={(e) => setName(e.target.value.slice(0, 15))}
+                placeholder="GUEST"
                 className="flex-1 h-14 px-4 rounded-xl bg-card border-[2.5px] border-secondary font-arcade text-xl uppercase outline-none focus:ring-4 focus:ring-primary/40 transition" />
               <button data-testid="button-start" className="chunky h-14 px-6 rounded-xl bg-primary text-primary-foreground font-arcade text-lg flex items-center justify-center gap-2">
-                <Play className="w-5 h-5" fill="currentColor" /> Start
+                <Play className="w-5 h-5" fill="currentColor" /> Play
               </button>
             </div>
             <div className="mt-2 flex justify-between font-mono text-xs">
-              <span className="text-destructive" data-testid="text-name-error">{err}</span>
+              <span className="text-muted-foreground">Leave blank to play as a guest.</span>
               <span className="text-muted-foreground">{name.length}/15</span>
             </div>
           </form>

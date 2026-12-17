@@ -73,6 +73,7 @@
 <body>
 <script src="route-scenery.js"></script>
 <script src="campaign-art.js"></script>
+<script src="enemy-sprites.js"></script>
 <script src="campaign-roster.js"></script>
 <script src="campaign-rewards.js"></script>
 <script>
@@ -967,6 +968,8 @@ const SAVE_KEY = 'hsl_savegame';
 const devPreviewHost = location.hostname === "localhost" || location.hostname === "127.0.0.1" ||
     location.hostname.endsWith(".replit.dev");
 const playtestAvailable = devPreviewHost && new URLSearchParams(location.search).get("playtest") === "1";
+const hslDirectEntry = !playtestAvailable && (location.protocol === "file:" || new URLSearchParams(location.search).get("launch") === "1");
+let campaignAdvanceAt = -1;
 let practiceMode = false;
 let practiceRun = null;
 let egyptPursuerAlive = false;
@@ -984,6 +987,7 @@ function saveGame() {
             : (gameState === "cutscene" && cutsceneState.active ? cutsceneState.nextStageId : currentLevel);
         let data = {
             runToken:hslRunToken||newHslRunToken(),
+            completed:gameState==="win",
             currentLevel,
             nextLevel,
             score: lynx.score,
@@ -1024,7 +1028,10 @@ function loadGame() {
     try {
         let raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return null;
-        return JSON.parse(raw);
+        const slot = JSON.parse(raw);
+        if(!slot || slot.completed || !Number.isInteger(slot.nextLevel||slot.currentLevel) ||
+           (slot.nextLevel||slot.currentLevel)<1 || (slot.nextLevel||slot.currentLevel)>STAGES.length)return null;
+        return slot;
     } catch(e){ return null; }
 }
 
@@ -1433,7 +1440,7 @@ function saveScore(score) {
     if (practiceMode) return false;
     let ts = new Date().toISOString();
     // Primary: server — send JSON to match save_score.php's json_decode expectation
-    fetch('/api/scores', {
+    if(PLAYER_NAME!=="Guest")fetch('/api/scores', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ playerName: PLAYER_NAME, score: Math.round(score) })
@@ -5275,6 +5282,7 @@ function finishCampaignStage() {
     levelScores[currentLevel] = Math.max(0, lynx.score - getPrevStagesScoreSum(currentLevel));
     if (currentLevel < STAGES.length) {
         gameState = "levelclear";
+        campaignAdvanceAt=frameCount+105;
         saveGame();
     } else {
         gameState = "win";
@@ -5825,75 +5833,22 @@ function drawEgyptPlatform(p) {
     }
 }
 
-function drawEgyptRider(e) {
-    const sx=e.x-cameraX, sy=e.y;
-    ctx.save();ctx.lineWidth=2;
-    if(e.kind==="horse"){
-        ctx.fillStyle="#513A31";ctx.strokeStyle="#211A18";
-        ctx.beginPath();ctx.ellipse(sx+25,sy+20,24,12,-.08,0,Math.PI*2);ctx.fill();ctx.stroke();
-        ctx.beginPath();ctx.moveTo(sx+38,sy+16);ctx.lineTo(sx+46,sy+3);ctx.lineTo(sx+53,sy+4);ctx.lineTo(sx+50,sy+19);ctx.closePath();ctx.fill();ctx.stroke();
-        for(let i=0;i<4;i++){const lx=sx+8+i*11;ctx.beginPath();ctx.moveTo(lx,sy+26);ctx.lineTo(lx+(e.state==="charge"?e.dir*5:0),sy+32);ctx.stroke();}
-        ctx.strokeStyle="#201B19";ctx.beginPath();ctx.moveTo(sx+19,sy+8);ctx.lineTo(sx+36,sy+2);ctx.stroke();
-    }else{
-        ctx.fillStyle="#9C744A";ctx.strokeStyle="#3D2C25";
-        ctx.beginPath();ctx.ellipse(sx+25,sy+21,24,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-        ctx.beginPath();ctx.ellipse(sx+20,sy+11,9,8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-        ctx.beginPath();ctx.moveTo(sx+41,sy+18);ctx.lineTo(sx+48,sy-1);ctx.lineTo(sx+53,sy-2);ctx.lineTo(sx+51,sy+20);ctx.closePath();ctx.fill();ctx.stroke();
-        for(let i=0;i<4;i++){const lx=sx+8+i*11;ctx.beginPath();ctx.moveTo(lx,sy+28);ctx.lineTo(lx,sy+32);ctx.stroke();}
-    }
-    // Rider and striped headcloth are separate from the mount silhouette.
-    ctx.fillStyle="#4A342C";ctx.strokeStyle="#211A18";
-    ctx.beginPath();ctx.ellipse(sx+27,sy+1,8,11,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.fillStyle="#D3A95F";ctx.fillRect(sx+18,sy-11,19,5);
-    ctx.fillStyle="#E6C782";ctx.fillRect(sx+34,sy-1,3,3);
-    if(e.state==="telegraph"||e.state==="charge"){
-        ctx.fillStyle="#FFF0B5";ctx.font="bold 10px Arial";ctx.textAlign="center";
-        ctx.fillText(e.kind==="horse"?"HORSE CHARGE":"CAMEL SPIT",sx+26,sy-18);ctx.textAlign="left";
-    }
-    ctx.restore();
-}
-
-function drawSmallEgyptPhoenix(b) {
-    const sx=b.x-cameraX, sy=b.y;
-    ctx.save();ctx.fillStyle="#B9433C";ctx.strokeStyle="#251D23";ctx.lineWidth=2;
-    ctx.beginPath();ctx.ellipse(sx+20,sy+13,17,8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.fillStyle="#3476A1";ctx.beginPath();ctx.moveTo(sx+17,sy+12);ctx.lineTo(sx-8,sy-3);ctx.lineTo(sx+2,sy+18);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle="#E26A43";ctx.beginPath();ctx.moveTo(sx+27,sy+12);ctx.lineTo(sx+46,sy+1);ctx.lineTo(sx+39,sy+19);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle="#F5D487";ctx.beginPath();ctx.moveTo(sx+36,sy+12);ctx.lineTo(sx+44,sy+14);ctx.lineTo(sx+36,sy+17);ctx.closePath();ctx.fill();
-    if(b.state==="telegraph"){ctx.fillStyle="#FFE18A";ctx.font="bold 9px Arial";ctx.fillText("DIVE",sx-2,sy-7);}
-    ctx.restore();
-}
-
-function drawEgyptPhoenix(b, pursuing) {
-    const sx=b.x-cameraX, sy=b.y, red=b.phase===2||pursuing, fallen=b.state==="fall";
+function drawEgyptRider(e){renderEgyptMount(e);}
+function drawSmallEgyptPhoenix(b){renderEgyptPhoenixArt(b,false);}
+function drawEgyptPhoenix(b,pursuing){
+    const red=b.phase===2||pursuing;
+    renderEgyptPhoenixArt(b,true,pursuing);
     ctx.save();
-    if(red){ctx.shadowColor="#F04436";ctx.shadowBlur=pursuing?18:28;}
-    ctx.fillStyle=red?"#B83736":"#2D6F9B";ctx.strokeStyle="#241C20";ctx.lineWidth=4;
-    ctx.beginPath();ctx.ellipse(sx+b.w*.5,sy+b.h*.53,b.w*.23,b.h*.27,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.fillStyle=red?"#E9573D":"#4E98C5";
-    ctx.beginPath();ctx.moveTo(sx+b.w*.40,sy+b.h*.48);ctx.lineTo(sx-30,sy+(fallen?b.h*.72:b.h*.09));ctx.lineTo(sx+8,sy+b.h*.34);
-    ctx.lineTo(sx-22,sy+(fallen?b.h*.88:b.h*.58));ctx.lineTo(sx+b.w*.43,sy+b.h*.64);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.fillStyle=red?"#3976A2":"#C54A3D";
-    ctx.beginPath();ctx.moveTo(sx+b.w*.62,sy+b.h*.46);ctx.lineTo(sx+b.w+34,sy+(fallen?b.h*.72:b.h*.10));ctx.lineTo(sx+b.w-4,sy+b.h*.37);
-    ctx.lineTo(sx+b.w+25,sy+(fallen?b.h*.88:b.h*.58));ctx.lineTo(sx+b.w*.62,sy+b.h*.65);ctx.closePath();ctx.fill();ctx.stroke();
-    for(let i=0;i<5;i++){
-        ctx.fillStyle=(i%2===0)?(red?"#F27A43":"#D74A43"):(red?"#3976A2":"#3A7CB0");
-        ctx.beginPath();ctx.moveTo(sx+b.w*.55+i*4,sy+b.h*.65);ctx.lineTo(sx+b.w*.66+i*11,sy+b.h+18+i*2);ctx.lineTo(sx+b.w*.49+i*4,sy+b.h*.73);ctx.closePath();ctx.fill();
-    }
-    ctx.fillStyle="#F2C977";ctx.beginPath();ctx.moveTo(sx+b.w*.71,sy+b.h*.43);ctx.lineTo(sx+b.w*.93,sy+b.h*.50);ctx.lineTo(sx+b.w*.72,sy+b.h*.55);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#FFF1C2";ctx.beginPath();ctx.arc(sx+b.w*.69,sy+b.h*.39,4,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#182128";ctx.beginPath();ctx.arc(sx+b.w*.70,sy+b.h*.39,2,0,Math.PI*2);ctx.fill();
     if(b.state==="telegraph"){
         ctx.fillStyle=red?"#FF8061":"#BDEBFF";ctx.font="bold 13px Arial";ctx.textAlign="center";
-        ctx.fillText(red?"RED WING SWEEP — DODGE":"BLUE DIVE — WATCH THE ARC",W/2,77);ctx.textAlign="left";
+        ctx.fillText(red?"RED WING SWEEP — DODGE":"BLUE DIVE — WATCH THE ARC",W/2,77);
     }
     if(!pursuing&&b.state==="recover"){
         ctx.fillStyle="#FFF0B5";ctx.font="bold 11px Arial";ctx.textAlign="center";
-        ctx.fillText("OPEN WINGS — DASH, STOMP, OR SLAM",sx+b.w/2,sy-10);ctx.textAlign="left";
+        ctx.fillText("OPEN WINGS — DASH, STOMP, OR SLAM",b.x-cameraX+b.w/2,b.y-10);
     }
     ctx.restore();
 }
-
 function egyptDamagePlayer() {
     if(lynx.isHit||lynx.starTimer>0||lynx.dashActive||lynx.airDashActive||lynx.dashSafeTimer>0)return;
     lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();triggerShake(5);playSfx("hit",.5);
@@ -6932,6 +6887,7 @@ function loadStage(stageNum, options) {
     let opts = options || {};
     let st = getStage(stageNum);
     currentLevel = st.id;
+    campaignAdvanceAt=-1;
     cameraX = 0;
     cameraLookAhead = 0;
     cameraVelSmooth = 0;
@@ -7182,6 +7138,10 @@ function simulateFixedTick() {
     if (gameState === "start") updateMenuAnimations();
     if (gameState === "intro") updateIntro();
     if (gameState === "cutscene") updateWorldCutscene();
+    if(gameState==="levelclear"&&!practiceMode&&campaignAdvanceAt>=0&&frameCount>=campaignAdvanceAt){
+        campaignAdvanceAt=-1;
+        handleSpaceAction();
+    }
     if (gameState !== "playing") return;
 
     updateGameTimers();
@@ -7476,7 +7436,7 @@ function drawGame(timestamp) {
             else{ctx.fillStyle="#071527";ctx.fillRect(0,0,W,H);}
             drawLynx();
             drawRouteMap(st.world, nextSt.world, 0, 12);
-            drawOverlay("✅  "+st.code+" CLEAR!","#00EE55","Score: "+lynx.score+"  •  HP: "+"❤️".repeat(lynx.hp)+"  •  Coins: 🪙"+lynx.coins,"SPACE  →  "+nextSt.code+" "+nextSt.name+" ("+nextSt.worldName+")");
+            drawOverlay("✅  "+st.code+" CLEAR!","#00EE55","Score: "+lynx.score+"  •  HP: "+"❤️".repeat(lynx.hp)+"  •  Coins: 🪙"+lynx.coins,practiceMode?"SPACE  →  "+nextSt.code+" "+nextSt.name:"UP NEXT  ·  "+nextSt.code+" "+nextSt.name);
 
         } else if(gameState==="practicecomplete"){
             ctx.fillStyle="#111421";ctx.fillRect(0,0,W,H);
@@ -7498,12 +7458,17 @@ function drawGame(timestamp) {
             ctx.textAlign="center";
             ctx.fillStyle="#FFD700";ctx.font="bold 44px Arial";ctx.fillText("🏆  YOU WIN!",W/2,130);
             ctx.fillStyle="white";ctx.font="18px Arial";ctx.fillText("Desert:"+getWorldScoreSum(1)+" + Mountain:"+getWorldScoreSum(2)+" + Neon:"+getWorldScoreSum(3)+" + Egypt:"+getWorldScoreSum(5)+" + Nightfall:"+getWorldScoreSum(6)+" = "+lynx.score,W/2,160);
-            ctx.fillStyle="#FFD700";ctx.font="14px Arial";ctx.fillText("All 16 Acts Cleared! Nightfall escaped. Score saved • SPACE to play again",W/2,185);
-            let secAgo = Math.floor((Date.now()-_lbLastFetch)/1000);
-            ctx.fillStyle=_lbFetching?"#00FFAA":"rgba(255,255,255,0.45)";
-            ctx.font="11px Arial";
-            ctx.fillText(_lbFetching?"🔄 Refreshing leaderboard...":"⏱ Leaderboard updated "+secAgo+"s ago  (auto-refreshes every 5s)",W/2,200);
-            drawLeaderboard();
+            ctx.fillStyle="#FFD700";ctx.font="14px Arial";ctx.fillText("All 16 acts cleared. Nightfall escaped. Press Space to play again.",W/2,185);
+            if(location.protocol!=="file:"&&PLAYER_NAME!=="Guest"){
+                const secAgo=Math.floor((Date.now()-_lbLastFetch)/1000);
+                ctx.fillStyle=_lbFetching?"#00FFAA":"rgba(255,255,255,0.55)";
+                ctx.font="11px Arial";
+                ctx.fillText(_lbFetching?"Refreshing leaderboard…":_lbLastFetch?"Leaderboard updated "+secAgo+"s ago":"Leaderboard unavailable",W/2,203);
+                drawLeaderboard();
+            }else{
+                ctx.font="13px Arial";ctx.fillStyle="#d5e3f3";
+                ctx.fillText(difficulty==="normal"?"Replay shop unlocked. Use the shop button to spend your banked coins.":"Clear on Normal to unlock the replay shop.",W/2,218);
+            }
             ctx.textAlign="left";
 
         } else if(gameState==="gameover"){
@@ -7511,8 +7476,8 @@ function drawGame(timestamp) {
             ctx.fillStyle=st.world===3?"#050518":st.world===4?"#401008":st.world===5?"#071527":"#87CEEB";ctx.fillRect(0,0,W,H);
             drawLynx();
             let line3=checkpoint.active
-                ? "SPACE = restart from 1.1  •  R = respawn at "+st.code+" checkpoint 🚩"
-                : "SPACE to retry from 1.1 Dune Run";
+                ? "SPACE / R — retry from the "+st.code+" checkpoint"
+                : "SPACE / R — retry "+st.code+" "+st.name;
             drawOverlay("GAME OVER!","#FF3333","Act "+st.code+" "+st.name+"  •  Score: "+lynx.score+"  •  Coins: 🪙"+lynx.coins,line3);
             if(checkpoint.active){
                 ctx.textAlign="center";
@@ -7646,6 +7611,18 @@ function continueFromSave(){
     }
 }
 
+function retryPlayerAct(){
+    if(checkpoint.active){respawnAtCheckpoint();return;}
+    const id=currentLevel, st=getStage(id);
+    loadStage(id);
+    lynx.hp=D().playerHp;
+    startIntro(getStageIntroLabel(id),st.introBg);
+}
+function bootPlayerEntry(){
+    if(!hslDirectEntry||gameState!=="start")return;
+    if(loadGame())continueFromSave();else handleSpaceAction();
+    updateGameActionBar();
+}
 // Init — wrapped in try/catch so any startup error shows on canvas
 try {
     resetAll();
@@ -7668,7 +7645,11 @@ function handleSpaceAction() {
         exitPracticeToTitle();
     } else if (gameState === "gameover" && practiceMode && practiceRun) {
         startPracticeRun(currentLevel, practiceRun.endStage, practiceRun.label);
-    } else if (gameState === "start" || gameState === "gameover") {
+    } else if (gameState === "gameover") {
+        retryPlayerAct();
+    } else if (gameState === "start") {
+        const resume=loadGame();
+        if(hslDirectEntry&&resume){continueFromSave();return;}
         resetAll();
         let st = getStage(1);
         playMusic(st.music);
@@ -7689,7 +7670,9 @@ function handleSpaceAction() {
     } else if (gameState === "win") {
         deleteSave();
         resetAll();
-        gameState = "start";
+        const start=getStage(1);
+        startIntro(getStageIntroLabel(1),start.introBg);
+        playMusic(start.music);
     } else if (gameState === "playing") {
         requestJump();
     }
@@ -7744,7 +7727,7 @@ document.addEventListener("keydown",function(e){
     if(e.code==="KeyZ"){e.preventDefault();keys.KeyZ=true;}
     if(e.code==="KeyX"&&!e.repeat){e.preventDefault();keys.KeyX=true;airDashQueued=true;}
     if(e.code==="KeyC"&&!e.repeat&&gameState==="playing"){e.preventDefault();keys.KeyC=true;groundSlamQueued=true;}
-    if(e.code==="KeyR"){e.preventDefault();if(gameState==="gameover"&&checkpoint.active)respawnAtCheckpoint();}
+    if(e.code==="KeyR"){e.preventDefault();if(gameState==="gameover"){if(practiceMode&&practiceRun){if(checkpoint.active)respawnAtCheckpoint();else startPracticeRun(currentLevel,practiceRun.endStage,practiceRun.label);}else retryPlayerAct();}}
     if(e.code==="KeyC"){e.preventDefault();if(gameState==="start"&&loadGame())continueFromSave();}
     if(e.code==="ArrowLeft"){e.preventDefault();keys.ArrowLeft=true;}
     if(e.code==="ArrowRight"){e.preventDefault();keys.ArrowRight=true;}
@@ -7894,6 +7877,11 @@ window.addEventListener("message", event => {
     }
 });
 updateGameActionBar();
+bootPlayerEntry();
+if(hslDirectEntry){
+    window.addEventListener("pointerdown",()=>{_getAC();},{once:true,passive:true});
+    window.addEventListener("keydown",()=>{_getAC();},{once:true});
+}
 
 // Lightweight inspection handle for verification
 window.__HSL__ = {
