@@ -121,7 +121,7 @@ try {
     await clickGame(`button[data-practice-start="${stageId}"][data-practice-end="${stageId}"]`);
     await waitFor(`Boolean(document.querySelector(${JSON.stringify(frameSelector)})?.contentWindow?.__HSL__?.getPracticeState?.().active)`, `practice shortcut ${stageId}`);
     await game(`(()=>{window.__visualHeldRaf=[];window.__visualNativeRaf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=callback=>{window.__visualHeldRaf.push(callback);return window.__visualHeldRaf.length};if(gameState==="intro")__HSL__.stepTicks(140);__HSL__.setGameState("playing");__HSL__.setHealth(9999);__HSL__.setKeys({ArrowLeft:false,ArrowRight:false,KeyZ:false,KeyX:false,KeyC:false});cameraX=0;lynx.x=${spawnX};lynx.y=lynx.ground-lynx.height;lynx.dy=0;lynx.grounded=true;lynx.vx=0;lynx.isHit=false;lynx.hitTimer=0;lynx.dashActive=false;lynx.airDashActive=false;lynx.groundSlamActive=false;return true})()`);
-    const state = await game("({state:__HSL__.getState().gameState,stage:__HSL__.getState().currentLevel,practice:__HSL__.getPracticeState(),abilities:__HSL__.getState().abilities,nightfall:__HSL__.getState().nightfall,volcano:__HSL__.getState().volcano})");
+     const state = await game("({state:__HSL__.getState().gameState,stage:__HSL__.getState().currentLevel,practice:__HSL__.getPracticeState(),abilities:__HSL__.getState().abilities,nightfall:__HSL__.getState().nightfall,egypt:__HSL__.getState().egypt})");
     assert.equal(state.stage, stageId, `Shortcut did not start act ${stageId}`);
     assert.equal(state.practice.active, true, `Act ${stageId} must be an isolated practice run`);
     assert.equal(state.practice.run.startStage, stageId);
@@ -149,9 +149,9 @@ try {
   assert.equal(firstGame.state, "start");
   await saveCanvas("main-menu");
 
-  const volcanoShortcuts = [];
+   const egyptShortcuts = [];
   for (const [stageId, expectedAbilities] of [
-    [10, { dash: false, airDash: false, groundSlam: false }],
+     [10, { dash: true, airDash: false, groundSlam: false }],
     [11, { dash: true, airDash: true, groundSlam: false }],
     [12, { dash: true, airDash: true, groundSlam: false }],
   ]) {
@@ -160,39 +160,43 @@ try {
       await enterGame();
     }
     const launched = await startShortcut(stageId, expectedAbilities, stageId === 10 ? 100 : 400);
-    await saveCanvas(`4-${stageId - 9}-shortcut`);
+     await saveCanvas(`5-${stageId - 9}-shortcut`);
     let naturalAirDashUnlock = null;
     if (stageId === 10) {
       naturalAirDashUnlock = await game("(()=>{lynx.x=400;__HSL__.stepTicks(1);return __HSL__.getState().abilities.airDash})()");
-      assert.equal(naturalAirDashUnlock, true, "Act 4.1 should unlock Air Dash at its existing natural trigger");
+       assert.equal(naturalAirDashUnlock, true, "Act 5.1 should unlock Air Dash at its natural trigger");
     }
-    volcanoShortcuts.push({
-      stage: `4.${stageId - 9}`,
+     egyptShortcuts.push({
+       stage: `5.${stageId - 9}`,
       practice: launched.practice.active,
       abilities: launched.abilities,
       naturalAirDashUnlock,
     });
     if (stageId === 10) {
-      const tell = await game("(()=>{const g=lavaGolems[0];if(!g)return null;g.state='windup';g.timer=40;lynx.x=g.x-120;lynx.y=lynx.ground-lynx.height;lynx.dy=0;lynx.vx=0;cameraX=g.x-300;__HSL__.resetClock();__HSL__.stepTicks(1);drawGame(performance.now());return {state:g.state,timer:g.timer,x:g.x,cameraX}})()");
-      assert.equal(tell?.state, "windup", "Volcano golem wind-up tell did not render in Act 4.1");
-      await saveCanvas("4-1-golem-windup");
-      volcanoShortcuts.at(-1).golemTell = tell;
+       const tell = await game("(()=>{const e=egyptDefenders.find(x=>x.kind==='horse'&&!x.dead);if(!e)return null;e.state='telegraph';e.timer=40;lynx.x=e.x-120;lynx.y=groundAtEgypt(lynx.x)-lynx.height;lynx.dy=0;lynx.vx=0;cameraX=e.x-300;__HSL__.resetClock();__HSL__.stepTicks(1);drawGame(performance.now());return {kind:e.kind,state:e.state,timer:e.timer,x:e.x,cameraX}})()");
+       assert.equal(tell?.state, "telegraph", "Egyptian horse wind-up tell did not render in Act 5.1");
+       await saveCanvas("5-1-horse-charge-tell");
+       egyptShortcuts.at(-1).horseTell = tell;
+       const camelTell = await game("(()=>{const e=egyptDefenders.find(x=>x.kind==='camel'&&!x.dead);if(!e)return null;e.state='telegraph';e.timer=54;lynx.x=e.x-120;lynx.y=groundAtEgypt(lynx.x)-lynx.height;lynx.dy=0;lynx.vx=0;cameraX=e.x-300;__HSL__.resetClock();__HSL__.stepTicks(1);drawGame(performance.now());return {kind:e.kind,state:e.state,timer:e.timer,x:e.x,cameraX}})()");
+       assert.equal(camelTell?.state, "telegraph", "Egyptian camel projectile tell did not render in Act 5.1");
+       await saveCanvas("5-1-camel-spit-tell");
+       egyptShortcuts.at(-1).camelTell = camelTell;
     }
     if (stageId === 11) {
-      const tell = await game("(()=>{const b=firebirds[0];if(!b)return null;b.timer=20;b.swoop=0;lynx.x=b.x-120;lynx.y=lynx.ground-lynx.height;lynx.dy=0;lynx.vx=0;cameraX=b.x-300;__HSL__.resetClock();__HSL__.stepTicks(1);drawGame(performance.now());return {state:b.swoop>0?'dive':'warning',timer:b.timer,x:b.x,cameraX}})()");
-      assert.equal(tell?.state, "warning", "Firebird did not show its pre-swoop warning in Act 4.2");
-      await saveCanvas("4-2-firebird-warning");
-      const dive = await game("(()=>{const b=firebirds[0];b.timer=90;b.swoop=25;__HSL__.resetClock();__HSL__.stepTicks(1);drawGame(performance.now());return {swoop:b.swoop,y:b.y}})()");
-      assert(dive.swoop > 0, "Firebird dive pose did not persist while swooping");
-      await saveCanvas("4-2-firebird-dive");
-      volcanoShortcuts.at(-1).firebirdWarning = tell;
-      volcanoShortcuts.at(-1).firebirdDive = dive;
+       const tell = await game("(()=>{const b=egyptPhoenixes[0];if(!b)return null;b.state='telegraph';b.timer=20;lynx.x=b.x-120;lynx.y=groundAtEgypt(lynx.x)-lynx.height;lynx.dy=0;lynx.vx=0;cameraX=b.x-300;__HSL__.resetClock();__HSL__.stepTicks(1);drawGame(performance.now());return {state:b.state,timer:b.timer,x:b.x,cameraX}})()");
+       assert.equal(tell?.state, "telegraph", "Small phoenix did not show its pre-dive warning in Act 5.2");
+       await saveCanvas("5-2-phoenix-warning");
+       const dive = await game("(()=>{const b=egyptPhoenixes[0];b.state='dive';b.timer=20;__HSL__.resetClock();__HSL__.stepTicks(1);drawGame(performance.now());return {state:b.state,y:b.y}})()");
+       assert.equal(dive.state,"dive", "Small phoenix dive pose did not persist");
+       await saveCanvas("5-2-phoenix-dive");
+       egyptShortcuts.at(-1).phoenixWarning = tell;
+       egyptShortcuts.at(-1).phoenixDive = dive;
     }
     if (stageId === 12) {
-      const tell = await game("(()=>{const b=calderaBoss;b.active=true;b.state='telegraph';b.timer=30;lynx.x=b.x-180;lynx.y=lynx.ground-lynx.height;lynx.dy=0;lynx.vx=0;cameraX=b.x-250;__HSL__.resetClock();__HSL__.stepTicks(1);drawGame(performance.now());return {state:b.state,timer:b.timer,x:b.x,cameraX}})()");
-      assert.equal(tell.state, "telegraph", "Caldera's existing attack tell did not render");
-      await saveCanvas("4-3-caldera-attack-tell");
-      volcanoShortcuts.at(-1).calderaTell = tell;
+       const tell = await game("(()=>{const b=egyptPhoenix;b.active=true;b.state='telegraph';b.timer=30;lynx.x=b.x-180;lynx.y=lynx.ground-lynx.height;lynx.dy=0;lynx.vx=0;cameraX=b.x-250;__HSL__.resetClock();__HSL__.stepTicks(1);drawGame(performance.now());return {phase:b.phase,state:b.state,timer:b.timer,x:b.x,cameraX}})()");
+       assert.equal(tell.state, "telegraph", "Phoenix attack tell did not render in Act 5.3");
+       await saveCanvas("5-3-phoenix-attack-tell");
+       egyptShortcuts.at(-1).phoenixTell = tell;
     }
   }
   await returnToMainMenu();
@@ -200,10 +204,10 @@ try {
 
   const acts = [];
   for (const [stageId, label, expectedVariant] of [
-    [13, "5-1-market", "street"],
-    [14, "5-2-rooftops", "roof"],
-    [15, "5-3-plaza", "security"],
-    [16, "5-4-evacuation", null],
+     [13, "6-1-market", "street"],
+     [14, "6-2-rooftops", "roof"],
+     [15, "6-3-plaza", "security"],
+     [16, "6-4-evacuation", null],
   ]) {
     if (stageId !== 13) {
       await returnToMainMenu();
@@ -219,8 +223,8 @@ try {
         `Act ${stageId} lacks its matching aerial enemy variant`);
     }
     if (stageId === 16) {
-      assert.equal(initial.nightfall.chaseMech.active, true, "Act 5.4 must start its chase rather than a second boss");
-      assert.equal(initial.nightfall.mechBoss.active, false, "Act 5.4 must not become another boss arena");
+      assert.equal(initial.nightfall.chaseMech.active, true, "Act 6.4 must start its chase rather than a second boss");
+      assert.equal(initial.nightfall.mechBoss.active, false, "Act 6.4 must not become another boss arena");
     }
     await saveCanvas(`${label}-still`);
 
@@ -235,7 +239,7 @@ try {
       : await game("(()=>{for(let i=0;i<46;i++){__HSL__.stepTicks(1);drawGame(performance.now()+i*16)}return __HSL__.getState().nightfall})()");
     assert(afterSpeedReaction.people.some(p => p.reacted && p.reactionDone), `Act ${stageId} did not finish the Speed reaction before following`);
     if (stageId === 16) {
-      assert(afterSpeedReaction.fleeing > 0, `Act 5.4 nearby crowds did not scramble from the approaching mech: ${JSON.stringify({states:afterSpeedReaction.reactionStates,people:afterSpeedReaction.people.slice(0,3),chase:afterSpeedReaction.chaseMech,lynx:await game("({x:lynx.x,state:gameState})")})}`);
+      assert(afterSpeedReaction.fleeing > 0, `Act 6.4 nearby crowds did not scramble from the approaching mech: ${JSON.stringify({states:afterSpeedReaction.reactionStates,people:afterSpeedReaction.people.slice(0,3),chase:afterSpeedReaction.chaseMech,lynx:await game("({x:lynx.x,state:gameState})")})}`);
       assert(afterSpeedReaction.people.some(p => p.reacted && p.reactionDone && p.state === "flee"),
         "Act 5.4 fleeing must follow a visible reaction to Speed");
     }
@@ -254,7 +258,7 @@ try {
     const rearm = await game("(()=>{lynx.x=9000;lynx.y=lynx.ground-lynx.height;lynx.dy=0;lynx.vx=0;__HSL__.setKeys({ArrowLeft:false,ArrowRight:false});for(let i=0;i<210;i++)__HSL__.stepTicks(1);return __HSL__.getState().nightfall.people[0]})()");
     assert.equal(rearm.armed, true, `Act ${stageId} crowd did not re-arm after the cooldown and distance reset`);
     acts.push({
-      stage: stageId > 12 ? `5.${stageId - 12}` : `${Math.floor((stageId - 1) / 3) + 1}.${((stageId - 1) % 3) + 1}`,
+      stage: stageId > 12 ? `6.${stageId - 12}` : `${Math.floor((stageId - 1) / 3) + 1}.${((stageId - 1) % 3) + 1}`,
       shortcut: "development Playtest menu",
       practice: initial.practice.active,
       abilities: initial.abilities,
@@ -273,7 +277,13 @@ try {
   // Reuse the opted-in disposable practice iframe for earlier-world comparison
   // and cutscene review. These direct visual loads never enter campaign storage.
   const comparisons = [];
-  for (const [stageId, label] of [[1,"1-1-desert"],[3,"1-3-desert"],[4,"2-1-mountain"],[7,"3-1-neon"],[9,"3-3-neon"],[10,"4-1-ash-ridge"],[11,"4-2-ember-caverns"],[12,"4-3-caldera"]]) {
+  for (const [stageId, label] of [
+    [1,"1-1-desert-run"],[2,"1-2-oasis"],[3,"1-3-sandstone-cave"],
+    [4,"2-1-alpine-approach"],[5,"2-2-snowline-summit"],[6,"2-3-giantwood-nest"],
+    [7,"3-1-neon-rooftops"],[8,"3-2-ruined-city"],[9,"3-3-burning-tower"],
+    [10,"5-1-giza-village"],[11,"5-2-causeway-to-giza"],[12,"5-3-pyramid-interior"],
+    [13,"6-1-street-market"],[14,"6-2-rain-rooftops"],[15,"6-3-mech-plaza"],[16,"6-4-evacuation"],
+  ]) {
     const state = await game(`(()=>{__HSL__.loadStage(${stageId});__HSL__.setHealth(9999);__HSL__.resetClock();__HSL__.stepTicks(1);drawGame(performance.now());return {stage:__HSL__.getState().currentLevel,label:__HSL__.getState().stage.code,abilities:__HSL__.getState().abilities}})()`);
     await saveCanvas(label);
     comparisons.push({stage:state.label,abilities:state.abilities});
@@ -282,11 +292,11 @@ try {
   assert.equal(desertTell?.state, "windup", "Grounded Desert charger did not show its existing warning pose");
   await saveCanvas("1-1-desert-charger-windup");
   const nightfallCompare = await game("(()=>{__HSL__.loadStage(13);drawGame(performance.now());return __HSL__.getState().stage.code})()");
-  await saveCanvas("5-1-nightfall-vs-neon");
+  await saveCanvas("6-1-nightfall-vs-neon");
   comparisons.push({stage:nightfallCompare,comparedAgainst:"3.3"});
 
   const transitions = [];
-  for (const [fromWorld,toWorld,nextStageId] of [[1,2,4],[2,3,7],[3,4,10],[4,5,13]]) {
+  for (const [fromWorld,toWorld,nextStageId] of [[1,2,4],[2,3,7],[3,5,10],[5,6,13]]) {
     const state = await game(`(()=>{__HSL__.startCutscene(${fromWorld},${toWorld},${nextStageId});__HSL__.stepTicks(48);drawGame(performance.now());return __HSL__.getState().cutscene})()`);
     assert(state.title && state.subtitle?.includes("Speed"), `World ${fromWorld} to ${toWorld} transition did not name Speed`);
     assert.equal(state.fromWorld, fromWorld);
@@ -307,7 +317,7 @@ try {
   const reduced = await game("__HSL__.getState().nightfall");
   assert.equal(reduced.reducedMotion, true);
   assert(reduced.reactionStates.cheer > 0, "Reduced motion should preserve a readable static cheer");
-  await saveCanvas("5-1-reduced-motion");
+  await saveCanvas("6-1-reduced-motion");
   await call("Emulation.setEmulatedMedia", { features: [] });
 
   const frameCost = await game("(()=>{const rows=[];for(const stageId of [9,13,14,15,16]){__HSL__.loadStage(stageId);__HSL__.setHealth(9999);__HSL__.setKeys({ArrowLeft:false,ArrowRight:false,KeyZ:false,KeyX:false,KeyC:false});lynx.x=1200;lynx.y=lynx.ground-lynx.height;lynx.dy=0;lynx.vx=0;cameraX=700;if(stageId===16)chaseMech.x=-5000;const start=performance.now(),ticks=180;for(let i=0;i<ticks;i++)__HSL__.stepTicks(1);const elapsed=performance.now()-start;rows.push({stage:getStage(stageId).code,ticks,totalMs:+elapsed.toFixed(2),avgTickMs:+(elapsed/ticks).toFixed(4),budgetMs:1000/60})}return rows})()");
@@ -326,7 +336,7 @@ try {
   console.log(JSON.stringify({
     preview: base,
     browser: "disposable Chromium profile; score endpoints blocked; campaign/score storage writes fail closed",
-    volcanoIndividualShortcuts: volcanoShortcuts,
+      egyptIndividualShortcuts: egyptShortcuts,
     nightfallActs: acts,
     earlierWorldVisuals: comparisons,
     worldTransitions: transitions,

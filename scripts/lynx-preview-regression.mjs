@@ -65,7 +65,8 @@ try {
   }
   assert(ready,"Game did not initialize");
   const result = await evaluate(`(()=>{
-    const h=window.__HSL__, report={};
+     const h=window.__HSL__, report={};
+     report.campaign=STAGES.map(s=>({code:s.code,world:s.world}));
     report.desert=[1,2,3].map(id=>{
       h.loadStage(id);h.setHealth(9999);h.stepTicks(180);
       const objs=h.getDesertObjs();
@@ -105,8 +106,8 @@ try {
     report.touchSkip={act:h.getState().currentLevel,state:h.getState().gameState};
     localStorage.setItem("hsl_savegame",JSON.stringify({currentLevel:10,nextLevel:11,score:4200,hp:3,
       coins:45,dashUnlocked:true,airDashUnlocked:true,groundSlamUnlocked:false,difficulty:"normal"}));
-    h.continueFromSave();report.oldSave={act:h.getState().currentLevel,score:h.getState().lynx.score,
-      abilities:h.getState().abilities};
+     h.continueFromSave();report.oldSave={act:h.getState().currentLevel,code:h.getState().stage.code,
+       world:h.getState().stage.world,score:h.getState().lynx.score,abilities:h.getState().abilities};
     report.checkpoints=[1,4,7,11,16].map(id=>{
       h.loadStage(id);h.setHealth(3);h.setLynxPos(2800,120,0,false);h.stepTicks(1);
       const activated=h.getState().checkpoint;
@@ -117,12 +118,27 @@ try {
     report.pacing=[1,2,4,7,10,13,16].map(id=>{
       h.loadStage(id);h.setHealth(9999);h.setKeys({ArrowRight:true});
       let ticks=0;const stop=h.getState().stage.len-115;
+      const oasisJumpPoints=id===2?oasisPools.map(pool=>pool.x-40):[];
+      let oasisJumpIndex=0;
+      let oasisJumpCount=0;
       while(ticks<7200&&h.getState().lynx.x<stop&&h.getState().gameState==="playing"){
-        if(ticks%40===0)h.triggerJump();h.stepTicks(1);ticks++;
+        if(id===2){
+          // Isolate the stepping-stone route from defender knockback; enemy attacks are tested separately.
+          desertObjs.length=0;
+          if(oasisJumpIndex<oasisJumpPoints.length&&lynx.x>=oasisJumpPoints[oasisJumpIndex]){
+            h.triggerJump();oasisJumpIndex++;oasisJumpCount++;
+          }else if(oasisPoolAt(lynx.x+lynx.width/2)&&lynx.grounded){
+            h.triggerJump();oasisJumpCount++;
+          }
+        }else if(ticks%40===0)h.triggerJump();
+        h.stepTicks(1);ticks++;
+        if(id===2)desertObjs.length=0;
       }
       const s=h.getState();h.setKeys({ArrowRight:false});
       return {act:s.stage.code,seconds:+(ticks/60).toFixed(3),x:s.lynx.x,
         reached:s.lynx.x>=stop||s.gameState==="levelclear"||s.gameState==="win",
+        oasisJumps:id===2?oasisJumpIndex:undefined,
+        oasisJumpCount:id===2?oasisJumpCount:undefined,
         endState:s.gameState,healthAssisted:true,damageTaken:9999-s.lynx.hp};
     });
     report.rates=[60,144].map(rate=>{
@@ -140,14 +156,17 @@ try {
       const sceneFrame=h.getState().cutscene.frame;
       h.loadStage(10);h.setHealth(3);h.resetClock();
       for(let i=0;i<=rate*3;i++)h.advanceFrame(i*1000/rate);
-      const g=h.getState().volcano.golems[0];
+      const e=h.getState().egypt.defenders[0];
       return {rate,distance:s.lynx.x-80,peak:+peak.toFixed(3),jumpTicks:end-start,sceneFrame,
-        golem:{state:g.state,timer:g.timer,exposed:g.exposed}};
+        egyptEnemy:{kind:e.kind,state:e.state,timer:e.timer}};
     });
     localStorage.removeItem("hsl_savegame");h.setGameState("start");h.resetClock();
     return report;
   })()`);
   for(const row of result.desert)assert.equal(row.floating,0,`Floating enemy in ${row.act}`);
+  assert.equal(result.campaign.length,16);
+  assert.deepEqual(result.campaign.slice(9).map(s=>s.code),["5.1","5.2","5.3","6.1","6.2","6.3","6.4"]);
+  assert(!result.campaign.some(s=>s.code.startsWith("4.")),"Volcano acts must not remain in the campaign");
   for(const row of result.gates){assert(row.x<=row.limit,JSON.stringify(row));assert.equal(row.state,"playing");}
   for(const row of result.transitions){
     assert.equal(row.started,"cutscene");assert.equal(row.resumed,"cutscene");
@@ -155,6 +174,8 @@ try {
   }
   for(const row of result.checkpoints){assert(row.active,JSON.stringify(row));assert.equal(row.retryX,2800);}
   for(const row of result.pacing)assert(row.reached,`Route not reached: ${JSON.stringify(row)}`);
+  assert.equal(result.oldSave.code,"5.2","A legacy act-4 save at the slot boundary should continue into Egypt 5.2");
+  assert.equal(result.oldSave.world,5);
   assert.deepEqual({...result.rates[0],rate:0},{...result.rates[1],rate:0});
   assert.equal(errors.length,0,JSON.stringify(errors));
   console.log(JSON.stringify({result,uncaughtErrors:errors.length,blockedScoreWrites},null,2));

@@ -9,8 +9,8 @@
     1: ["#B9824A", "#9C6A3C", "#7E5530", "#D9A766", "#E8C089"],
     2: ["#5E7D9C", "#4A6784", "#3A536C", "#9DBAD3", "#C9DCEB"],
     3: ["#3A2450", "#2C1B40", "#201432", "#8A3F86", "#B96AB0"],
-    4: ["#5A2A20", "#46201A", "#331612", "#A4492A", "#D77A3E"],
-    5: ["#293640", "#202C35", "#19242C", "#9A7458", "#D9B078"]
+    5: ["#D5A85F", "#A87848", "#79563C", "#42A88C", "#DCE6A0"],
+    6: ["#293640", "#202C35", "#19242C", "#9A7458", "#D9B078"]
   };
   // kind per sector, names per act
   var ACTS = {
@@ -23,9 +23,9 @@
     7: [["metro", "Skyrail Line 3"], ["tower", "Rooftop Billboards"], ["relay", "Antenna Garden"], ["canal", "Glasswater Canal"]],
     8: [["tower", "Prism Exchange"], ["metro", "Beam Viaduct"], ["canal", "Lumen Basin"], ["relay", "Grid Relay"]],
     9: [["metro", "Core Line"], ["tower", "Sentinel Block"], ["relay", "Uplink Array"], ["keep", "Guardian Spire"]],
-    10: [["forge", "Cinder Smelter"], ["observatory", "Ash Seismograph"], ["bridge", "Basalt Causeway"], ["relay", "Vent Monitor"]],
-    11: [["forge", "Deep Foundry"], ["aqueduct", "Magma Flume"], ["gate", "Ember Portal"], ["forge", "Slag Works"]],
-    12: [["observatory", "Rim Station"], ["bridge", "Crater Span"], ["forge", "Crucible Hall"], ["keep", "Caldera Bastion"]],
+    10: [["village", "Mudbrick Quarter"], ["field", "Green Nile Fields"], ["oasis", "Palm Canal"], ["pyramid", "Giza on the Horizon"]],
+    11: [["causeway", "West Causeway"], ["obelisk", "Sun Marker"], ["pyramid", "The Great Pyramid"], ["causeway", "Processional Road"]],
+    12: [["tomb", "Relief Gallery"], ["torch", "Torch Passage"], ["relief", "Royal Reliefs"], ["chamber", "Phoenix Chamber"]],
     13: [["night_market", "Amber Night Market"], ["tram", "Rainline Tram"], ["market", "Canopy Walk"], ["signal", "Lantern Signal"]],
     14: [["balcony", "Rain-Slick Balconies"], ["water_tower", "Water Tower Row"], ["stairwell", "Roof Stairwell"], ["bridge", "Skyway Link"]],
     15: [["mech_plaza", "Assembly Plaza"], ["coolant", "Coolant Channel"], ["searchlights", "Command Searchlights"], ["hangar", "Hangar Keep"]],
@@ -114,6 +114,60 @@
       for (var i = 0; i < 6; i++) R(c, x - 55 + i * 20, 152, 10, 8, p[1]);
       for (var j = 0; j < 3; j++) R(c, x - 22 + j * 17, 110, 10, 8, p[2]);
       R(c, x - 6, 130, 12, 18, (f >> 5) % 2 ? p[4] : p[3]); R(c, x - 12, 200, 24, 30, p[0]);
+    },
+    village: function (c, x, p) {
+      R(c, x - 66, 178, 132, 52, "#9B6946"); R(c, x - 76, 169, 152, 12, "#C1844F");
+      R(c, x - 48, 188, 23, 42, "#6D4735"); R(c, x + 12, 190, 39, 24, "#E2B66D");
+      R(c, x + 19, 195, 25, 14, "#4E7180"); R(c, x - 40, 183, 17, 5, "#D9A76B");
+      R(c, x - 5, 160, 6, 9, "#825633");
+    },
+    field: function (c, x, p, f) {
+      R(c, x - 100, 220, 200, 10, "#4E7B41"); R(c, x - 96, 230, 192, 5, "#7C8C48");
+      for (var i = 0; i < 9; i++) {
+        var gx = x - 83 + i * 21, sway = Math.sin(f * .025 + i) * 2;
+        R(c, gx, 192 + (i % 3) * 4, 3, 30, "#5F7D3A");
+        R(c, gx - 5 + sway, 190 + (i % 3) * 4, 7, 4, i % 2 ? "#D5B55C" : "#A5B95A");
+      }
+    },
+    pyramid: function (c, x, p) {
+      c.fillStyle = "#C69A5C"; c.beginPath(); c.moveTo(x - 104, 228); c.lineTo(x, 131); c.lineTo(x + 104, 228); c.closePath(); c.fill();
+      c.fillStyle = "#E0BD79"; c.beginPath(); c.moveTo(x, 131); c.lineTo(x + 104, 228); c.lineTo(x + 2, 228); c.closePath(); c.fill();
+      for (var i = 0; i < 6; i++) R(c, x - 82 + i * 27, 208 - i * 11, 17, 2, "#9E7649");
+      R(c, x - 5, 207, 10, 21, "#614637");
+    },
+    causeway: function (c, x, p) {
+      R(c, x - 102, 218, 204, 11, "#A98559"); R(c, x - 84, 229, 168, 6, "#6B543E");
+      for (var i = 0; i < 11; i++) R(c, x - 92 + i * 18, 220 + (i % 2), 12, 2, i % 2 ? "#D6B377" : "#8E704D");
+      R(c, x - 106, 211, 9, 22, "#7D6042"); R(c, x + 97, 211, 9, 22, "#7D6042");
+    },
+    obelisk: function (c, x, p) {
+      R(c, x - 9, 154, 18, 76, "#B99A6A"); R(c, x - 14, 224, 28, 7, "#806747");
+      c.fillStyle = "#D7B677"; c.beginPath(); c.moveTo(x - 9, 154); c.lineTo(x, 137); c.lineTo(x + 9, 154); c.closePath(); c.fill();
+      R(c, x - 2, 170, 4, 35, "#8B6B45");
+    },
+    tomb: function (c, x, p) {
+      R(c, x - 76, 126, 152, 104, "#5B4032"); R(c, x - 64, 139, 128, 91, "#9B7550");
+      R(c, x - 42, 166, 84, 64, "#2D2929"); R(c, x - 49, 157, 98, 9, "#C29A64");
+      for (var i = 0; i < 5; i++) R(c, x - 60 + i * 25, 144, 4, 13, "#D2B274");
+    },
+    torch: function (c, x, p, f) {
+      R(c, x - 4, 168, 8, 62, "#66452F"); R(c, x - 10, 160, 20, 5, "#88603D");
+      var hot = (f >> 3) % 2;
+      c.fillStyle = hot ? "#FF9C45" : "#F3D06B"; c.beginPath(); c.moveTo(x, 130); c.lineTo(x - 9, 160); c.lineTo(x + 9, 160); c.closePath(); c.fill();
+      c.fillStyle = "rgba(255,166,69,0.12)"; c.beginPath(); c.moveTo(x, 141); c.lineTo(x - 45, 230); c.lineTo(x + 45, 230); c.closePath(); c.fill();
+    },
+    relief: function (c, x, p) {
+      R(c, x - 94, 151, 188, 79, "#98714A"); R(c, x - 86, 159, 172, 63, "#B79360");
+      for (var i = 0; i < 5; i++) {
+        var px = x - 65 + i * 32;
+        R(c, px, 173, 12, 29, "#74543B"); R(c, px + 2, 165, 8, 9, "#D5B775");
+        R(c, px - 4, 184, 20, 3, "#E1C17B");
+      }
+    },
+    chamber: function (c, x, p) {
+      R(c, x - 94, 132, 188, 98, "#624636"); R(c, x - 82, 142, 164, 88, "#A28057");
+      R(c, x - 56, 172, 112, 58, "#2C292A"); R(c, x - 68, 162, 136, 10, "#D2AA6F");
+      R(c, x - 12, 199, 24, 31, "#563F31");
     },
     night_market: function (c, x, p, f) {
       R(c, x - 78, 176, 156, 54, "#382D38");
@@ -250,7 +304,7 @@
   }
 
   function drawNightfall(ctx, stage, cameraX, frameCount) {
-    if (!ctx || !stage || stage.world !== 5) return;
+    if (!ctx || !stage || stage.world !== 6) return;
     var W = ctx.canvas ? ctx.canvas.width : 800;
     var f = frameCount | 0;
     var offset = -cameraX * 0.78;

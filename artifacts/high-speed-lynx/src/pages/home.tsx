@@ -70,8 +70,8 @@ export default function Home() {
               <ControlRow input="↑ / ↓" action="Climb or use stage-specific movement" />
               <ControlRow input="Space" action="Jump; start, continue, or advance menus" />
               <ControlRow input="Z" action="Dash (after collecting 10 coins)" />
-              <ControlRow input="X" action="Air Dash (earned in Volcano 4.1)" />
-              <ControlRow input="C" action="Ground Slam (earned by defeating the Caldera boss in 4.3)" />
+              <ControlRow input="X" action="Air Dash (earned in Egypt 5.1)" />
+              <ControlRow input="C" action="Ground Slam (earned after the phoenix’s second phase in Egypt 5.3)" />
               <ControlRow input="Esc / P" action="Pause or resume" />
               <ControlRow input="↑ / ↓, Enter" action="Choose a pause-menu action" />
               <ControlRow input="R" action="Respawn at an activated checkpoint after game over" />
@@ -85,8 +85,8 @@ export default function Home() {
               <ControlRow input="⬆" action="Climb or stage-specific movement" />
               <ControlRow input="Jump" action="Jump; tap again to advance menus" />
               <ControlRow input="Dash" action="Dash (after collecting 10 coins)" />
-              <ControlRow input="Air Dash ↗" action="Air Dash (earned in Volcano 4.1)" />
-              <ControlRow input="Ground Slam ⬇" action="Ground Slam (earned after the 4.3 boss)" />
+              <ControlRow input="Air Dash ↗" action="Air Dash (earned in Egypt 5.1)" />
+              <ControlRow input="Ground Slam ⬇" action="Ground Slam (earned after the phoenix’s second phase in Egypt 5.3)" />
               <ControlRow input="Pause" action="Open the pause menu" />
               <ControlRow input="Save Game" action="Save the current act and checkpoint" />
               <ControlRow input="Fullscreen" action="Toggle fullscreen or fit-to-window fallback" />
@@ -106,7 +106,7 @@ export default function Home() {
             High<br />Speed<br /><span className="text-primary [-webkit-text-stroke:2px_hsl(250_45%_14%)]">Lynx</span>
           </h1>
           <p className="rise mt-5 max-w-md text-lg" style={{ animationDelay: ".16s" }}>
-            Sprint from sunbaked dunes through alpine peaks, the Volcano, and Nightfall City. Sixteen acts across five worlds, ending with a desperate city escape.
+            Sprint from the desert and alpine peaks through Neon City, Egypt, and Nightfall. Sixteen acts across five worlds, ending with a desperate city escape.
           </p>
           <form onSubmit={start} className="rise mt-8 max-w-md" style={{ animationDelay: ".24s" }}>
             <label htmlFor="pn" className="font-mono text-xs uppercase tracking-wider">Player name</label>

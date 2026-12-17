@@ -24,7 +24,7 @@ export default function About() {
       <section className="mt-12 grid md:grid-cols-[200px_1fr] gap-6">
         <h2 className="font-arcade text-xl">How to play</h2>
         <div className="space-y-4">
-          <p className="rounded-xl bg-primary text-primary-foreground p-4 font-semibold">Run 16 acts across five worlds. Unlock DASH with coins, AIR DASH in 4.1, and GROUND SLAM after the Caldera in 4.3.</p>
+          <p className="rounded-xl bg-primary text-primary-foreground p-4 font-semibold">Run 16 acts across five worlds. Unlock DASH with coins, AIR DASH in Egypt 5.1, and GROUND SLAM after the phoenix’s second phase in Egypt 5.3.</p>
           <Link href="/?tab=controls" className="chunky inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-card font-bold">
             <Keyboard className="w-4 h-4" /> Open complete keyboard and touch Controls
           </Link>

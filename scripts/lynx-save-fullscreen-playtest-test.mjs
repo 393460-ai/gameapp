@@ -150,6 +150,7 @@ try {
 
   await call("Page.reload");
   await waitGame();
+  await waitFor("document.querySelector('[data-testid=\"iframe-game\"]')?.contentWindow?.__HSL__?.getState()?.gameState === 'start'","game title after reload");
   assert.equal(await game("__HSL__.getState().gameState"),"start");
   await clickGameCanvas(400,339); // Visible Continue slot on the in-game title screen.
   await wait(500);
@@ -221,20 +222,21 @@ try {
   await clickGame("#playtestMenuButton");
   await clickGame('button[data-practice-start="10"][data-practice-end="12"]');
   await wait(400);
-  const volcano=await game("({state:__HSL__.getState().gameState,stage:__HSL__.getState().currentLevel,practice:__HSL__.getPracticeState(),abilities:__HSL__.getState().abilities})");
-  assert.equal(volcano.practice.active,true);
-  assert.equal(volcano.stage,10);
-  assert.equal(volcano.practice.run.endStage,12);
-  assert.equal(volcano.abilities.airDash,false,"Volcano full run should earn Air Dash naturally");
-  assert.equal(volcano.abilities.groundSlam,false,"Volcano full run should earn Ground Slam only after its boss");
+  const egypt=await game("({state:__HSL__.getState().gameState,stage:__HSL__.getState().currentLevel,practice:__HSL__.getPracticeState(),abilities:__HSL__.getState().abilities})");
+  assert.equal(egypt.practice.active,true);
+  assert.equal(egypt.stage,10);
+  assert.equal(egypt.practice.run.endStage,12);
+  assert.equal(egypt.abilities.dash,true,"Egypt starts with the campaign Dash ability already earned");
+  assert.equal(egypt.abilities.airDash,false,"Egypt full run should earn Air Dash naturally in 5.1");
+  assert.equal(egypt.abilities.groundSlam,false,"Egypt full run should earn Ground Slam only after the phoenix's second phase");
   const practiceNotice=await evaluate("document.querySelector('[data-testid=\"iframe-game\"]')?.contentDocument.querySelector('#gameStatus')?.textContent || ''");
-  assert(volcano.practice.active && practiceNotice.includes("Practice run started") && practiceNotice.includes("Campaign saves and scores are disabled"),
+  assert(egypt.practice.active && practiceNotice.includes("Practice run started") && practiceNotice.includes("Campaign saves and scores are disabled"),
     "Practice start did not expose its active no-save/no-score status");
   await game("(()=>{__HSL__.unlockAirDash();__HSL__.unlockGroundSlam();__HSL__.saveGame();return true})()");
   // The browser profile is disposable; compare its campaign and score data before and after practice.
   const practiceStorage=await evaluate("({save:localStorage.getItem('hsl_savegame'),scores:localStorage.getItem('hsl_scores')})");
-  assert.equal(practiceStorage.save,campaignBeforePractice,"Volcano practice overwrote campaign save");
-  assert.equal(practiceStorage.scores,scoresBeforePractice,"Volcano practice overwrote local score records");
+  assert.equal(practiceStorage.save,campaignBeforePractice,"Egypt practice overwrote campaign save");
+  assert.equal(practiceStorage.scores,scoresBeforePractice,"Egypt practice overwrote local score records");
   assert.equal(await game("__HSL__.getPracticeState().active"),true);
 
   await clickParent('[data-testid="link-back-menu"]');
@@ -268,12 +270,12 @@ try {
       "Normal Save Game confirms act/checkpoint, reloads, and Continues at that checkpoint",
       "Storage denial shows failure and preserves the prior save",
       "Embedded-game and surrounding Play-page fullscreen entered/exited or used truthful fit-to-window fallback",
-      "Dev Playtest is opt-in; Volcano 4.1–4.3 launches without seeded Air Dash/Ground Slam",
-      "Nightfall 5.1–5.4 launches with Dash, Air Dash, and Ground Slam",
+      "Dev Playtest is opt-in; Egypt 5.1–5.3 launches with only its naturally earned abilities",
+      "Nightfall 6.1–6.4 launches with Dash, Air Dash, and Ground Slam",
       "Practice-stage completion guard cannot alter campaign saves/local scores or POST a leaderboard score"
     ],
     fullscreen:{mainMenu:{entered:menuEntered,fallback:menuFallback,exited:menuExited},embeddedGame:{entered:childFs,fallback:childFallback,exited:childExited},playPage:{entered:parentEntered,fitToWindowFallback:parentFit,exited:parentExited}},
-    measurements:{volcanoStage:volcano.stage,volcanoEnd:volcano.practice.run.endStage,nightfallStage:nightfall.stage,nightfallEnd:nightfall.practice.run.endStage,continuedCheckpointX:continued.x},
+    measurements:{egyptStage:egypt.stage,egyptEnd:egypt.practice.run.endStage,nightfallStage:nightfall.stage,nightfallEnd:nightfall.practice.run.endStage,continuedCheckpointX:continued.x},
     scoreWrites,
     uncaughtErrors:errors.length,
     playtestUrl

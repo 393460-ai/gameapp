@@ -101,21 +101,21 @@
   <div class="panel">
     <h2 id="playtestTitle">Development Playtest</h2>
     <p class="warning"><strong>PRACTICE ONLY — NO CAMPAIGN SAVES, UNLOCKS, OR LEADERBOARD SCORES.</strong> Progress and rewards exist only in memory for this tab. Returning to title or closing the tab restores access to your original Continue save.</p>
-    <p>Volcano 4.1–4.3 earns Air Dash naturally in 4.1 and Ground Slam only after the 4.3 boss. Nightfall starts with Dash, Air Dash, and Ground Slam as already earned campaign abilities.</p>
+    <p>Egypt 5.1 earns Air Dash naturally. Ground Slam is earned after the phoenix’s second fight phase in 5.3. Nightfall starts with earned Dash, Air Dash, and Ground Slam.</p>
     <h3>World runs</h3>
     <div class="runGroup">
-      <button type="button" data-practice-start="10" data-practice-end="12">Run Volcano 4.1–4.3</button>
-      <button type="button" data-practice-start="13" data-practice-end="16">Run Nightfall 5.1–5.4</button>
+      <button type="button" data-practice-start="10" data-practice-end="12">Run Egypt 5.1–5.3</button>
+      <button type="button" data-practice-start="13" data-practice-end="16">Run Nightfall 6.1–6.4</button>
     </div>
     <h3>Individual act shortcuts</h3>
     <div class="runGroup">
-      <button type="button" data-practice-start="10" data-practice-end="10">Start Act 4.1</button>
-      <button type="button" data-practice-start="11" data-practice-end="11">Start Act 4.2</button>
-      <button type="button" data-practice-start="12" data-practice-end="12">Start Act 4.3</button>
-      <button type="button" data-practice-start="13" data-practice-end="13">Start Act 5.1</button>
-      <button type="button" data-practice-start="14" data-practice-end="14">Start Act 5.2</button>
-      <button type="button" data-practice-start="15" data-practice-end="15">Start Act 5.3</button>
-      <button type="button" data-practice-start="16" data-practice-end="16">Start Act 5.4</button>
+      <button type="button" data-practice-start="10" data-practice-end="10">Start Act 5.1</button>
+      <button type="button" data-practice-start="11" data-practice-end="11">Start Act 5.2</button>
+      <button type="button" data-practice-start="12" data-practice-end="12">Start Act 5.3</button>
+      <button type="button" data-practice-start="13" data-practice-end="13">Start Act 6.1</button>
+      <button type="button" data-practice-start="14" data-practice-end="14">Start Act 6.2</button>
+      <button type="button" data-practice-start="15" data-practice-end="15">Start Act 6.3</button>
+      <button type="button" data-practice-start="16" data-practice-end="16">Start Act 6.4</button>
     </div>
     <div class="runGroup"><button type="button" id="closePlaytestMenu">Close</button></div>
   </div>
@@ -702,13 +702,13 @@ const STAGES = [
     { id:7,  world:3, worldName:"Neon City",      code:"3.1", name:"Rooftop Rush",     len:23000, accent:"#FF00FF", introBg:"#1A0A2E", music:"city",     checkpointX:11500 },
     { id:8,  world:3, worldName:"Neon City",      code:"3.2", name:"Fallen City Ruins",len:24000, accent:"#00FFFF", introBg:"#120624", music:"city",     checkpointX:12000 },
     { id:9,  world:3, worldName:"Neon City",      code:"3.3", name:"Guardian Tower",   len:18600, accent:"#FF00AA", introBg:"#0D041E", music:"city",     checkpointX:17000, bossX:17400, lockX:18420, bossType:"cyber" },
-    { id:10, world:4, worldName:"Volcano",        code:"4.1", name:"Ash Ridge",        len:22000, accent:"#FF6B24", introBg:"#7A2412", music:"desert",   checkpointX:11000 },
-    { id:11, world:4, worldName:"Volcano",        code:"4.2", name:"Ember Caverns",    len:22000, accent:"#FF3B19", introBg:"#54140E", music:"desert",   checkpointX:11000 },
-    { id:12, world:4, worldName:"Volcano",        code:"4.3", name:"The Caldera",      len:17600, accent:"#FF2E14", introBg:"#3D0C0C", music:"desert",   checkpointX:15200, bossX:16100, lockX:17160, bossType:"caldera" },
-    { id:13, world:5, worldName:"Nightfall City", code:"5.1", name:"Street Grid",      len:23000, accent:"#D7A35C", introBg:"#101A26", music:"city",     checkpointX:11500 },
-    { id:14, world:5, worldName:"Nightfall City", code:"5.2", name:"Rooftop Breakout", len:24000, accent:"#C1B7A7", introBg:"#111923", music:"city",     checkpointX:12000 },
-    { id:15, world:5, worldName:"Nightfall City", code:"5.3", name:"Mecha Showdown",   len:18200, accent:"#E59D5F", introBg:"#24191A", music:"city",     checkpointX:16100, bossX:16850, lockX:17800, bossType:"mecha" },
-    { id:16, world:5, worldName:"Nightfall City", code:"5.4", name:"Last Run",         len:18000, accent:"#D96E5C", introBg:"#141B23", music:"city",     checkpointX:8800 },
+    { id:10, world:5, worldName:"Egypt",          code:"5.1", name:"Giza Village",      len:22000, accent:"#4ECAA5", introBg:"#D6A759", music:"desert",   checkpointX:11000 },
+    { id:11, world:5, worldName:"Egypt",          code:"5.2", name:"Causeway to Giza",  len:22000, accent:"#63C6D8", introBg:"#B9783E", music:"desert",   checkpointX:11000 },
+    { id:12, world:5, worldName:"Egypt",          code:"5.3", name:"Pyramid Interior",  len:17600, accent:"#F08B58", introBg:"#442B28", music:"desert",   checkpointX:15200, bossX:16100, lockX:17160, bossType:"phoenix" },
+    { id:13, world:6, worldName:"Nightfall City",  code:"6.1", name:"Street Grid",      len:23000, accent:"#D7A35C", introBg:"#101A26", music:"city",     checkpointX:11500 },
+    { id:14, world:6, worldName:"Nightfall City",  code:"6.2", name:"Rooftop Breakout", len:24000, accent:"#C1B7A7", introBg:"#111923", music:"city",     checkpointX:12000 },
+    { id:15, world:6, worldName:"Nightfall City",  code:"6.3", name:"Mecha Showdown",   len:18200, accent:"#E59D5F", introBg:"#24191A", music:"city",     checkpointX:16100, bossX:16850, lockX:17800, bossType:"mecha" },
+    { id:16, world:6, worldName:"Nightfall City",  code:"6.4", name:"Last Run",         len:18000, accent:"#D96E5C", introBg:"#141B23", music:"city",     checkpointX:8800 },
 ];
 function getStage(n) {
     let idx = Math.max(1, Math.min(STAGES.length, n || currentLevel)) - 1;
@@ -899,7 +899,7 @@ function checkCheckpointTouch() {
         checkpoint.y = cy;
         checkpoint.active   = true;
         checkpoint.flash    = 90;
-        checkpoint.respawnHp = Math.max(2, lynx.hp);
+            checkpoint.respawnHp = currentLevel === 12 && egyptPhoenix.escapeActive ? 1 : Math.max(2, lynx.hp);
         checkpoint.dashUnlocked = lynx.dashUnlocked;
         playSfx('powerup', 0.6);
         spawnParticles(cx+10, cy, "#00FF88", 20);
@@ -950,6 +950,12 @@ const devPreviewHost = location.hostname === "localhost" || location.hostname ==
 const playtestAvailable = devPreviewHost && new URLSearchParams(location.search).get("playtest") === "1";
 let practiceMode = false;
 let practiceRun = null;
+let egyptPursuerAlive = false;
+let egyptPlatforms = [];
+let egyptDefenders = [];
+let egyptPhoenixes = [];
+let egyptShots = [];
+let egyptPhoenix = { active:false, phase:1, firstPhaseDown:false, secondPhaseDown:false, escapeActive:false, escaped:false, alive:true };
 
 function saveGame() {
     if (practiceMode) return { ok:true, practice:true };
@@ -966,6 +972,8 @@ function saveGame() {
             dashUnlocked: lynx.dashUnlocked,
             airDashUnlocked: lynx.airDashUnlocked,
             groundSlamUnlocked: lynx.groundSlamUnlocked,
+            egyptPursuerAlive: Boolean(egyptPursuerAlive),
+            egyptState: currentLevel === 12 ? serializeEgyptState() : null,
             levelScores: {...levelScores},
             seenCutscenes: seenCutscenes.slice(),
             checkpointResume: {
@@ -1738,8 +1746,8 @@ const WORLD_ROUTE_NODES = [
     { world:1, name:"Desert",    color:"#F59E0B", accent:"#FDE68A" },
     { world:2, name:"Mountain",  color:"#38BDF8", accent:"#BAE6FD" },
     { world:3, name:"Neon City", color:"#E879F9", accent:"#F5D0FE" },
-    { world:4, name:"Volcano",   color:"#F97316", accent:"#FED7AA" },
-    { world:5, name:"Nightfall", color:"#22D3EE", accent:"#A5F3FC" },
+    { world:5, name:"Egypt",     color:"#2FBF9B", accent:"#D9E89A" },
+    { world:6, name:"Nightfall", color:"#22D3EE", accent:"#A5F3FC" },
 ];
 
 const CUTSCENE_SKIP_RECT = { x:626, y:352, w:156, h:34 };
@@ -1753,8 +1761,9 @@ let cutsceneState = {
 function getWorldCutsceneMeta(fromWorld, toWorld) {
     if (fromWorld === 1 && toWorld === 2) return { id:"1-2", title:"DUNES TO FOOTHILLS", subtitle:"Speed leaves the Sunbaked Desert for the Alpine Peaks" };
     if (fromWorld === 2 && toWorld === 3) return { id:"2-3", title:"FOREST TO SKYLINE", subtitle:"Speed leaves the Giantwood forest for Neon City" };
-    if (fromWorld === 3 && toWorld === 4) return { id:"3-4", title:"NEON TO ASH", subtitle:"Speed crosses the City Border into the Volcanic Approach" };
-    return { id:"4-5", title:"EMBER TO NIGHTFALL", subtitle:"Speed emerges from the Lava Caves into Nightfall City" };
+    if (fromWorld === 3 && toWorld === 5) return { id:"3-5", title:"NEON TO GIZA", subtitle:"Speed leaves Neon City for the fields and pyramids of Egypt" };
+    if (fromWorld === 5 && toWorld === 6) return { id:"5-6", title:"PYRAMID ESCAPE", subtitle:"Speed emerges into Nightfall as the phoenix still follows" };
+    return { id:"5-6", title:"PYRAMID ESCAPE", subtitle:"Speed emerges into Nightfall as the phoenix still follows" };
 }
 
 function startWorldCutscene(fromWorld, toWorld, nextStageId) {
@@ -1818,8 +1827,10 @@ function drawRouteMap(currentWorld, nextWorld, travelProgress, boxY) {
 
     // Completed portion of route
     let reachedWorld = Math.max(1, currentWorld);
-    let completedEndX = startX + (reachedWorld - 1) * stepX;
-    if (nextWorld > currentWorld && travelProgress > 0) {
+    let currentIndex = Math.max(0, WORLD_ROUTE_NODES.findIndex(node => node.world === currentWorld));
+    let nextIndex = WORLD_ROUTE_NODES.findIndex(node => node.world === nextWorld);
+    let completedEndX = startX + currentIndex * stepX;
+    if (nextIndex > currentIndex && travelProgress > 0) {
         completedEndX += Math.min(1, travelProgress) * stepX;
     }
     ctx.strokeStyle = "#FFD166";
@@ -1858,9 +1869,10 @@ function drawRouteMap(currentWorld, nextWorld, travelProgress, boxY) {
         } else if (node.world === 3) {
             // Neon towers glyph
             ctx.fillRect(nx - 6, lineY - 2, 3, 7); ctx.fillRect(nx - 1.5, lineY - 6, 3, 11); ctx.fillRect(nx + 3, lineY - 4, 3, 9);
-        } else if (node.world === 4) {
-            // Volcano cone glyph
-            ctx.beginPath(); ctx.moveTo(nx - 7, lineY + 5); ctx.lineTo(nx - 2, lineY - 5); ctx.lineTo(nx + 2, lineY - 5); ctx.lineTo(nx + 7, lineY + 5); ctx.closePath(); ctx.fill();
+        } else if (node.world === 5) {
+            // Pyramid and sun glyph
+            ctx.beginPath(); ctx.moveTo(nx - 7, lineY + 5); ctx.lineTo(nx, lineY - 5); ctx.lineTo(nx + 7, lineY + 5); ctx.closePath(); ctx.fill();
+            ctx.fillRect(nx - 3, lineY + 2, 6, 3);
         } else {
             // Nightfall crescent + spire glyph
             ctx.fillRect(nx - 5, lineY - 3, 3, 8); ctx.fillRect(nx, lineY - 6, 3, 11);
@@ -1873,8 +1885,8 @@ function drawRouteMap(currentWorld, nextWorld, travelProgress, boxY) {
     }
 
     // Animated Lynx runner marker traveling between current and next world
-    if (nextWorld > currentWorld && travelProgress >= 0) {
-        let rx = startX + ((currentWorld - 1) + Math.min(1, travelProgress)) * stepX;
+    if (nextIndex > currentIndex && travelProgress >= 0) {
+        let rx = startX + (currentIndex + Math.min(1, travelProgress)) * stepX;
         ctx.fillStyle = "#FF5A1F";
         ctx.beginPath(); ctx.arc(rx, lineY - 12, 4.5, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#FFF3C4"; ctx.lineWidth = 1.5; ctx.stroke();
@@ -1935,63 +1947,67 @@ function drawWorldCutscene() {
         ctx.fillRect(Math.max(0, 320 - p*160), groundY, W, H - groundY);
         ctx.fillStyle = "#00F5FF";
         ctx.fillRect(Math.max(0, 320 - p*160), groundY, W, 3);
-    } else if (cs.id === "3-4") {
-        // Neon City fading into an ash-lit volcanic basalt approach
-        let sky = ctx.createLinearGradient(0, 0, W, H);
-        sky.addColorStop(0, "#100B2C"); sky.addColorStop(0.5, "#4E1B24"); sky.addColorStop(1, "#C94A1A");
+    } else if (cs.id === "3-5") {
+        // Neon towers recede as the village fields and Giza skyline take over.
+        let sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#492A5C"); sky.addColorStop(.52, "#E6A66C"); sky.addColorStop(1, "#D8C17B");
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-        // Receding neon towers on left
-        for (let i = 0; i < 5; i++) {
-            let bx = 20 + i * 62 - p * 120;
-            let bh = 90 + (i % 3) * 32;
-            ctx.fillStyle = "#181438"; ctx.fillRect(bx, groundY - bh, 44, bh);
-            ctx.fillStyle = "#FF00CC"; ctx.fillRect(bx + 10, groundY - bh + 14, 24, 4);
+        for (let i = 0; i < 7; i++) {
+            let bx = 18 + i * 58 - p * 160, bh = 72 + (i * 27) % 78;
+            ctx.fillStyle = "#221B3A"; ctx.fillRect(bx, groundY - bh, 42, bh);
+            ctx.fillStyle = i % 2 ? "#FF39C8" : "#20E6EE"; ctx.fillRect(bx + 9, groundY - bh + 18, 24, 4);
         }
-        // Glowing volcanic peaks ahead on right
-        ctx.fillStyle = "#2E1519";
-        ctx.beginPath(); ctx.moveTo(410 - p*90, groundY); ctx.lineTo(590 - p*90, 126); ctx.lineTo(770 - p*90, groundY); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#FF6A24";
-        ctx.beginPath(); ctx.moveTo(560 - p*90, 178); ctx.lineTo(590 - p*90, 126); ctx.lineTo(620 - p*90, 178); ctx.closePath(); ctx.fill();
-        // Ground shifting from neon asphalt to ash-lit basalt
-        let gGrad = ctx.createLinearGradient(0, 0, W, 0);
-        gGrad.addColorStop(0, "#1D1A33"); gGrad.addColorStop(Math.max(0.1, 0.65 - p*0.45), "#3A2226"); gGrad.addColorStop(1, "#441A15");
-        ctx.fillStyle = gGrad; ctx.fillRect(0, groundY, W, H - groundY);
-        ctx.fillStyle = "#FF662B"; ctx.fillRect(Math.max(0, 340 - p*220), groundY, W, 4);
-        // Drifting ash embers
-        for (let i = 0; i < 16; i++) {
-            let ex = ((i * 61 + cs.frame * 2.1) % W);
-            let ey = 120 + ((i * 37 + cs.frame) % 200);
-            ctx.fillStyle = "rgba(255,190,95,0.65)"; ctx.fillRect(ex, ey, 3, 3);
+        ctx.fillStyle = "#B98956";
+        ctx.beginPath(); ctx.moveTo(250 - p * 60, groundY); ctx.lineTo(555 - p * 60, 116); ctx.lineTo(860 - p * 60, groundY); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#E1BE7B";
+        ctx.beginPath(); ctx.moveTo(555 - p * 60, 116); ctx.lineTo(860 - p * 60, groundY); ctx.lineTo(560 - p * 60, groundY); ctx.closePath(); ctx.fill();
+        for (let i = 0; i < 5; i++) {
+            let hx = 420 + i * 80 - p * 190;
+            ctx.fillStyle = "#9C6947"; ctx.fillRect(hx, groundY - 38, 54, 38);
+            ctx.fillStyle = "#C88F55"; ctx.fillRect(hx - 5, groundY - 45, 64, 8);
+        }
+        let ground = ctx.createLinearGradient(0, 0, W, 0);
+        ground.addColorStop(0, "#241C37"); ground.addColorStop(Math.max(.15, .66 - p * .48), "#8E6242"); ground.addColorStop(1, "#C3955C");
+        ctx.fillStyle = ground; ctx.fillRect(0, groundY, W, H - groundY);
+        for (let i = 0; i < 8; i++) {
+            let px = 460 + i * 52 - p * 220;
+            ctx.strokeStyle = "rgba(66,116,66,.8)"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(px, groundY); ctx.lineTo(px - 3, groundY - 34); ctx.stroke();
+            ctx.fillStyle = "#477444"; ctx.beginPath(); ctx.ellipse(px - 10, groundY - 34, 12, 4, -.3, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(px + 9, groundY - 38, 12, 4, .3, 0, Math.PI * 2); ctx.fill();
+        }
+    } else if (cs.id === "5-6") {
+        // Speed exits the torchlit pyramid toward Nightfall while the phoenix follows.
+        let sky = ctx.createLinearGradient(0, 0, W, H);
+        sky.addColorStop(0, "#4B3128"); sky.addColorStop(.42, "#182535"); sky.addColorStop(1, "#081321");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        for (let i = 0; i < 8; i++) {
+            let bx = 310 + i * 58 - p * 95, bh = 70 + (i * 39) % 120;
+            ctx.fillStyle = i % 2 ? "#152332" : "#202A35"; ctx.fillRect(bx, groundY - bh, 44, bh);
+            ctx.fillStyle = i % 2 ? "#DEA96A" : "#C77A55";
+            for (let wy = groundY - bh + 14; wy < groundY - 10; wy += 22) ctx.fillRect(bx + 10, wy, 22, 4);
+            ctx.fillStyle = "#925F42"; ctx.fillRect(bx - 4, groundY - bh + 7, 52, 4);
+        }
+        ctx.fillStyle = "#6B4934";
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(300 - p * 140, 0); ctx.quadraticCurveTo(175 - p * 140, 185, 250 - p * 140, groundY); ctx.lineTo(0, groundY); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#B68B5A"; ctx.fillRect(0, groundY, W, H - groundY);
+        ctx.fillStyle = "#574536"; ctx.fillRect(Math.max(0, 270 - p * 210), groundY, W, 5);
+        for (let i = 0; i < 6; i++) {
+            let lx = 420 + i * 72 - p * 125;
+            ctx.fillStyle = "#342D32"; ctx.fillRect(lx, groundY - 38, 5, 38);
+            ctx.fillStyle = "#F3B25B"; ctx.beginPath(); ctx.arc(lx + 2, groundY - 41, 4, 0, Math.PI * 2); ctx.fill();
+        }
+        if (egyptPursuerAlive) {
+            let fx = 155 + Math.sin(cs.frame * .045) * 8, fy = 206 + Math.sin(cs.frame * .08) * 6;
+            ctx.fillStyle = "rgba(239,54,44,.18)"; ctx.beginPath(); ctx.ellipse(fx, fy + 4, 46, 23, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#B63232"; ctx.beginPath(); ctx.ellipse(fx, fy, 24, 11, -.15, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#D94B42"; ctx.beginPath(); ctx.moveTo(fx - 4, fy); ctx.lineTo(fx - 48, fy - 23); ctx.lineTo(fx - 28, fy + 4); ctx.lineTo(fx - 55, fy + 19); ctx.lineTo(fx - 7, fy + 12); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#286FA8"; ctx.beginPath(); ctx.moveTo(fx + 7, fy); ctx.lineTo(fx + 42, fy - 18); ctx.lineTo(fx + 31, fy + 8); ctx.lineTo(fx + 51, fy + 17); ctx.lineTo(fx + 5, fy + 12); ctx.closePath(); ctx.fill();
         }
     } else {
-        // Volcano lava caves emerging into Nightfall City's nocturnal glow
-        let sky = ctx.createLinearGradient(0, 0, W, H);
-        sky.addColorStop(0, "#381010"); sky.addColorStop(0.42, "#131730"); sky.addColorStop(1, "#06182C");
-        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-        // Nightfall skyline glowing ahead
-        for (let i = 0; i < 9; i++) {
-            let bx = 310 + i * 58 - p * 90;
-            let bh = 85 + ((i * 41) % 115);
-            ctx.fillStyle = i % 2 ? "#112237" : "#1B2937";
-            ctx.fillRect(bx, groundY - bh, 44, bh);
-            ctx.fillStyle = i % 2 ? "#DDAA6A" : "#C17B55";
-            for (let wy = groundY - bh + 14; wy < groundY - 12; wy += 20) ctx.fillRect(bx + 10, wy, 22, 4);
-            ctx.fillStyle = "#9D694B";ctx.fillRect(bx-4,groundY-bh+7,52,4);
-        }
-        // Obsidian cave mouth framing the left side
-        ctx.fillStyle = "#261214";
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(290 - p*140, 0); ctx.quadraticCurveTo(180 - p*140, 195, 250 - p*140, groundY); ctx.lineTo(0, groundY); ctx.closePath(); ctx.fill();
-        // Ground shifts from magma-lit rock to rain-dark Nightfall asphalt.
-        let gGrad = ctx.createLinearGradient(0, 0, W, 0);
-        gGrad.addColorStop(0, "#4B1914"); gGrad.addColorStop(Math.max(0.1, 0.55 - p*0.4), "#26252C"); gGrad.addColorStop(1, "#141E29");
-        ctx.fillStyle = gGrad; ctx.fillRect(0, groundY, W, H - groundY);
-        ctx.fillStyle = "#A87854"; ctx.fillRect(Math.max(0, 260 - p*220), groundY, W, 4);
-        for(let i=0;i<6;i++){
-            let lx=420+i*72-p*125;
-            ctx.fillStyle="#342D32";ctx.fillRect(lx,groundY-38,5,38);
-            ctx.fillStyle="#D9A96C";ctx.beginPath();ctx.arc(lx+2,groundY-41,4,0,Math.PI*2);ctx.fill();
-            ctx.fillStyle="rgba(218,164,100,.08)";ctx.beginPath();ctx.moveTo(lx-2,groundY-41);ctx.lineTo(lx-36,groundY);ctx.lineTo(lx+40,groundY);ctx.closePath();ctx.fill();
-        }
+        // Unknown transitions never depict a removed campaign world.
+        ctx.fillStyle="#17202A";ctx.fillRect(0,0,W,H);
+        ctx.fillStyle="#AAB8C4";ctx.fillRect(0,groundY,W,H-groundY);
     }
 
     // Lynx actively running across the transition scene
@@ -2109,6 +2125,8 @@ function drawAnimDesertGround() {
         ctx.fillStyle="#8E644C"; ctx.fillRect(0,lynx.ground+lynx.height,W,8);
         ctx.fillStyle="rgba(255,173,88,.14)";
         for(let i=0;i<5;i++)ctx.fillRect((i*187-frameCount*.35)%W,lynx.ground+lynx.height+12+i%2*5,48,2);
+        ctx.strokeStyle="rgba(205,156,107,.24)";ctx.lineWidth=2;
+        for(let i=0;i<7;i++){let x=((i*139-cameraX*.58)%W+W)%W;ctx.beginPath();ctx.moveTo(x,lynx.ground+lynx.height+25);ctx.lineTo(x+18,lynx.ground+lynx.height+31);ctx.lineTo(x+11,lynx.ground+lynx.height+45);ctx.stroke();}
         return;
     }
     ctx.fillStyle=currentLevel===2?"#A67845":"#C8963E";
@@ -2121,6 +2139,11 @@ function drawAnimDesertGround() {
             ctx.fillStyle="rgba(237,213,162,.34)";
             ctx.fillRect(sx,lynx.ground+lynx.height+18+(i%3)*8,34+(i%4)*7,2);
         }
+        for(let i=0;i<8;i++){
+            let sx=((i*113-cameraX*.62)%W+W)%W, sy=lynx.ground+lynx.height+13+(i%3)*8;
+            ctx.fillStyle="rgba(75,177,181,.58)";ctx.fillRect(sx,sy,16+(i%3)*7,2);
+            ctx.strokeStyle=i%2?"#5F8B54":"#78A45D";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx+4,sy+5);ctx.lineTo(sx+2,sy-8);ctx.moveTo(sx+10,sy+5);ctx.lineTo(sx+14,sy-6);ctx.stroke();
+        }
         return;
     }
     // Heat shimmer bands
@@ -2131,6 +2154,8 @@ function drawAnimDesertGround() {
         ctx.fillStyle=`rgba(255,220,100,${alpha})`;
         ctx.fillRect(off,yy,W,3);
     }
+    ctx.strokeStyle="rgba(112,73,37,.24)";ctx.lineWidth=1;
+    for(let i=0;i<10;i++){let x=((i*101-cameraX*.72)%W+W)%W;ctx.beginPath();ctx.moveTo(x,lynx.ground+lynx.height+17);ctx.lineTo(x+27,lynx.ground+lynx.height+24+(i%3)*5);ctx.stroke();}
 }
 
 function drawAnimMtnGround(terrain) {
@@ -2144,6 +2169,8 @@ function drawAnimMtnGround(terrain) {
             ctx.lineTo(sx+t.w*.68,t.y);ctx.lineTo(sx+t.w*.74,t.y+4);ctx.lineTo(sx+t.w,t.y+2);
             ctx.lineTo(sx+t.w,t.y+14);ctx.lineTo(sx,t.y+14);ctx.closePath();ctx.fill();
             ctx.fillStyle="rgba(182,224,243,.72)";ctx.fillRect(sx,t.y+14,t.w,3);
+            ctx.strokeStyle="rgba(48,74,96,.42)";ctx.lineWidth=1;
+            for(let seam=sx+34;seam<sx+t.w;seam+=76){ctx.beginPath();ctx.moveTo(seam,t.y+18);ctx.lineTo(seam-11,t.y+27);ctx.lineTo(seam+4,t.y+38);ctx.stroke();}
             for(let k=1;k<Math.floor(t.w/120);k++){
                 const cx=sx+k*120+(frameCount%2);
                 ctx.strokeStyle="rgba(218,242,255,.24)";ctx.lineWidth=2;
@@ -2169,6 +2196,7 @@ function drawAnimMtnGround(terrain) {
                 ctx.strokeStyle="#D9AA6F";ctx.lineWidth=3;
                 for(let x=sx+10;x<sx+t.w;x+=21){ctx.beginPath();ctx.moveTo(x,t.y+4);ctx.lineTo(x+10,t.y+13);ctx.stroke();}
             }
+            if(!inNest){ctx.fillStyle="rgba(216,191,143,.25)";for(let r=0;r<Math.floor(t.w/54);r++)ctx.fillRect(sx+r*54+17,t.y+28,18,2);}
             continue;
         }
         ctx.fillStyle="#4E7A30"; ctx.fillRect(sx,t.y,t.w,14);
@@ -2182,6 +2210,8 @@ function drawAnimMtnGround(terrain) {
             ctx.beginPath(); ctx.moveTo(bx,t.y); ctx.quadraticCurveTo(bx+sway,t.y-5,bx+sway*1.5,t.y-9); ctx.stroke();
         }
         if (t.y<260) { ctx.fillStyle="rgba(255,255,255,0.7)"; ctx.fillRect(sx,t.y,t.w,6); }
+        ctx.strokeStyle="rgba(39,62,38,.42)";ctx.lineWidth=1;
+        for(let seam=sx+30;seam<sx+t.w;seam+=78){ctx.beginPath();ctx.moveTo(seam,t.y+17);ctx.lineTo(seam+11,t.y+33);ctx.lineTo(seam-5,t.y+45);ctx.stroke();}
     }
 }
 
@@ -2457,12 +2487,21 @@ function drawAnimCityGround(nAlpha) {
             ctx.strokeStyle=i%3===0?"rgba(255,126,77,.34)":"rgba(5,8,11,.8)";
             ctx.lineWidth=i%3===0?2:4;ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x+14+(i%4)*8,359+(i%3)*5);ctx.lineTo(x-7,374);ctx.stroke();
         }
+        ctx.strokeStyle="rgba(214,176,124,.3)";ctx.lineWidth=2;
+        for(let i=0;i<6;i++){const x=((i*153-cameraX*.58)%W+W)%W;ctx.beginPath();ctx.moveTo(x,338);ctx.lineTo(x+22,334);ctx.lineTo(x+38,342);ctx.stroke();}
         return;
     }
     if(currentLevel===9){
         ctx.fillStyle="#323A40";ctx.fillRect(0,315,W,H-315);
         const floorGlow=ctx.createLinearGradient(0,150,0,H);floorGlow.addColorStop(0,"rgba(249,103,58,0)");floorGlow.addColorStop(1,"rgba(249,103,58,.18)");
         ctx.fillStyle=floorGlow;ctx.fillRect(0,150,W,H-150);
+        for(let i=0;i<8;i++){
+            const x=((i*128-cameraX*.7)%W+W)%W;
+            ctx.fillStyle=i%2?"rgba(238,119,67,.27)":"rgba(42,53,61,.85)";
+            ctx.fillRect(x,321,66,3);ctx.fillRect(x+7,339,3,22);ctx.fillRect(x+52,339,3,22);
+        }
+        ctx.fillStyle="rgba(232,153,81,.35)";
+        for(let i=0;i<5;i++)ctx.fillRect(((i*170-cameraX*.62)%W+W)%W,364+i%2*7,36,2);
         return;
     }
     ctx.fillStyle="#1A1A2E"; ctx.fillRect(0,350,W,H-350);
@@ -2471,6 +2510,8 @@ function drawAnimCityGround(nAlpha) {
     for (let gx=(-gridOff);gx<W;gx+=40) { ctx.beginPath(); ctx.moveTo(gx,350); ctx.lineTo(gx,H); ctx.stroke(); }
     ctx.strokeStyle=`rgba(0,255,200,${nAlpha*0.5})`; ctx.lineWidth=2;
     for (let nl=0;nl<4;nl++) { ctx.beginPath(); ctx.moveTo(0,355+nl*3); ctx.lineTo(W,355+nl*3); ctx.stroke(); }
+    ctx.strokeStyle=`rgba(255,0,196,${nAlpha*0.3})`;ctx.lineWidth=1;
+    for(let x=((cameraX*.8)%132)-132;x<W;x+=132){ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x+28,400);ctx.stroke();}
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -2827,7 +2868,7 @@ function buildDesertStage(stageId) {
     } else if (stageId === 2) {
         // 1.2 Palmwell Oasis: playable stepping stones cross pools between sandstone banks.
         oasisPools = [
-            {x:1650,w:560}, {x:4550,w:590}, {x:7700,w:600},
+            {x:430,w:560}, {x:4550,w:590}, {x:7700,w:600},
             {x:12750,w:610}, {x:16050,w:600}, {x:19500,w:620}
         ];
         const stoneY = [300, 276, 292, 266, 288];
@@ -3252,7 +3293,7 @@ function drawOasisPools() {
 
 function drawOasisPalms() {
     if(currentLevel!==2)return;
-    const positions=[360,1120,2480,3290,4020,5580,6720,9100,10300,11900,13900,14900,17400,18800,22000];
+    const positions=[160,360,760,1120,2480,3290,4020,5580,6720,9100,10300,11900,13900,14900,17400,18800,22000];
     for(let i=0;i<positions.length;i++){
         const sx=positions[i]-cameraX*.78;
         if(sx<-90||sx>W+90)continue;
@@ -5158,9 +5199,8 @@ function updateDrawCity(){
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-//  ██  WORLD 4 — VOLCANO (4.1 Ash Ridge, 4.2 Ember Caverns, 4.3 The Caldera)
-// ═══════════════════════════════════════════════════════════════
+// Retired legacy Volcano implementation. It is intentionally not registered in
+// STAGES, the route map, the Playtest menu, or the world dispatcher below.
 let VOLCANO_LEN = 22000;
 const CALDERA_BOSS_X = STAGES[11].bossX;
 const CALDERA_LOCK_X = STAGES[11].lockX;
@@ -5212,6 +5252,7 @@ function resetVolcanoStage(stageId, preserveCheckpoint) {
 }
 
 function buildVolcanoStage(stageId) {
+    return;
     let st = getStage(stageId);
     VOLCANO_LEN = st.len;
     volcanoPlatforms = [];
@@ -5265,7 +5306,7 @@ function startPracticeRun(startStage, endStage, label) {
     loadStage(startStage);
     lynx.score = 0;
     lynx.coins = startStage >= 11 ? 10 : 0;
-    lynx.dashUnlocked = startStage >= 11;
+    lynx.dashUnlocked = startStage >= 10;
     lynx.airDashUnlocked = startStage >= 11;
     lynx.airDashAvailable = true;
     lynx.groundSlamUnlocked = startStage >= 13;
@@ -5344,7 +5385,7 @@ function drawPracticeStatus() {
     ctx.fillRect(10,H-25,Math.min(W-20,380),20);
     ctx.strokeStyle = "#FFB04C"; ctx.lineWidth=1; ctx.strokeRect(10,H-25,Math.min(W-20,380),20);
     ctx.fillStyle = "#FFF0D2"; ctx.font = "bold 10px Arial"; ctx.textAlign="left";
-    ctx.fillText("PRACTICE ONLY — NO CAMPAIGN SAVES OR SCORES",18,H-11);
+    ctx.fillText("PRACTICE ONLY — NO CAMPAIGN SAVES, UNLOCKS, OR SCORES",18,H-11);
     ctx.restore();
 }
 
@@ -5526,6 +5567,7 @@ function drawShockwaves(waves) {
 let volcanoWaves=[];
 
 function updateDrawVolcano() {
+    return;
     let st=getStage(currentLevel);
     drawVolcanoBackdrop();
     HSLRouteScenery.draw(ctx, st, cameraX, frameCount);
@@ -5665,7 +5707,524 @@ function updateDrawVolcano() {
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  ██  WORLD 5 — NIGHTFALL CITY (5.1 Street Grid, 5.2 Rooftop Breakout, 5.3 Mecha Showdown, 5.4 Last Run)
+//  ██  WORLD 5 — EGYPT (5.1 Village, 5.2 Causeway, 5.3 Pyramid)
+// ═══════════════════════════════════════════════════════════════
+function resetEgyptStage(stageId, preserveCheckpoint) {
+    const st = getStage(stageId);
+    const continueEscape = preserveCheckpoint && stageId === 12 && egyptPhoenix.escapeActive;
+    egyptDefenders = [];
+    egyptPhoenixes = [];
+    egyptShots = [];
+    const enemyEnd = stageId === 12 ? st.checkpointX - 560 : st.len - 650;
+    for (let x = 1180, i = 0; x < enemyEnd; x += stageId === 11 ? 1120 : 1280, i++) {
+        if (nearRouteCheckpoint(x, st)) continue;
+        egyptDefenders.push({
+            x, y:318, w:stageId === 11 && i % 2 ? 48 : 54, h:32,
+            kind:i % 2 ? "camel" : "horse", state:"patrol", timer:58 + (i % 3) * 14,
+            dir:i % 2 ? -1 : 1, hp:1, dead:false, attackCooldown:0
+        });
+        if (stageId !== 12 && i % 3 === 1) {
+            egyptPhoenixes.push({
+                x:x + 360, y:142 + (i % 2) * 18, baseY:142 + (i % 2) * 18,
+                w:42, h:28, state:"fly", timer:78 + (i % 3) * 16,
+                dir:i % 2 ? -1 : 1, dead:false
+            });
+        }
+    }
+    if (!continueEscape) {
+        const hp = Math.max(7, D().bossHp + 2);
+        egyptPhoenix = {
+            active:false, phase:1, x:st.bossX ? st.bossX + 150 : st.len - 700,
+            y:192, baseY:192, w:142, h:116, hp, maxHp:hp, state:"hover",
+            timer:76, attack:0, hitCooldown:0, hitByDash:false,
+            firstPhaseDown:false, secondPhaseDown:false, escapeActive:false,
+            escaped:false, alive:true
+        };
+        egyptPursuerAlive = false;
+    } else {
+        egyptPhoenix.active = false;
+        egyptPhoenix.state = "pursuit";
+        egyptPhoenix.hitCooldown = 0;
+        egyptPhoenix.hitByDash = false;
+    }
+    if (!preserveCheckpoint) resetCheckpoint(st.len, () => groundAtEgypt(0), st.checkpointX);
+}
+
+function buildEgyptStage(stageId) {
+    const st = getStage(stageId);
+    egyptPlatforms = [];
+    if (stageId === 10) {
+        for (let x=510,i=0;x<st.len-380;x+=510,i++) {
+            egyptPlatforms.push({x,y:[298,268,286,250,306][i%5],w:152+(i%3)*16,h:14,kind:"stone"});
+        }
+        // Oasis stepping stones remain over dry, safe ground.
+        for (let x=3280,i=0;x<st.len-1900;x+=720,i++) {
+            egyptPlatforms.push({x,y:288+(i%2)*16,w:92,h:12,kind:"river"});
+        }
+    } else if (stageId === 11) {
+        for (let x=360,i=0;x<st.len-360;x+=450,i++) {
+            egyptPlatforms.push({x,y:[300,262,286,242,275][i%5],w:164+(i%3)*12,h:14,kind:"causeway"});
+        }
+    } else {
+        for (let x=520,i=0;x<st.checkpointX-430;x+=490,i++) {
+            egyptPlatforms.push({x,y:[298,260,282,244][i%4],w:154,h:14,kind:"interior"});
+        }
+        egyptPlatforms.push(
+            {x:st.bossX-540,y:292,w:154,h:14,kind:"interior"},
+            {x:st.bossX-285,y:252,w:152,h:14,kind:"interior"},
+            {x:st.bossX+80,y:290,w:160,h:14,kind:"interior"},
+            {x:st.bossX+360,y:250,w:164,h:14,kind:"interior"},
+            {x:st.bossX+650,y:286,w:164,h:14,kind:"interior"},
+            {x:st.bossX+930,y:260,w:158,h:14,kind:"interior"}
+        );
+    }
+    resetEgyptStage(stageId, false);
+    placeLevelCoins(200, stageId === 12 ? st.checkpointX - 260 : st.len - 280,
+        x => groundAtEgypt(x), stageId === 12 ? 104 : 132);
+    placePowerUps(560, stageId === 12 ? st.checkpointX - 520 : st.len - 520,
+        x => groundAtEgypt(x), stageId === 12 ? 7 : 9);
+}
+
+function groundAtEgypt(x) {
+    const p = egyptPlatforms.find(t => x >= t.x && x <= t.x + t.w);
+    return p ? p.y : 350;
+}
+
+function serializeEgyptState() {
+    return {
+        stageId:12,
+        active:egyptPhoenix.active,
+        phase:egyptPhoenix.phase,
+        hp:egyptPhoenix.hp,
+        state:egyptPhoenix.state,
+        timer:egyptPhoenix.timer,
+        firstPhaseDown:egyptPhoenix.firstPhaseDown,
+        secondPhaseDown:egyptPhoenix.secondPhaseDown,
+        escapeActive:egyptPhoenix.escapeActive,
+        escaped:egyptPhoenix.escaped,
+        alive:egyptPhoenix.alive,
+        x:egyptPhoenix.x,
+        y:egyptPhoenix.y
+    };
+}
+
+function restoreEgyptState(saved) {
+    if (!saved || saved.stageId !== 12) return;
+    const st = getStage(12);
+    egyptPhoenix = Object.assign({}, egyptPhoenix, {
+        active:Boolean(saved.active),
+        phase:saved.phase === 2 ? 2 : 1,
+        hp:Math.max(0,Math.min(egyptPhoenix.maxHp,Number(saved.hp)||egyptPhoenix.maxHp)),
+        state:typeof saved.state === "string" ? saved.state : "hover",
+        timer:Math.max(0,Number(saved.timer)||0),
+        firstPhaseDown:Boolean(saved.firstPhaseDown),
+        secondPhaseDown:Boolean(saved.secondPhaseDown),
+        escapeActive:Boolean(saved.escapeActive),
+        escaped:Boolean(saved.escaped),
+        alive:saved.alive !== false,
+        x:Number.isFinite(saved.x) ? Math.max(st.bossX-500,Math.min(st.len,saved.x)) : st.bossX+150,
+        y:Number.isFinite(saved.y) ? saved.y : 192,
+        hitCooldown:0, hitByDash:false
+    });
+    egyptPursuerAlive = egyptPhoenix.alive && (egyptPhoenix.escapeActive || egyptPhoenix.escaped);
+    if (egyptPhoenix.escapeActive) {
+        egyptPhoenix.hp = 0;
+        powerUps = [];
+        checkpoint.respawnHp = 1;
+    }
+}
+
+function drawEgyptBackdrop() {
+    const progress = Math.max(0,Math.min(1,cameraX / Math.max(1,getStage(currentLevel).len)));
+    const sky = ctx.createLinearGradient(0,0,0,H);
+    if (currentLevel === 10) {
+        sky.addColorStop(0,"#73BBD0"); sky.addColorStop(.58,"#EBC982"); sky.addColorStop(1,"#D6A75F");
+    } else if (currentLevel === 11) {
+        sky.addColorStop(0,"#8CC8D1"); sky.addColorStop(.55,"#E9BC78"); sky.addColorStop(1,"#C68B51");
+    } else {
+        sky.addColorStop(0,"#241E26"); sky.addColorStop(.58,"#554134"); sky.addColorStop(1,"#C08A50");
+    }
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    if (currentLevel === 10) {
+        for(let layer=0;layer<3;layer++){
+            const par=.1+layer*.11, base=260+layer*18;
+            ctx.fillStyle=["#B99A65","#C9A66D","#D8B778"][layer];
+            ctx.beginPath();ctx.moveTo(0,base);
+            for(let i=0;i<7;i++){const x=i*160-cameraX*par;ctx.lineTo(x,base-18-(i%3)*9);ctx.lineTo(x+80,base-10);}
+            ctx.lineTo(W,base);ctx.lineTo(W,350);ctx.lineTo(0,350);ctx.closePath();ctx.fill();
+        }
+        const px=610-cameraX*.15;
+        ctx.fillStyle="#B5864F";ctx.beginPath();ctx.moveTo(px-105,276);ctx.lineTo(px,160);ctx.lineTo(px+105,276);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#E0BD7D";ctx.beginPath();ctx.moveTo(px,160);ctx.lineTo(px+105,276);ctx.lineTo(px+2,276);ctx.closePath();ctx.fill();
+        for(let i=-1;i<7;i++){
+            const bx=i*176-(cameraX*.32%176);
+            ctx.fillStyle=i%2?"#8F6245":"#A8754C";ctx.fillRect(bx+18,246,92,48);
+            ctx.fillStyle="#C28C56";ctx.fillRect(bx+8,237,112,12);
+            ctx.fillStyle="#583F36";ctx.fillRect(bx+47,260,24,34);
+            ctx.fillStyle="#D0A264";ctx.fillRect(bx+31,253,18,12);ctx.fillRect(bx+76,253,18,12);
+        }
+        for(let i=-1;i<8;i++){
+            const tx=i*124-(cameraX*.43%124), sway=Math.sin(frameCount*.035+i)*3;
+            ctx.fillStyle="#6D4B32";ctx.fillRect(tx+4,190,8,104);
+            ctx.strokeStyle="#426B45";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(tx+8,196);
+            ctx.lineTo(tx-21+sway,171);ctx.moveTo(tx+8,196);ctx.lineTo(tx+35+sway,169);
+            ctx.moveTo(tx+8,196);ctx.lineTo(tx+1+sway,156);ctx.stroke();
+            ctx.fillStyle="#44794A";ctx.beginPath();ctx.ellipse(tx-20+sway,170,19,6,-.4,0,Math.PI*2);ctx.ellipse(tx+34+sway,168,20,6,.35,0,Math.PI*2);ctx.ellipse(tx+1+sway,155,17,6,0,0,Math.PI*2);ctx.fill();
+        }
+        for(let i=0;i<22;i++){
+            const fx=((i*57-cameraX*.56)%(W+60)+W+60)%(W+60)-30;
+            ctx.strokeStyle=i%2?"#567C43":"#7D9247";ctx.lineWidth=2;
+            ctx.beginPath();ctx.moveTo(fx,350);ctx.lineTo(fx-3,330-(i%4)*4);ctx.moveTo(fx,350);ctx.lineTo(fx+4,334-(i%3)*5);ctx.stroke();
+        }
+    } else if (currentLevel === 11) {
+        for(let i=0;i<4;i++){
+            const x=((i*270-cameraX*.18)%(W+300)+W+300)%(W+300)-120;
+            ctx.fillStyle=i%2?"#C3945E":"#B4814F";ctx.beginPath();ctx.moveTo(x-120,310);ctx.lineTo(x-15,220-i*15);ctx.lineTo(x+92,310);ctx.closePath();ctx.fill();
+            ctx.fillStyle="#D9B574";ctx.beginPath();ctx.moveTo(x-15,220-i*15);ctx.lineTo(x+92,310);ctx.lineTo(x+4,310);ctx.closePath();ctx.fill();
+        }
+        const pyramidX=680-progress*440;
+        const pyramidH=88+progress*90, pyramidW=110+progress*150, pyramidY=284;
+        ctx.fillStyle="#A77C50";ctx.beginPath();ctx.moveTo(pyramidX-pyramidW,pyramidY);ctx.lineTo(pyramidX,pyramidY-pyramidH);ctx.lineTo(pyramidX+pyramidW,pyramidY);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#D8B676";ctx.beginPath();ctx.moveTo(pyramidX,pyramidY-pyramidH);ctx.lineTo(pyramidX+pyramidW,pyramidY);ctx.lineTo(pyramidX+4,pyramidY);ctx.closePath();ctx.fill();
+        ctx.fillStyle="#79573C";
+        for(let i=0;i<12;i++){const x=(i*100-cameraX*.36%100);ctx.fillRect(x,288,74,6);ctx.fillRect(x+70,288,12,19);}
+        for(let i=0;i<8;i++){const ox=((i*144-cameraX*.42)%(W+160)+W+160)%(W+160)-60;ctx.fillStyle=i%2?"#A2784C":"#8E6845";ctx.fillRect(ox,228,8,58);ctx.fillStyle="#D3AF70";ctx.fillRect(ox-7,226,22,5);}
+        ctx.fillStyle="rgba(248,207,133,.25)";ctx.fillRect(0,280,W,5);
+    } else {
+        // Pyramid interior: low sandstone ceiling, relief bands, torches, and a lit boss hall.
+        ctx.fillStyle="#49372D";ctx.fillRect(0,0,W,92);
+        ctx.fillStyle="#71533A";ctx.fillRect(0,92,W,10);
+        for(let i=0;i<7;i++){
+            const x=i*132-(cameraX*.55%132);
+            ctx.fillStyle="#775941";ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+21,95);ctx.lineTo(x+59,95);ctx.lineTo(x+39,0);ctx.closePath();ctx.fill();
+            ctx.fillStyle="#B99664";ctx.fillRect(x+27,99,4,126);
+            ctx.fillStyle="#826243";ctx.fillRect(x+17,96,23,8);
+        }
+        ctx.fillStyle="#3B302A";ctx.fillRect(0,100,W,12);
+        for(let i=0;i<12;i++){
+            const rx=((i*71-cameraX*.8)%(W+60)+W+60)%(W+60)-30;
+            ctx.fillStyle=i%3?"#B28A5B":"#D2AA6B";ctx.fillRect(rx,126+(i%3)*26,22+(i%4)*6,4);
+            ctx.fillStyle="#4D3B2E";ctx.fillRect(rx+4,131+(i%3)*26,4,17);
+        }
+        for(let i=0;i<4;i++){
+            const tx=118+i*218-(cameraX*.7%218);
+            ctx.fillStyle="#6C4B31";ctx.fillRect(tx,184,7,68);
+            ctx.fillStyle=(frameCount>>3)%2?"#F2A746":"#FFCF73";
+            ctx.beginPath();ctx.moveTo(tx+3,154);ctx.lineTo(tx-5,184);ctx.lineTo(tx+12,184);ctx.closePath();ctx.fill();
+            ctx.fillStyle="rgba(255,171,68,.09)";ctx.beginPath();ctx.moveTo(tx+3,169);ctx.lineTo(tx-36,258);ctx.lineTo(tx+43,258);ctx.closePath();ctx.fill();
+        }
+        if(currentLevel===12&&cameraX>getStage(12).bossX-900){
+            const glow=ctx.createRadialGradient(W*.67,236,5,W*.67,236,260);
+            glow.addColorStop(0,"rgba(244,121,61,.22)");glow.addColorStop(1,"rgba(244,121,61,0)");
+            ctx.fillStyle=glow;ctx.fillRect(0,105,W,220);
+        }
+    }
+    if(currentLevel===12){
+        // Stalactites frame the chamber while leaving boss tells in the center clear.
+        ctx.fillStyle="#352A25";
+        for(let i=0;i<11;i++){
+            const x=((i*89-cameraX*.67)%(W+90)+W+90)%(W+90)-40;
+            const h=14+(i*19%24);ctx.beginPath();ctx.moveTo(x,99);ctx.lineTo(x+8,99);ctx.lineTo(x+4,99+h);ctx.closePath();ctx.fill();
+        }
+        const exitX=getStage(12).len-330-cameraX;
+        if(exitX>-110&&exitX<W+110){
+            ctx.fillStyle="#49372D";ctx.beginPath();ctx.moveTo(exitX-58,350);ctx.lineTo(exitX-58,224);ctx.quadraticCurveTo(exitX,140,exitX+58,224);ctx.lineTo(exitX+58,350);ctx.closePath();ctx.fill();
+            ctx.fillStyle="#101B29";ctx.beginPath();ctx.moveTo(exitX-43,350);ctx.lineTo(exitX-43,233);ctx.quadraticCurveTo(exitX,170,exitX+43,233);ctx.lineTo(exitX+43,350);ctx.closePath();ctx.fill();
+            ctx.strokeStyle="#D2AA6B";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(exitX-53,350);ctx.lineTo(exitX-53,226);ctx.quadraticCurveTo(exitX,149,exitX+53,226);ctx.lineTo(exitX+53,350);ctx.stroke();
+            ctx.fillStyle="#F2A746";ctx.beginPath();ctx.arc(exitX-72,253,5,0,Math.PI*2);ctx.arc(exitX+72,253,5,0,Math.PI*2);ctx.fill();
+        }
+    }
+}
+
+function drawEgyptPlatform(p) {
+    const sx=p.x-cameraX;
+    if(sx>W+80||sx+p.w<-80)return;
+    const base=p.kind==="river"?"#82755D":p.kind==="causeway"?"#9B7953":p.kind==="interior"?"#87684B":"#A98558";
+    ctx.fillStyle=base;ctx.fillRect(sx,p.y,p.w,p.h+16);
+    ctx.fillStyle=p.kind==="river"?"#67B7B3":"#D8B77C";ctx.fillRect(sx,p.y,p.w,4);
+    ctx.fillStyle="rgba(55,38,29,.34)";
+    for(let bx=sx+14;bx<sx+p.w-10;bx+=42){ctx.fillRect(bx,p.y+9,28,2);ctx.fillRect(bx+28,p.y+4,2,7);}
+    ctx.strokeStyle="rgba(241,215,164,.34)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(sx,p.y+4);ctx.lineTo(sx+p.w,p.y+4);ctx.stroke();
+    if(p.kind==="river"){
+        ctx.fillStyle="rgba(71,177,177,.72)";ctx.fillRect(sx+4,p.y+5,p.w-8,3);
+    }
+}
+
+function drawEgyptRider(e) {
+    const sx=e.x-cameraX, sy=e.y;
+    ctx.save();ctx.lineWidth=2;
+    if(e.kind==="horse"){
+        ctx.fillStyle="#513A31";ctx.strokeStyle="#211A18";
+        ctx.beginPath();ctx.ellipse(sx+25,sy+20,24,12,-.08,0,Math.PI*2);ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.moveTo(sx+38,sy+16);ctx.lineTo(sx+46,sy+3);ctx.lineTo(sx+53,sy+4);ctx.lineTo(sx+50,sy+19);ctx.closePath();ctx.fill();ctx.stroke();
+        for(let i=0;i<4;i++){const lx=sx+8+i*11;ctx.beginPath();ctx.moveTo(lx,sy+26);ctx.lineTo(lx+(e.state==="charge"?e.dir*5:0),sy+32);ctx.stroke();}
+        ctx.strokeStyle="#201B19";ctx.beginPath();ctx.moveTo(sx+19,sy+8);ctx.lineTo(sx+36,sy+2);ctx.stroke();
+    }else{
+        ctx.fillStyle="#9C744A";ctx.strokeStyle="#3D2C25";
+        ctx.beginPath();ctx.ellipse(sx+25,sy+21,24,13,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.ellipse(sx+20,sy+11,9,8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+        ctx.beginPath();ctx.moveTo(sx+41,sy+18);ctx.lineTo(sx+48,sy-1);ctx.lineTo(sx+53,sy-2);ctx.lineTo(sx+51,sy+20);ctx.closePath();ctx.fill();ctx.stroke();
+        for(let i=0;i<4;i++){const lx=sx+8+i*11;ctx.beginPath();ctx.moveTo(lx,sy+28);ctx.lineTo(lx,sy+32);ctx.stroke();}
+    }
+    // Rider and striped headcloth are separate from the mount silhouette.
+    ctx.fillStyle="#4A342C";ctx.strokeStyle="#211A18";
+    ctx.beginPath();ctx.ellipse(sx+27,sy+1,8,11,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#D3A95F";ctx.fillRect(sx+18,sy-11,19,5);
+    ctx.fillStyle="#E6C782";ctx.fillRect(sx+34,sy-1,3,3);
+    if(e.state==="telegraph"||e.state==="charge"){
+        ctx.fillStyle="#FFF0B5";ctx.font="bold 10px Arial";ctx.textAlign="center";
+        ctx.fillText(e.kind==="horse"?"HORSE CHARGE":"CAMEL SPIT",sx+26,sy-18);ctx.textAlign="left";
+    }
+    ctx.restore();
+}
+
+function drawSmallEgyptPhoenix(b) {
+    const sx=b.x-cameraX, sy=b.y;
+    ctx.save();ctx.fillStyle="#B9433C";ctx.strokeStyle="#251D23";ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(sx+20,sy+13,17,8,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#3476A1";ctx.beginPath();ctx.moveTo(sx+17,sy+12);ctx.lineTo(sx-8,sy-3);ctx.lineTo(sx+2,sy+18);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle="#E26A43";ctx.beginPath();ctx.moveTo(sx+27,sy+12);ctx.lineTo(sx+46,sy+1);ctx.lineTo(sx+39,sy+19);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle="#F5D487";ctx.beginPath();ctx.moveTo(sx+36,sy+12);ctx.lineTo(sx+44,sy+14);ctx.lineTo(sx+36,sy+17);ctx.closePath();ctx.fill();
+    if(b.state==="telegraph"){ctx.fillStyle="#FFE18A";ctx.font="bold 9px Arial";ctx.fillText("DIVE",sx-2,sy-7);}
+    ctx.restore();
+}
+
+function drawEgyptPhoenix(b, pursuing) {
+    const sx=b.x-cameraX, sy=b.y, red=b.phase===2||pursuing, fallen=b.state==="fall";
+    ctx.save();
+    if(red){ctx.shadowColor="#F04436";ctx.shadowBlur=pursuing?18:28;}
+    ctx.fillStyle=red?"#B83736":"#2D6F9B";ctx.strokeStyle="#241C20";ctx.lineWidth=4;
+    ctx.beginPath();ctx.ellipse(sx+b.w*.5,sy+b.h*.53,b.w*.23,b.h*.27,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle=red?"#E9573D":"#4E98C5";
+    ctx.beginPath();ctx.moveTo(sx+b.w*.40,sy+b.h*.48);ctx.lineTo(sx-30,sy+(fallen?b.h*.72:b.h*.09));ctx.lineTo(sx+8,sy+b.h*.34);
+    ctx.lineTo(sx-22,sy+(fallen?b.h*.88:b.h*.58));ctx.lineTo(sx+b.w*.43,sy+b.h*.64);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle=red?"#3976A2":"#C54A3D";
+    ctx.beginPath();ctx.moveTo(sx+b.w*.62,sy+b.h*.46);ctx.lineTo(sx+b.w+34,sy+(fallen?b.h*.72:b.h*.10));ctx.lineTo(sx+b.w-4,sy+b.h*.37);
+    ctx.lineTo(sx+b.w+25,sy+(fallen?b.h*.88:b.h*.58));ctx.lineTo(sx+b.w*.62,sy+b.h*.65);ctx.closePath();ctx.fill();ctx.stroke();
+    for(let i=0;i<5;i++){
+        ctx.fillStyle=(i%2===0)?(red?"#F27A43":"#D74A43"):(red?"#3976A2":"#3A7CB0");
+        ctx.beginPath();ctx.moveTo(sx+b.w*.55+i*4,sy+b.h*.65);ctx.lineTo(sx+b.w*.66+i*11,sy+b.h+18+i*2);ctx.lineTo(sx+b.w*.49+i*4,sy+b.h*.73);ctx.closePath();ctx.fill();
+    }
+    ctx.fillStyle="#F2C977";ctx.beginPath();ctx.moveTo(sx+b.w*.71,sy+b.h*.43);ctx.lineTo(sx+b.w*.93,sy+b.h*.50);ctx.lineTo(sx+b.w*.72,sy+b.h*.55);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#FFF1C2";ctx.beginPath();ctx.arc(sx+b.w*.69,sy+b.h*.39,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#182128";ctx.beginPath();ctx.arc(sx+b.w*.70,sy+b.h*.39,2,0,Math.PI*2);ctx.fill();
+    if(b.state==="telegraph"){
+        ctx.fillStyle=red?"#FF8061":"#BDEBFF";ctx.font="bold 13px Arial";ctx.textAlign="center";
+        ctx.fillText(red?"RED WING SWEEP — DODGE":"BLUE DIVE — WATCH THE ARC",W/2,77);ctx.textAlign="left";
+    }
+    if(!pursuing&&b.state==="recover"){
+        ctx.fillStyle="#FFF0B5";ctx.font="bold 11px Arial";ctx.textAlign="center";
+        ctx.fillText("OPEN WINGS — DASH, STOMP, OR SLAM",sx+b.w/2,sy-10);ctx.textAlign="left";
+    }
+    ctx.restore();
+}
+
+function egyptDamagePlayer() {
+    if(lynx.isHit||lynx.starTimer>0||lynx.dashActive||lynx.airDashActive||lynx.dashSafeTimer>0)return;
+    lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();triggerShake(5);playSfx("hit",.5);
+    if(lynx.hp<=0){playSfx("die",.8);gameState="gameover";}
+}
+
+function beginEgyptEscape() {
+    const st=getStage(12), b=egyptPhoenix;
+    b.secondPhaseDown=true;b.escapeActive=true;b.escaped=false;b.active=false;
+    b.state="pursuit";b.hp=0;b.alive=true;
+    egyptPursuerAlive=true;
+    lynx.hp=1;lynx.isHit=false;lynx.hitTimer=0;lynx.dy=0;lynx.groundSlamActive=false;
+    powerUps=[];
+    checkpoint.x=Math.max(st.checkpointX,Math.min(st.len-900,lynx.x-40));
+    checkpoint.y=groundAtEgypt(checkpoint.x)-60;checkpoint.active=true;checkpoint.respawnHp=1;
+    checkpoint.dashUnlocked=lynx.dashUnlocked;checkpoint.flash=90;
+    const flag=routeCheckpoints.find(f=>Math.abs(f.x-checkpoint.x)<80);
+    if(flag){flag.x=checkpoint.x;flag.y=checkpoint.y;flag.active=true;flag.flash=90;}
+    else routeCheckpoints.push({x:checkpoint.x,y:checkpoint.y,active:true,flash:90});
+    egyptShots=[];
+    playSfx("boss",.8);triggerShake(7);
+    spawnParticles(b.x+b.w/2,b.y+b.h/2,"#F04436",26);
+}
+
+function updateEgyptPhoenix() {
+    const st=getStage(currentLevel), b=egyptPhoenix;
+    if(currentLevel!==12)return;
+    if(lynx.x>st.bossX-470&&!b.firstPhaseDown)b.active=true;
+    if(!b.firstPhaseDown)b.alive=true;
+    if(b.hitCooldown>0)b.hitCooldown--;
+    if(b.hitByDash&&!lynx.dashActive)b.hitByDash=false;
+    if(b.escapeActive){
+        b.active=false;b.state="pursuit";b.x=Math.max(st.bossX-320,lynx.x-210);b.y=176+Math.sin(frameCount*.065)*12;
+        drawEgyptPhoenix(b,true);
+        ctx.fillStyle="rgba(44,18,25,.82)";ctx.fillRect(10,47,191,24);
+        ctx.fillStyle="#FF6E54";ctx.font="bold 12px Arial";ctx.textAlign="left";
+        ctx.fillText("1 HEART — ESCAPE THE PYRAMID",18,63);
+        return;
+    }
+    if(!b.active&&!b.firstPhaseDown)return;
+    if(b.state==="fall"||b.state==="rise"){
+        b.timer--;
+        if(b.state==="fall"){b.y=Math.min(350-b.h,b.y+3.4);b.x+=.3;}
+        else {b.y=Math.max(170,b.y-1.8);}
+        drawEgyptPhoenix(b,false);
+        if(b.timer<=0&&b.state==="fall"){
+            if(b.phase===1){
+                b.firstPhaseDown=true;b.phase=2;b.hp=b.maxHp;b.state="rise";b.timer=70;b.y=280;
+                b.active=true;triggerShake(8);spawnParticles(b.x+b.w/2,b.y+b.h/2,"#EF4439",34);
+            }else beginEgyptEscape();
+        }else if(b.timer<=0&&b.state==="rise"){
+            b.state="hover";b.timer=45;b.y=b.baseY;
+        }
+        return;
+    }
+    b.timer--;
+    if(b.state==="hover"&&b.timer<=0){b.state="telegraph";b.timer=b.phase===2?38:54;b.attack++;}
+    else if(b.state==="telegraph"&&b.timer<=0){
+        b.state=b.phase===2?"sweep":"dive";b.timer=b.phase===2?32:28;
+        b.targetX=lynx.x; b.dir=lynx.x<b.x?-1:1;
+        const shotCount=b.phase===2?3:2;
+        for(let i=0;i<shotCount;i++){
+            const dir=lynx.x<b.x?-1:1;
+            egyptShots.push({x:b.x+b.w/2,y:b.y+b.h*.62,vx:dir*(2.6+i*.35),vy:-1.3+i*1.2,r:7,life:145,color:i%2?"#3E83B3":"#D95143"});
+        }
+    }else if(b.state==="dive"){
+        b.x+=b.dir*5.2;b.y=Math.min(276,b.y+2.6);b.timer--;
+        if(b.timer<=0){b.state="recover";b.timer=74;b.y=192;}
+    }else if(b.state==="sweep"){
+        b.x+=b.dir*6.3;b.y=174+Math.sin(frameCount*.18)*17;b.timer--;
+        if(b.x<st.bossX+25||b.x>st.lockX-80)b.dir*=-1;
+        if(b.timer<=0){b.state="recover";b.timer=63;b.y=192;}
+    }else if(b.state==="recover"&&b.timer<=0){b.state="hover";b.timer=b.phase===2?50:78;}
+    else if(b.state==="hurt"&&b.timer<=0){b.state="recover";b.timer=35;}
+    b.x=Math.max(st.bossX-360,Math.min(st.lockX-105,b.x));
+    drawEgyptPhoenix(b,false);
+    if(b.active&&!b.firstPhaseDown&&b.state!=="fall"){
+        const bw=220, barY=44;
+        ctx.fillStyle="rgba(0,0,0,.72)";ctx.fillRect(W/2-bw/2,barY,bw,19);
+        ctx.fillStyle=b.phase===2?"#E84A3E":"#3987B2";ctx.fillRect(W/2-bw/2,barY,bw*Math.max(0,b.hp/b.maxHp),19);
+        ctx.strokeStyle="#E8C78E";ctx.lineWidth=2;ctx.strokeRect(W/2-bw/2,barY,bw,19);
+        ctx.fillStyle="#FFF0CF";ctx.font="bold 10px Arial";ctx.textAlign="center";
+        ctx.fillText(b.phase===2?"RED PHOENIX — RESURRECTED":"BLUE AND RED PHOENIX",W/2,barY+13);ctx.textAlign="left";
+    }
+    const vulnerable=b.state==="recover";
+    if(vulnerable&&b.hitCooldown===0){
+        const overlap=lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y;
+        const dashHit=lynx.dashActive&&!b.hitByDash&&overlap;
+        const slamHit=lynx.groundSlamActive&&overlap;
+        const stompHit=!lynx.dashActive&&!lynx.groundSlamActive&&lynx.dy>0&&lynx.x+lynx.width>b.x+10&&lynx.x<b.x+b.w-10&&lynx.y+lynx.height>=b.y&&lynx.y+lynx.height<=b.y+24;
+        if(dashHit||slamHit||stompHit){
+            b.hp--;b.hitCooldown=50;b.hitByDash=dashHit;b.state="hurt";b.timer=32;
+            lynx.dy=-10;spawnParticles(b.x+b.w/2,b.y+58,b.phase===2?"#FF6549":"#6DC5E8",20);playSfx("boss",.7);
+            if(b.hp<=0){
+                b.state="fall";b.timer=62;b.y=Math.min(240,b.y);b.alive=true;
+                if(b.phase===2){b.secondPhaseDown=true;unlockGroundSlam();}
+            }
+        }
+    }
+    const inv=lynx.starTimer>0||lynx.dashActive||lynx.airDashActive||lynx.dashSafeTimer>0;
+    if(b.active&&!inv&&b.state!=="fall"&&b.state!=="rise"&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y)egyptDamagePlayer();
+}
+
+function updateDrawEgypt() {
+    const st=getStage(currentLevel), len=st.len;
+    drawEgyptBackdrop();
+    HSLRouteScenery.draw(ctx,st,cameraX,frameCount);
+    ctx.fillStyle=currentLevel===12?"#614938":currentLevel===11?"#A67F53":"#7E6948";
+    ctx.fillRect(0,350,W,50);
+    ctx.fillStyle=currentLevel===12?"#CDA66F":currentLevel===11?"#D8B477":"#C9A769";
+    ctx.fillRect(0,350,W,5);
+    for(let x=Math.floor(cameraX/58)*58;x<cameraX+W+60;x+=58){
+        const sx=x-cameraX, seed=Math.abs(Math.floor(x/58));
+        ctx.strokeStyle=currentLevel===12?"rgba(36,30,29,.32)":currentLevel===11?"rgba(100,70,42,.34)":"rgba(92,65,43,.32)";
+        ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(sx,356);ctx.lineTo(sx,399);ctx.stroke();
+        ctx.fillStyle=currentLevel===12?"rgba(227,190,129,.48)":"rgba(239,213,157,.42)";
+        ctx.fillRect(sx+5,366+(seed%4)*5,18+(seed%3)*5,2);
+        if(currentLevel===11&&seed%5===0){ctx.fillStyle="#8A6948";ctx.fillRect(sx+27,351,8,8);}
+    }
+    for(const p of egyptPlatforms)drawEgyptPlatform(p);
+    const exitLocked=currentLevel===12&&!egyptPhoenix.escapeActive&&!egyptPhoenix.escaped;
+    drawFlag(len-100,260,exitLocked?"#FF3333":"#FFD700",exitLocked?"LOCK":getStage(Math.min(STAGES.length,currentLevel+1)).code);
+    if(exitLocked)drawLockedGate(st.lockX,"FOLLOW THE PHOENIX");
+    drawCheckpoint();drawProgressBar(lynx.x,len);
+    updateNewAbilityInput();
+    const prevX=lynx.x;
+    if(lynx.airDashActive){lynx.x+=14*lynx.airDashDir;lynx.dy=0;}
+    else{
+        lynx.dy+=lynx.groundSlamActive?1.8:gravity;lynx.y+=lynx.dy;
+        if(!lynx.dashActive){if(keys.ArrowLeft)lynx.x-=lynx.speed;if(keys.ArrowRight)lynx.x+=lynx.speed;}
+    }
+    if(lynx.groundSlamActive)lynx.dy=Math.min(22,Math.max(lynx.dy,18));
+    handleDash();
+    lynx.x=Math.max(0,Math.min(len-lynx.width,lynx.x));
+    if(exitLocked&&lynx.x>st.lockX-lynx.width)lynx.x=st.lockX-lynx.width;
+    let grounded=false;
+    for(const p of egyptPlatforms){
+        if(lynx.x+lynx.width<=p.x||lynx.x>=p.x+p.w)continue;
+        if(lynx.dy>=0&&lynx.y+lynx.height>=p.y&&lynx.y+lynx.height<=p.y+20){
+            lynx.y=p.y-lynx.height;lynx.dy=0;grounded=true;
+        }
+    }
+    if(!grounded&&lynx.y>=350-lynx.height){lynx.y=350-lynx.height;lynx.dy=0;grounded=true;}
+    updateJumpMechanics(grounded);updateAbilityLanding(grounded);tickAbilityTimers();updateCamera(len,prevX);
+    lynx.score+=Math.floor(lynx.speed*.05);
+    if(currentLevel===10&&!lynx.airDashUnlocked&&lynx.x>=360)unlockAirDash();
+    const inv=lynx.starTimer>0||lynx.dashActive||lynx.airDashActive||lynx.dashSafeTimer>0;
+    for(const e of egyptDefenders){
+        if(e.dead)continue;
+        e.y=groundAtEgypt(e.x+e.w/2)-e.h;
+        if(e.attackCooldown>0)e.attackCooldown--;
+        if(e.state==="patrol"){
+            e.timer--;if(e.timer<=0){e.state="telegraph";e.timer=e.kind==="horse"?40:54;e.dir=lynx.x<e.x?-1:1;}
+        }else if(e.state==="telegraph"){
+            e.timer--;if(e.timer<=0){
+                if(e.kind==="horse"){e.state="charge";e.timer=28;}
+                else{
+                    e.state="recover";e.timer=72;
+                    egyptShots.push({x:e.x+e.w/2,y:e.y+7,vx:(lynx.x<e.x?-1:1)*3.2,vy:-1.4,r:8,life:170,color:"#E9B85D"});
+                }
+            }
+        }else if(e.state==="charge"){
+            e.x+=e.dir*6.2;e.timer--;if(e.timer<=0)e.state="recover",e.timer=60;
+        }else if(e.state==="recover"){
+            e.timer--;if(e.timer<=0)e.state="patrol",e.timer=70;
+        }
+        if(e.x<cameraX-90||e.x>cameraX+W+90)continue;
+        drawEgyptRider(e);
+        const overlap=lynx.x<e.x+e.w&&lynx.x+lynx.width>e.x&&lynx.y<e.y+e.h&&lynx.y+lynx.height>e.y;
+        if(lynx.dashActive&&overlap){e.dead=true;spawnParticles(e.x+e.w/2,e.y+10,"#E8C47A",12);}
+        else if(!inv&&overlap)egyptDamagePlayer();
+    }
+    for(const b of egyptPhoenixes){
+        if(b.dead)continue;
+        b.timer--;
+        if(b.state==="fly"){b.y=b.baseY+Math.sin(frameCount*.055+b.x*.02)*10;if(b.timer<=0){b.state="telegraph";b.timer=24;}}
+        else if(b.state==="telegraph"){if(b.timer<=0)b.state="dive",b.timer=22;}
+        else if(b.state==="dive"){b.y=Math.min(305,b.y+5.2);b.x+=lynx.x<b.x?-1.4:1.4;if(b.timer<=0||b.y>=300){b.state="fly";b.timer=92;b.y=b.baseY;}}
+        if(b.x-cameraX>-50&&b.x-cameraX<W+50)drawSmallEgyptPhoenix(b);
+        const overlap=lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y;
+        if(lynx.dashActive&&overlap)b.dead=true;
+        else if(!inv&&overlap)egyptDamagePlayer();
+    }
+    for(let i=egyptShots.length-1;i>=0;i--){
+        const q=egyptShots[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.045;q.life--;
+        const sx=q.x-cameraX;
+        ctx.fillStyle=q.color;ctx.strokeStyle="#3B2926";ctx.lineWidth=2;
+        ctx.beginPath();ctx.arc(sx,q.y,q.r,0,Math.PI*2);ctx.fill();ctx.stroke();
+        ctx.fillStyle="rgba(255,240,187,.72)";ctx.beginPath();ctx.arc(sx-2,q.y-2,2,0,Math.PI*2);ctx.fill();
+        if(!inv&&lynx.x<q.x+q.r&&lynx.x+lynx.width>q.x-q.r&&lynx.y<q.y+q.r&&lynx.y+lynx.height>q.y-q.r){egyptDamagePlayer();egyptShots.splice(i,1);continue;}
+        if(q.life<=0||q.x<cameraX-80||q.x>len+80)egyptShots.splice(i,1);
+    }
+    updateEgyptPhoenix();
+    drawCoins();drawPowerUps();checkCoinCollect();checkPowerUpCollect();checkCheckpointTouch();
+    if(egyptPhoenix.escapeActive&&lynx.hp>1)lynx.hp=1;
+    updateParticles();updateDeathAnims();updateCombo();updateDrawWeather("sand");
+    drawGroundSlamImpact();drawLynx();drawHUD(getStageLabel(currentLevel),st.accent);drawAbilityHUD();drawHpBar();drawMiniMap(len,egyptPlatforms);
+    if(lynx.x>=len-100&&!exitLocked){
+        if(currentLevel===12&&egyptPhoenix.escapeActive){egyptPhoenix.escapeActive=false;egyptPhoenix.escaped=true;egyptPhoenix.alive=true;egyptPursuerAlive=true;}
+        finishCampaignStage();
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  ██  WORLD 6 — NIGHTFALL CITY (6.1–6.4)
 // ═══════════════════════════════════════════════════════════════
 let NIGHTFALL_LEN=23000;
 const MECHA_BOSS_X=STAGES[14].bossX;
@@ -6030,11 +6589,23 @@ function updateDrawNightfall() {
             ctx.fillRect(rx,358+(reflect%4)*7,18+(reflect%3)*9,2);
         }
         ctx.globalAlpha=1;
+    }else if(currentLevel===14){
+        ctx.strokeStyle="rgba(194,205,208,.22)";ctx.lineWidth=1;
+        for(let x=((cameraX*.72)%104)-104;x<W;x+=104){ctx.beginPath();ctx.moveTo(x,354);ctx.lineTo(x+20,400);ctx.stroke();}
+        for(let i=0;i<7;i++){const rx=((i*131-cameraX*.84)%W+W)%W;ctx.fillStyle="rgba(160,190,198,.2)";ctx.fillRect(rx,363+(i%3)*8,32,2);}
+    }else if(currentLevel===15){
+        ctx.fillStyle="rgba(227,166,84,.24)";
+        for(let i=0;i<7;i++){const rx=((i*124-cameraX*.76)%W+W)%W;ctx.fillRect(rx,366,48,3);ctx.fillRect(rx+8,377,33,2);}
+    }else{
+        ctx.fillStyle="rgba(235,160,79,.38)";
+        for(let i=0;i<8;i++){const rx=((i*113-cameraX*.8)%W+W)%W;for(let stripe=0;stripe<4;stripe++)ctx.fillRect(rx+stripe*11,356,6,12);}
     }
     for(let t of nightfallTerrain){
         if(!t.isRoof||t.broken)continue;let sx=t.x-cameraX;if(sx<-30||sx>W+30)continue;
         ctx.fillStyle=currentLevel===14?"#39434B":currentLevel===15?"#343A40":"#30343B";ctx.fillRect(sx,t.y,t.w,12);
         ctx.strokeStyle=t.weak?"#F0B05D":currentLevel===16?"#C96B58":"#B59673";ctx.lineWidth=t.weak?3:2;ctx.beginPath();ctx.moveTo(sx,t.y);ctx.lineTo(sx+t.w,t.y);ctx.stroke();
+        ctx.strokeStyle=currentLevel===14?"rgba(196,207,210,.3)":"rgba(13,20,28,.48)";ctx.lineWidth=1;
+        for(let seam=sx+34;seam<sx+t.w;seam+=62){ctx.beginPath();ctx.moveTo(seam,t.y+2);ctx.lineTo(seam+7,t.y+11);ctx.stroke();}
         if(t.weak){ctx.fillStyle="#FFD366";ctx.font="bold 8px Arial";ctx.fillText("WEAK FLOOR — C",sx+4,t.y-4);}
     }
     drawNightfallCrowds();
@@ -6046,7 +6617,7 @@ function updateDrawNightfall() {
         ctx.fillStyle="rgba(12,18,32,.78)";ctx.fillRect(10,47,116,23);
         ctx.fillStyle="#FF6870";ctx.fillRect(10,47,3,23);
         ctx.fillStyle="#FFE0C1";ctx.font="bold 11px Arial";ctx.textAlign="left";
-        ctx.fillText("5.4  KEEP RUNNING",19,62);
+            ctx.fillText("6.4  KEEP RUNNING",19,62);
     }
 
     updateNewAbilityInput();
@@ -6536,12 +7107,12 @@ function loadStage(stageNum, options) {
         buildCityStage(st.id);
         initClouds('city');
         initWeather('rain', 100);
-    } else if (st.world === 4) {
+    } else if (st.world === 5) {
         lynx.ground = 350;
         lynx.y = 320;
-        buildVolcanoStage(st.id);
+        buildEgyptStage(st.id);
         initClouds('desert');
-        initWeather('ash', 55);
+        initWeather(st.id === 12 ? 'sand' : 'sand', 42);
     } else {
         lynx.ground = 350;
         lynx.y = 320;
@@ -6560,6 +7131,7 @@ function resetAll(){
     lynx.groundSlamUnlocked=false;lynx.groundSlamActive=false;lynx.groundSlamImpactTimer=0;
     levelScores=Object.fromEntries(STAGES.map(s=>[s.id,0]));
     seenCutscenes=[];
+    egyptPursuerAlive=false;
     cutsceneState.active=false;
     abilityFlash=0;
     abilityFlashText="";
@@ -6637,6 +7209,11 @@ function activatePauseItem(key) {
         saveCampaignManually();
     } else if (key==="restart") {
         let st = getStage(currentLevel);
+        if (currentLevel === 12 && egyptPhoenix.escapeActive) {
+            respawnAtCheckpoint();
+            showGameStatus("Restarted at the one-heart escape checkpoint.", false);
+            return;
+        }
         if (currentLevel === 1) resetAll();
         else loadStage(currentLevel);
         startIntro(getStageIntroLabel(currentLevel), st.introBg);
@@ -6670,7 +7247,7 @@ function runWorldTick() {
     if (w === 1) updateDrawDesert();
     else if (w === 2) updateDrawMountain();
     else if (w === 3) updateDrawCity();
-    else if (w === 4) updateDrawVolcano();
+    else if (w === 5) updateDrawEgypt();
     else updateDrawNightfall();
 }
 
@@ -6964,7 +7541,7 @@ function drawGame(timestamp) {
             // ── BOSS & INFO ──
             ctx.fillStyle="rgba(0,0,0,0.5)"; ctx.fillRect(140,282,520,38);
             ctx.fillStyle="#FFDD66"; ctx.font="bold 11px Arial";
-            ctx.fillText("16 Acts (5 Worlds) • Bosses: 1.3, 2.3, 3.3, 4.3 and 5.3 • 5.4 is escape only",W/2,299);
+            ctx.fillText("16 Acts (5 Worlds) • Bosses: 1.3, 2.3, 3.3, 5.3 and 6.3 • 6.4 is escape only",W/2,299);
             ctx.fillStyle="rgba(255,255,255,0.45)"; ctx.font="11px Arial";
             ctx.fillText("ESC / P = pause • R = checkpoint retry • C = continue on menu • Coins unlock DASH",W/2,315);
 
@@ -7033,7 +7610,7 @@ function drawGame(timestamp) {
             ctx.fillStyle="rgba(0,0,0,0.72)";ctx.fillRect(80,80,640,310);
             ctx.textAlign="center";
             ctx.fillStyle="#FFD700";ctx.font="bold 44px Arial";ctx.fillText("🏆  YOU WIN!",W/2,130);
-            ctx.fillStyle="white";ctx.font="18px Arial";ctx.fillText("Desert:"+getWorldScoreSum(1)+" + Mountain:"+getWorldScoreSum(2)+" + Neon:"+getWorldScoreSum(3)+" + Volcano:"+getWorldScoreSum(4)+" + Nightfall:"+getWorldScoreSum(5)+" = "+lynx.score,W/2,160);
+            ctx.fillStyle="white";ctx.font="18px Arial";ctx.fillText("Desert:"+getWorldScoreSum(1)+" + Mountain:"+getWorldScoreSum(2)+" + Neon:"+getWorldScoreSum(3)+" + Egypt:"+getWorldScoreSum(5)+" + Nightfall:"+getWorldScoreSum(6)+" = "+lynx.score,W/2,160);
             ctx.fillStyle="#FFD700";ctx.font="14px Arial";ctx.fillText("All 16 Acts Cleared! Nightfall escaped. Score saved • SPACE to play again",W/2,185);
             let secAgo = Math.floor((Date.now()-_lbLastFetch)/1000);
             ctx.fillStyle=_lbFetching?"#00FFAA":"rgba(255,255,255,0.45)";
@@ -7074,13 +7651,16 @@ function respawnAtCheckpoint(){
         lynx.y = groundAt(checkpoint.x + lynx.width / 2) - lynx.height;
     } else if (st.world === 3) {
         lynx.y = cityGroundAt(checkpoint.x + lynx.width / 2, currentLevel) - lynx.height;
+    } else if (st.world === 5) {
+        lynx.y = groundAtEgypt(checkpoint.x + lynx.width / 2) - lynx.height;
     } else {
         lynx.y = 350 - lynx.height;
     }
     lynx.dy = 0; lynx.vx = 0; lynx.facing = 1;
     lynx.grounded = true; lynx.coyoteTimer = COYOTE_FRAMES; lynx.jumpBufferTimer = 0;
     lynx.isHit = false; lynx.hitTimer = 0; lynx.isClimbing = false; lynx.climbTree = null;
-    lynx.hp = Math.max(2, checkpoint.respawnHp);
+    const retryingEgyptEscape = currentLevel === 12 && egyptPhoenix.escapeActive;
+    lynx.hp = retryingEgyptEscape ? 1 : Math.max(2, checkpoint.respawnHp);
     if (checkpoint.dashUnlocked) lynx.dashUnlocked = true;
     lynx.dashActive = false; lynx.dashTimer = 0; lynx.dashCooldown = 0; lynx.dashSafeTimer = 0;
     lynx.airDashActive = false; lynx.airDashTimer = 0; lynx.airDashAvailable = true;
@@ -7116,7 +7696,7 @@ function respawnAtCheckpoint(){
         cityBoss.laserTimer = 0; cityBoss.laser = null; cityBoss.spawnTimer = 0;
         cityBoss.miniDrones = []; cityBoss.isHit = false; cityBoss.hitFlash = 0; cityBoss.hitTimer = 0;
     } else if (currentLevel >= 10 && currentLevel <= 12) {
-        resetVolcanoStage(currentLevel, true);
+        resetEgyptStage(currentLevel, true);
     } else if (currentLevel >= 13 && currentLevel <= 16) {
         resetNightfallStage(currentLevel, true);
         if (currentLevel === 16) {
@@ -7135,9 +7715,13 @@ function continueFromSave(){
     difficulty = sg.difficulty || "normal";
     resetAll();
     levelScores = Object.assign(Object.fromEntries(STAGES.map(s=>[s.id,0])), sg.levelScores || {});
-    seenCutscenes = Array.isArray(sg.seenCutscenes) ? sg.seenCutscenes.slice() : [];
+    seenCutscenes = Array.isArray(sg.seenCutscenes)
+        ? sg.seenCutscenes.map(id => id === "3-4" ? "3-5" : id)
+        : [];
     let targetStage = Math.max(1, Math.min(STAGES.length, sg.nextLevel || sg.currentLevel || 1));
     loadStage(targetStage);
+    egyptPursuerAlive = Boolean(sg.egyptPursuerAlive);
+    if (targetStage === 12 && sg.egyptState) restoreEgyptState(sg.egyptState);
     lynx.score = sg.score || 0;
     lynx.hp = Math.max(1, sg.hp || D().playerHp);
     lynx.coins = sg.coins || 0;
@@ -7159,8 +7743,10 @@ function continueFromSave(){
         lynx.groundSlamUnlocked = Boolean(sg.groundSlamUnlocked);
     }
     const pending = sg.pendingTransition;
+    let worldIndex = WORLD_ROUTE_NODES.findIndex(node => node.world === st.world);
+    let expectedFromWorld = worldIndex > 0 ? WORLD_ROUTE_NODES[worldIndex - 1].world : 0;
     if (pending && pending.nextStageId === targetStage &&
-        pending.toWorld === st.world && pending.fromWorld === st.world-1) {
+        pending.toWorld === st.world && pending.fromWorld === expectedFromWorld) {
         startWorldCutscene(pending.fromWorld, pending.toWorld, targetStage);
     } else {
         startIntro(getStageIntroLabel(targetStage), st.introBg);
@@ -7435,14 +8021,13 @@ window.__HSL__ = {
                 climbables:mtnObjs.filter(o=>o.type==='tree'||o.type==='giantTree').map(o=>({type:o.type,x:o.x,y:o.y,w:o.w,h:o.h,climbTopY:o.climbTopY})),
                 nestStart:EYRIE_FLOOR_X
             },
-            volcano: {
-                lavaY:volcanoLavaY,
-                platforms:volcanoPlatforms.map(p=>Object.assign({},p)),
-                golems:lavaGolems.map(g=>Object.assign({},g)),
-                firebirds:firebirds.map(b=>Object.assign({},b)),
-                fireballs:fireballs.map(f=>Object.assign({},f)),
-                waves:volcanoWaves.length,
-                boss:Object.assign({},calderaBoss)
+            egypt: {
+                platforms:egyptPlatforms.map(p=>Object.assign({},p)),
+                defenders:egyptDefenders.map(e=>Object.assign({},e)),
+                smallPhoenixes:egyptPhoenixes.map(b=>Object.assign({},b)),
+                shots:egyptShots.length,
+                phoenix:Object.assign({},egyptPhoenix),
+                pursuerAlive:egyptPursuerAlive
             },
             nightfall: {
                 crowds:nightfallCrowds.length,
@@ -7479,8 +8064,8 @@ window.__HSL__ = {
             desertObjs: desertObjs.length,
             mtnObjs: mtnObjs.length,
             cityObjs: cityObjs.length,
-            volcanoGolems: lavaGolems.length,
-            volcanoFirebirds: firebirds.length,
+            egyptDefenders: egyptDefenders.filter(e=>!e.dead).length,
+            egyptPhoenixes: egyptPhoenixes.filter(e=>!e.dead).length,
             nightfallDrones: nightfallDrones.length,
             nightfallGroundEnemies: nightfallGroundEnemies.filter(e=>!e.dead).length,
             nightfallCrowds: nightfallCrowds.length
@@ -7527,7 +8112,8 @@ window.__HSL__ = {
     triggerTouchGroundSlam() { document.getElementById('tc-slam').dispatchEvent(new Event('touchstart', {bubbles:true,cancelable:true})); },
     setHealth(n) { lynx.hp = n; },
     setJumpGrace(coyote,buffer) { lynx.coyoteTimer=coyote;lynx.jumpBufferTimer=buffer; },
-    setCalderaState(state,timer) { calderaBoss.active=true;calderaBoss.state=state;if(typeof timer==="number")calderaBoss.timer=timer; },
+    setEgyptPhoenixState(state,timer) { egyptPhoenix.active=true;egyptPhoenix.state=state;if(typeof timer==="number")egyptPhoenix.timer=timer; },
+    setEgyptPhoenixHp(n) { egyptPhoenix.hp=Math.max(0,Math.min(egyptPhoenix.maxHp,Number(n)||0)); },
     setMechaState(state,timer) { mechBoss.active=true;mechBoss.state=state;if(typeof timer==="number")mechBoss.timer=timer; },
     setDifficulty(value) { if(["easy","normal","hard"].includes(value))difficulty=value; },
     saveGame() { return saveGame(); },
