@@ -4688,6 +4688,7 @@ const CITY_BOSS_X = STAGES[8].bossX; // Cyber Guardian arena (Stage 3.3)
 const CITY_LOCK_X = STAGES[8].lockX;
 const CITY_TOWER_ENTRY_X = 15400;
 const CITY_ROOF_Y = 190;
+const CITY_LASER_WINDUP = 20, CITY_LASER_LIFE = 40, CITY_LASER_REACH = 240;
 let cityTerrain = [];
 let cityObjs = [];
 
@@ -4803,7 +4804,7 @@ function buildCityStage(stageId) {
     cityBoss.hp = d.bossHp + 2; cityBoss.maxHp = d.bossHp + 2;
     cityBoss.x = CITY_BOSS_X + 150; cityBoss.y = stageId===9?CITY_ROOF_Y-cityBoss.h:320-cityBoss.h; cityBoss.dir = 1; cityBoss.phase = 1;
     cityBoss.patrolMin = CITY_BOSS_X + 40; cityBoss.patrolMax = CITY_BOSS_X + 680;
-    cityBoss.laserTimer = 0; cityBoss.laser = null; cityBoss.spawnTimer = 0;
+    cityBoss.laserTimer = 0; cityBoss.laser = null; cityBoss.aim = null; cityBoss.hitByDash = false; cityBoss.spawnTimer = 0;
     cityBoss.miniDrones = []; cityBoss.isHit = false; cityBoss.hitFlash = 0; cityBoss.hitTimer = 0;
 
     resetCheckpoint(CITY_LEN, x=>cityGroundAt(x,stageId), st.checkpointX);
@@ -4818,7 +4819,7 @@ let cityBoss={
     active:false,defeated:false,x:CITY_BOSS_X+150,y:280,w:68,h:90,
     hp:10,maxHp:10,phase:1,dir:1,speed:2.2,
     patrolMin:CITY_BOSS_X+40,patrolMax:CITY_BOSS_X+680,
-    laserTimer:0,laserInterval:100,laser:null,
+    laserTimer:0,laserInterval:100,laser:null,aim:null,hitByDash:false,
     spawnTimer:0,spawnInterval:220,
     miniDrones:[],
     isHit:false,hitFlash:0,hitTimer:0
@@ -4842,8 +4843,8 @@ function updateCityBoss(nAlpha) {
     if (!cityBoss.active||cityBoss.defeated) return;
     if (cityBoss.hp<=Math.floor(cityBoss.maxHp/2)) cityBoss.phase=2;
 
-    // Move
-    let spd=cityBoss.speed*(cityBoss.phase===2?1.5:1);
+    // Plant during the warning so the aim line matches the actual shot.
+    let spd=cityBoss.aim?0:cityBoss.speed*(cityBoss.phase===2?1.5:1);
     cityBoss.x+=spd*cityBoss.dir; cityBoss.y=currentLevel===9?CITY_ROOF_Y-cityBoss.h:320-cityBoss.h;
     if (cityBoss.x>cityBoss.patrolMax) cityBoss.dir=-1;
     if (cityBoss.x<cityBoss.patrolMin) cityBoss.dir=1;
@@ -4851,19 +4852,25 @@ function updateCityBoss(nAlpha) {
     if (cityBoss.hitFlash>0) cityBoss.hitFlash--;
     if(!lynx.dashActive)cityBoss.hitByDash=false;
 
-    // Laser sweep
-    cityBoss.laserTimer++;
-    let li=cityBoss.phase===2?Math.floor(cityBoss.laserInterval*0.55):cityBoss.laserInterval;
-    if (cityBoss.laserTimer>=li) {
-        cityBoss.laserTimer=0;
-        cityBoss.laser={x:cityBoss.x+cityBoss.w/2, y:cityBoss.y+cityBoss.h*0.4, life:40, dir:cityBoss.dir};
-        triggerShake(4);
+    // The charge is extra warning time, not part of the dash opening.
+    // Start aiming after 80% of the base cycle in phase two, instead of 55%.
+    const li=cityBoss.phase===2?Math.floor(cityBoss.laserInterval*0.8):cityBoss.laserInterval;
+    if (cityBoss.aim) {
+        const aim=cityBoss.aim;
+        if (--aim.ticks===0) {
+            cityBoss.laserTimer=0;
+            cityBoss.laser={x:aim.x,y:aim.y,dir:aim.dir,life:CITY_LASER_LIFE};
+            cityBoss.aim=null;
+            triggerShake(4);
+        }
+    } else if (++cityBoss.laserTimer>=li && !cityBoss.laser) {
+        cityBoss.aim={x:cityBoss.x+cityBoss.w/2,y:cityBoss.y+cityBoss.h*.4,dir:cityBoss.dir,ticks:CITY_LASER_WINDUP};
     }
 
     // Update laser
     if (cityBoss.laser) {
         cityBoss.laser.life--;
-        let laserReach=240;
+        let laserReach=CITY_LASER_REACH;
         let lx1=cityBoss.laser.x, lx2=lx1+cityBoss.laser.dir*laserReach;
         // Laser hits lynx
         let invincible=lynx.starTimer>0||lynx.dashActive;
@@ -4923,7 +4930,14 @@ function updateCityBoss(nAlpha) {
         lynx.y+lynx.height>=b.y&&lynx.y+lynx.height<=b.y+18;
     if(lynx.starTimer>0&&overlap&&damageCityBoss("star"))return;
     if(stomp&&damageCityBoss("stomp"))return;
-    if(lynx.dashActive&&overlap&&damageCityBoss("dash"))return;
+    if(lynx.dashActive&&overlap) {
+        if(damageCityBoss("dash"))return;
+        if((b.aim||b.laser)&&!b.hitByDash) {
+            b.hitByDash=true; // One block cue per dash; a blocked rush can't turn into a hit.
+            spawnParticles(lynx.x<b.x+b.w/2?b.x+6:b.x+b.w-6,lynx.y+lynx.height/2,"#FFD36A",9);
+            playSfx('hit',0.22);
+        }
+    }
     if(!lynx.isHit&&!(lynx.starTimer>0||lynx.dashActive||lynx.dashSafeTimer>0||lynx.airDashActive)&&overlap){
         lynx.hp--;lynx.isHit=true;triggerShake(10);playSfx('hit',0.6);
         combo.count=0;combo.multiplier=1;combo.timer=0;
@@ -4935,7 +4949,7 @@ function updateCityBoss(nAlpha) {
 function damageCityBoss(method) {
     const b=cityBoss;
     if(!b.active||b.defeated||CampaignStory.active())return false;
-    if(method!=="star"&&(b.isHit||(method==="dash"&&(b.laser||b.hitByDash))))return false;
+    if(method!=="star"&&(b.isHit||(method==="dash"&&(b.aim||b.laser||b.hitByDash))))return false;
     b.hp=method==="star"?0:Math.max(0,b.hp-1);
     b.isHit=true;b.hitFlash=20;b.hitTimer=30;
     if(method==="stomp")lynx.dy=-10;
@@ -4944,7 +4958,7 @@ function damageCityBoss(method) {
     spawnParticles(b.x+b.w/2,b.y,"#00FFFF",16);
     registerComboHit(b.x+b.w/2,b.y);
     if(b.hp===0){
-        b.defeated=true;b.active=false;b.laser=null;b.miniDrones=[];
+        b.defeated=true;b.active=false;b.laser=null;b.aim=null;b.miniDrones=[];
         lynx.score+=800*combo.multiplier;
         spawnDeath('bot_fizzle',b.x+b.w/2,b.y+b.h/2);
         spawnParticles(b.x+b.w/2,b.y+b.h/2,"#FF00FF",40);
@@ -4956,19 +4970,27 @@ function damageCityBoss(method) {
 }
 
 function drawCityBossHP() {
-    if (!cityBoss.active) return;
-    let bw=200,bh=18,bx=W/2-bw/2,by=50;
-    ctx.fillStyle="rgba(0,0,0,0.6)";ctx.fillRect(bx-4,by-4,bw+8,bh+8);
-    ctx.fillStyle="#333";ctx.fillRect(bx,by,bw,bh);
-    ctx.fillStyle=cityBoss.phase===2?"#FF0088":"#00AAFF";
-    ctx.fillRect(bx,by,bw*(cityBoss.hp/cityBoss.maxHp),bh);
-    ctx.strokeStyle="#FF00FF";ctx.lineWidth=2;ctx.shadowColor="#FF00FF";ctx.shadowBlur=8;ctx.strokeRect(bx,by,bw,bh);ctx.shadowBlur=0;
-    ctx.fillStyle="white";ctx.font="bold 12px Arial";ctx.textAlign="center";
-    ctx.fillText("⚡ CYBER GUARDIAN  "+cityBoss.hp+"/"+cityBoss.maxHp,W/2,by+13);
-    ctx.shadowBlur=0;
-    ctx.fillStyle=cityBoss.laser?"#FFA9DD":"#AAFFF2";ctx.font="bold 11px Arial";
-    ctx.fillText(cityBoss.laser?"LASER ACTIVE · WAIT OR STOMP":"CORE OPEN · SPIN DASH [Z] OR STOMP",W/2,by+35);
-    ctx.textAlign="left";
+    const b=cityBoss;
+    if (!b.active) return;
+    const narrow=canvas.clientWidth<560;
+    const scale=narrow?Math.min(2.55,W/Math.max(310,canvas.clientWidth)):1;
+    const title="TOWER GUARDIAN  "+b.hp+"/"+b.maxHp;
+    const label=b.laser?"LASER ACTIVE":b.aim?"LASER CHARGING":b.isHit?"CORE RESETTING":"CORE OPEN";
+    const tip=b.laser||b.aim?"Stay low · Dash blocked":b.isHit?"Wait for the glow":narrow?"Spin dash or stomp":"Spin dash [Z] or stomp";
+    const accent=b.laser?"#FF98D0":b.aim?"#FFD36A":b.isHit?"#CED5EA":"#AAFFF2";
+    const width=249*scale, height=70*scale, x=(W-width)/2,y=narrow?220:45;
+    ctx.save();
+    ctx.translate(x,y);ctx.scale(scale,scale);
+    ctx.fillStyle="#0D1423";ctx.strokeStyle="#77839A";ctx.lineWidth=1;
+    ctx.beginPath();ctx.roundRect(0,0,249,70,8);ctx.fill();ctx.stroke();
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillStyle="#F5F8FF";ctx.font="bold 12px Arial";ctx.fillText(title,124.5,12);
+    ctx.fillStyle="#344052";ctx.fillRect(17,22,215,5);
+    ctx.fillStyle=b.phase===2?"#FF539F":"#50DAEC";
+    ctx.fillRect(17,22,215*(b.hp/b.maxHp),5);
+    ctx.fillStyle=accent;ctx.font="bold 15px Arial";ctx.fillText(label,124.5,41);
+    ctx.fillStyle="#F5F8FF";ctx.font="bold 14px Arial";ctx.fillText(tip,124.5,58);
+    ctx.restore();
 }
 
 function drawCyberGuardian(nAlpha) {
@@ -4978,7 +5000,20 @@ function drawCyberGuardian(nAlpha) {
     let flash=cityBoss.hitFlash>0&&frameCount%4<2;
     let pulse=0.6+Math.sin(frameCount*0.15)*0.4, phase2=cityBoss.phase===2;
     ctx.save();
-    let wind=cityBoss.state==="windup"||cityBoss.state==="charge";
+    const aim=cityBoss.aim;
+    const wind=!!aim;
+    const open=cityBoss.active&&!aim&&!cityBoss.laser&&!cityBoss.isHit;
+    if(aim){
+        const x=aim.x-cameraX, end=x+aim.dir*CITY_LASER_REACH;
+        const progress=1-aim.ticks/CITY_LASER_WINDUP;
+        ctx.save();
+        ctx.setLineDash([9,6]);ctx.lineWidth=2+progress*2;ctx.strokeStyle="#FFD36A";
+        ctx.globalAlpha=.52+progress*.48;
+        ctx.beginPath();ctx.moveTo(x,aim.y);ctx.lineTo(end,aim.y);ctx.stroke();
+        ctx.setLineDash([]);ctx.fillStyle="#FFD36A";
+        ctx.beginPath();ctx.arc(end,aim.y,4+progress*3,0,Math.PI*2);ctx.fill();
+        ctx.restore();
+    }
     ctx.fillStyle=flash?"#FFFFFF":phase2?"#250F32":"#102337";ctx.fillRect(sx+7,sy+31,56,56);
     ctx.fillStyle=flash?"#FFFFFF":phase2?"#622347":"#285066";ctx.fillRect(sx+12,sy+37,46,43);
     ctx.fillStyle=flash?"#FFFFFF":"#0B101D";ctx.fillRect(sx+11,sy+4,48,29);
@@ -4989,9 +5024,13 @@ function drawCyberGuardian(nAlpha) {
     ctx.fillStyle=phase2?"#FF4778":"#44DCE0";ctx.fillRect(sx-10,sy+42,6,6);ctx.fillRect(sx+70,sy+42,6,6);
     // Phase two opens the crown plates and exposes a hotter core.
     if(phase2){ctx.fillStyle="#FF7A37";ctx.fillRect(sx+19,sy-3,8,8);ctx.fillRect(sx+43,sy-3,8,8);}
-    ctx.fillStyle=phase2?"#FF397D":"#74F1E9";ctx.fillRect(sx+24,sy+49,22,18);
+    ctx.fillStyle=open?(phase2?"#FFD36A":"#8EFFF5"):"#384253";
+    if(open){ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=9+5*pulse;}
+    ctx.fillRect(sx+24,sy+49,22,18);
+    ctx.shadowBlur=0;
     ctx.fillStyle="#16212E";ctx.fillRect(sx+28,sy+53,14,10);
-    ctx.fillStyle=phase2?"#FFD36A":"#D9FFFF";ctx.fillRect(sx+32,sy+55,6,5);
+    if(open){ctx.fillStyle="#F9FFFF";ctx.fillRect(sx+32,sy+54,6,8);}
+    else {ctx.fillStyle="#7A8293";ctx.fillRect(sx+28,sy+57,14,2);}
     let leg=Math.sin(frameCount*0.12)*3;
     ctx.fillStyle=phase2?"#321B34":"#112638";
     ctx.fillRect(sx+10,sy+84+leg,18,17);ctx.fillRect(sx+43,sy+84-leg,18,17);
@@ -4999,8 +5038,8 @@ function drawCyberGuardian(nAlpha) {
     if(wind){ctx.fillStyle="#FFD36A";ctx.fillRect(sx+31,sy-7,5,3);}
     // Laser beam
     if (cityBoss.laser) {
-        let la=cityBoss.laser.life/40;
-        let lx1=cityBoss.laser.x-cameraX, lx2=lx1+cityBoss.laser.dir*240;
+        let la=0.45+0.55*cityBoss.laser.life/CITY_LASER_LIFE;
+        let lx1=cityBoss.laser.x-cameraX, lx2=lx1+cityBoss.laser.dir*CITY_LASER_REACH;
         ctx.strokeStyle=`rgba(255,0,200,${la})`;ctx.lineWidth=5;ctx.shadowColor="#FF00FF";ctx.shadowBlur=20;
         ctx.beginPath();ctx.moveTo(lx1,cityBoss.laser.y);ctx.lineTo(lx2,cityBoss.laser.y);ctx.stroke();
         ctx.lineWidth=2;ctx.strokeStyle=`rgba(255,200,255,${la})`;
@@ -5262,11 +5301,12 @@ function updateDrawCity(){
             ctx.fillText("⚡ CYBER GUARDIAN AHEAD ⚡",wx,310);
             ctx.shadowBlur=0;
         }
-        activateCityBoss(); updateCityBoss(nAlpha); drawCityBossHP(); drawCyberGuardian(nAlpha);
+        activateCityBoss(); updateCityBoss(nAlpha); drawCyberGuardian(nAlpha);
     }
     if(lynx.starTimer>0){ctx.fillStyle=`hsla(${frameCount*15%360},100%,55%,0.35)`;ctx.fillRect(lynx.x-cameraX-4,lynx.y-4,lynx.width+8,lynx.height+8);}
     drawLynx(); drawHUD(getStageLabel(currentLevel), st.accent); drawAbilityHUD(); drawHpBar();
     drawMiniMap(CITY_LEN, cityObjs);
+    if(currentLevel===9)drawCityBossHP();
     ctx.restore();
     if(lynx.x>=CITY_LEN-100 && !exitLocked)finishCampaignStage();
 }
@@ -7887,7 +7927,7 @@ function respawnAtCheckpoint(){
         cityBoss.active = false; cityBoss.defeated = false;
         cityBoss.hp = d.bossHp + 2; cityBoss.maxHp = d.bossHp + 2;
         cityBoss.x = CITY_BOSS_X + 150; cityBoss.dir = 1; cityBoss.phase = 1;
-        cityBoss.laserTimer = 0; cityBoss.laser = null; cityBoss.spawnTimer = 0;
+        cityBoss.laserTimer = 0; cityBoss.laser = null; cityBoss.aim = null; cityBoss.hitByDash = false; cityBoss.spawnTimer = 0;
         cityBoss.miniDrones = []; cityBoss.isHit = false; cityBoss.hitFlash = 0; cityBoss.hitTimer = 0;
     } else if (st.world===4) {
         resetGreeceEncounter(checkpoint.x);
