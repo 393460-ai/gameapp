@@ -60,7 +60,7 @@ function loadCampaignRoster(id, resetAt=null){
 }
 function campaignStep(chase=false) {
  const q=Number(keys.ArrowRight)-Number(keys.ArrowLeft);
- const target=(chase?Math.max(0,q):q)*lynx.speed*(campaignLaneRide?1.43:1.16);
+ const target=(chase?Math.max(0,q):q)*lynx.speed*speedRouteMultiplier();
  if(lynx.dashActive){campaignRunVx=(lynx.facing||1)*lynx.speed*.83;return;}
  const turn=target*campaignRunVx<0;
  const amount=lynx.grounded?(target===0?1.64:turn?2.08:1.30):(target===0?.40:.78);

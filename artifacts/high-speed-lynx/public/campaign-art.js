@@ -367,8 +367,8 @@ function strataB(wx,y,w,height,kind=currentLevel) {
  ctx.restore();
 }
 const ridgeRunway=[
-  {x:410,y:172,w:134},{x:568,y:146,w:146},{x:755,y:158,w:145},
-  {x:1435,y:151,w:141},{x:1615,y:124,w:155},{x:1810,y:115,w:174}
+  {x:410,y:172,w:149},{x:582,y:146,w:158},{x:775,y:158,w:171},
+  {x:1435,y:151,w:158},{x:1624,y:124,w:167},{x:1835,y:115,w:181}
 ];
 function sliceRunwayArt(){
  for(const p of ridgeRunway){
@@ -382,7 +382,7 @@ function sliceRunwayArt(){
 }
 function sliceMountainSigns(){
  if(currentLevel!==5)return;
- for(const [wx,label,mark] of [[265,'UPPER TRAIL','↑'],[4960,'SLIDE ZONE','→'],[5425,'KEEP RIGHT','→']]){
+ for(const [wx,label,mark] of [[4960,'SLIDE ZONE','→'],[5425,'KEEP RIGHT','→']]){
   const x=wx-cameraX,y=groundAt(wx,false)-11;
   if(x< -95||x>W+20)continue;
   artLine('#284258',4,[[x,y+10],[x,y-25]]);
@@ -509,28 +509,118 @@ const HSL_FAST_LANES={
  15:[6520],16:[4320,11750]
 };
 let campaignLanePlatforms=[], campaignLaneRide=false, campaignLastFootstep=-100;
+let campaignLaneCarry=0, campaignLaneGroup=null, campaignLaneShown=new Set(), campaignLaneCue=0;
+
+function resetSpeedRouteRun(){
+ campaignLaneRide=false;campaignLaneGroup=null;campaignLaneCarry=0;campaignLaneCue=0;
+ campaignLastFootstep=-100;
+}
+
+// Snap candidate platform chains to solid takeoff and rejoin points. A missed
+// jump should put you back on the regular path, not require a route restart.
+function speedRouteFloor(x,id){
+ const oasis=id===2&&oasisPoolAt(x);
+ let floor=oasis?Infinity:campaignTerrain(x,id);
+ const ordinary=id<=3?desertPlatforms:id<=6?(id===6?mtnPlatforms:[]):id<=9?cityTerrain.filter(t=>t.isRoof):[];
+ for(const t of ordinary){
+  if(x<t.x||x>t.x+t.w||t.crumble||!Number.isFinite(t.y))continue;
+  floor=Math.min(floor,t.y);
+ }
+ return floor;
+}
+function planSpeedRoute(id,anchor,count){
+ const stage=getStage(id);
+ for(const shift of [0,-65,65,-130,130,-190,190,-255,255,-320,320,-380,380,-570,570,-760,760]){
+  const start=anchor+shift,step=226;
+  if(start<460||start+(count-1)*step+320>(stage.bossX?stage.checkpointX-650:stage.len-530))continue;
+  const entryFloors=(id===14?[-119,-101,-83]:[-98,-54]).map(dx=>speedRouteFloor(start+dx,id));
+  const launch=id===14?Math.max(...entryFloors):entryFloors[0];
+  if(!Number.isFinite(launch)||launch>H||(id===14&&launch-Math.min(...entryFloors)>34))continue;
+  const route=[];
+  for(let i=0;i<count;i++){
+   const x=start+i*step,w=i===0?209:i===count-1?198:193;
+   const floors=Array.from({length:8},(_,j)=>speedRouteFloor(x+3+j*(w-6)/7,id)).filter(y=>Number.isFinite(y)&&y<=H);
+   if(!floors.length)break;
+   const floor=Math.min(...floors), last=route.at(-1);
+   let y=Math.max(115,Math.min(floor-30-i*9,launch-33-i*11));
+   if(last)y=Math.min(last.y+23,Math.max(last.y-38,y));
+   if(y>floor-16||(!last&&launch-y>82))break;
+   route.push({x,y,w,first:i===0,last:i===count-1,i});
+  }
+  if(route.length!==count)continue;
+  const finish=route.at(-1), rejoin=speedRouteFloor(finish.x+finish.w+39,id);
+  if(!Number.isFinite(rejoin)||rejoin>H)continue;
+  return route;
+ }
+ return [];
+}
+
 function buildFastLanes(id){
- campaignLanePlatforms=[];campaignLaneRide=false;campaignLastFootstep=-100;
- for(const start of HSL_FAST_LANES[id]||[]){
-  const n=(id===6||id===9||id===16)?3:4;
-  for(let i=0;i<n;i++){
-   const x=start+i*226,w=i===0?190:i===n-1?194:177;
-   const floors=[x+12,x+w/2,x+w-10].map(px=>campaignTerrain(px,id));
-   if(!floors.every(y=>Number.isFinite(y)&&y>159&&y<=H))continue;
-   const y=Math.max(125,Math.min(...floors)-39-i*15);
-   campaignLanePlatforms.push({x,y,w,first:i===0,last:i===n-1,i});
-   for(let k=0;k<4;k++)coins.push({x:x+25+k*43,y:y-21-(k%2)*2,type:k===3&&i===n-1?"chip":"gold",collected:false,bobOffset:k*1.2});
+ campaignLanePlatforms=[];campaignLaneShown.clear();resetSpeedRouteRun();
+ if(id===5){
+  // Use the real Snowline shelves rather than placing another path over them.
+  for(const [i,p] of ridgeRunway.entries())campaignLanePlatforms.push({...p,native:true,group:i<3?0:1,first:i%3===0,last:i%3===2});
+ }else{
+  for(const [group,anchor] of (HSL_FAST_LANES[id]||[]).entries()){
+   const count=(id===6||id===9||id===16)?3:4;
+   const route=planSpeedRoute(id,anchor,count);
+   for(const p of route){
+    campaignLanePlatforms.push({...p,group});
+    for(let k=0;k<4;k++)coins.push({x:p.x+25+k*43,y:p.y-21-(k%2)*2,type:k===3&&p.last?"chip":"gold",collected:false,bobOffset:k*1.2});
+   }
   }
  }
 }
+
 function landFastLane(grounded){
  const foot=lynx.y+lynx.height, middle=lynx.x+lynx.width*.5;
- const lane=campaignLanePlatforms.find(p=>middle>p.x&&middle<p.x+p.w&&foot>=p.y&&foot<=p.y+(lynx.dy>0?lynx.dy+.7:1));
- campaignLaneRide=Boolean(lane)&&lynx.dy>=0&&!lynx.airDashActive;
- if(!campaignLaneRide)return grounded;
- lynx.y=lane.y-lynx.height;lynx.dy=0;
+ const lane=campaignLanePlatforms.find(p=>middle>=p.x&&middle<p.x+p.w&&foot>=p.y&&foot<=p.y+(lynx.dy>0?lynx.dy+.7:1));
+ campaignLaneRide=Boolean(lane)&&lynx.dy>=0&&!lynx.airDashActive&&!lynx.isClimbing&&gameState==="playing";
+ if(!campaignLaneRide){
+  if(grounded||lynx.isClimbing)campaignLaneCarry=0;
+  return grounded;
+ }
+ lynx.y=lane.y-lynx.height;lynx.dy=0;campaignLaneGroup=lane.group;campaignLaneCarry=36;
+ if(!campaignLaneShown.has(lane.group)){
+  campaignLaneShown.add(lane.group);campaignLaneCue=64;
+  playSfx("lanePickup",.33);
+ }
  return true;
 }
+
+function speedRouteMultiplier(){
+ if(campaignLaneRide)return 1.43;
+ if(campaignLaneCarry<=0)return 1.16;
+ const group=campaignLanePlatforms.filter(p=>p.group===campaignLaneGroup);
+ const last=group.at(-1);
+ if(!last||lynx.x+lynx.width<group[0].x-30||lynx.x>last.x+last.w+35||lynx.y+lynx.height>Math.max(...group.map(p=>p.y))+20){
+  campaignLaneCarry=0;return 1.16;
+ }
+ return 1.43;
+}
+
+function drawSpeedRouteCue(){
+ if(campaignLaneCarry>0&&!campaignLaneRide)campaignLaneCarry--;
+ if(campaignLaneCue<=0)return;
+ campaignLaneCue--;
+ ctx.save();
+ ctx.globalAlpha=Math.min(1,campaignLaneCue/15);ctx.font="bold 11px system-ui";ctx.textAlign="left";
+ ctx.fillStyle="#1a2538e8";ctx.fillRect(W-141,42,131,22);
+ ctx.fillStyle="#ffe4a0";ctx.fillRect(W-141,42,3,22);ctx.fillText("»  SPEED ROUTE",W-130,57);
+ ctx.restore();
+}
+
+function drawSpeedRouteSign(x,y){
+ const sx=x-cameraX;
+ if(sx>W+20||sx+128<-20)return;
+ ctx.save();ctx.textAlign="left";
+ artLine("#252b3a",4,[[sx+15,y],[sx+15,y-35]]);
+ artPoly("#24283e",[[sx,y-42],[sx+111,y-42],[sx+122,y-32],[sx+111,y-22],[sx,y-22]]);
+ artLine("#f6cc7d",2,[[sx+2,y-40],[sx+109,y-40],[sx+118,y-32]]);
+ ctx.fillStyle="#ffe5ac";ctx.font="bold 11px system-ui";ctx.fillText("↑  SPEED ROUTE",sx+9,y-28);
+ ctx.restore();
+}
+
 function polishFootsteps(){
  if(!lynx.grounded||Math.abs(campaignRunVx)<2||lynx.dashActive||frameCount-campaignLastFootstep<Math.max(10,Math.round(26-Math.abs(campaignRunVx)*2)))return;
  campaignLastFootstep=frameCount;
@@ -542,7 +632,17 @@ function drawFastLanes(){
  const world=getStage(currentLevel).world,palette=ACT_PALETTES[currentLevel];
  for(const p of campaignLanePlatforms){
   const x=p.x-cameraX,y=p.y,w=p.w;
+  if(p.first&&x>-125&&x<W+120){
+   const signX=p.x-106,signFloor=speedRouteFloor(signX,currentLevel);
+   if(Number.isFinite(signFloor)&&signFloor<=H)drawSpeedRouteSign(signX,signFloor);
+   else if(x+w>=-20&&x<=W+20)drawSpeedRouteSign(p.x+10,p.y);
+  }
   if(x+w<-20||x>W+20)continue;
+  if(p.native){
+   artLine("#ffe6a7",1.6,[[x+5,y-1],[x+w-5,y-1]]);
+   for(let i=16;i<w-12;i+=32)artLine("#f5c67a",1.4,[[x+i,y+7],[x+i+5,y+3],[x+i+10,y+7]]);
+   continue;
+  }
   const ground=Math.min(350,campaignTerrain(p.x+p.w*.5));
   ctx.save();
   // Repeat the world's own materials, with the same clear gold edge on any speed lane.
@@ -563,12 +663,8 @@ function drawFastLanes(){
    artLine(metal?"#bcddd3":"#f0d9ad",1.4,[[x+k,y+9],[x+k+5,y+6],[x+k+10,y+9]]);
    if(metal||currentLevel===12){ctx.fillStyle=edge;ctx.fillRect(x+k+1,y+3,2,2);}
   }
-  if(p.first){
-   artPoly("#25253b",[[x+12,y],[x+12,y-31],[x+77,y-31],[x+86,y-21],[x+77,y-10],[x+12,y-10]]);
-   ctx.textAlign="left";ctx.fillStyle="#ffe5a7";ctx.font="bold 9px system-ui";ctx.fillText("FAST ROUTE",x+18,y-17);
-  }
   if(p.last){
-   artLine(palette?.accent||"#ffe5a7",2.8,[[x+w-37,y-9],[x+w-30,y-14],[x+w-37,y-19]]);
+   artLine(palette?.[7]||"#ffe5a7",2.8,[[x+w-37,y-9],[x+w-30,y-14],[x+w-37,y-19]]);
   }
   ctx.restore();
  }

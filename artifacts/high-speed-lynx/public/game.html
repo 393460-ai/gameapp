@@ -268,6 +268,7 @@ function _noise(startT, dur, vol, ac, dest) {
 
 // ── SFX definitions ─────────────────────────────────────────
 const SFX = {
+    lanePickup:(ac,m,t)=>{_tone(466,'triangle',t,.07,.38*m,ac,ac.destination);_tone(622,'sine',t+.055,.09,.46*m,ac,ac.destination);_tone(932,'sine',t+.115,.12,.39*m,ac,ac.destination);},
     shellRattle:(ac,m,t)=>{_tone(790,'triangle',t,.07,.5*m,ac,ac.destination);_tone(530,'triangle',t+.075,.12,.43*m,ac,ac.destination);},
     sandRumble:(ac,m,t)=>{_noise(t,.31,.34*m,ac,ac.destination);_tone(92,'sine',t,.30,.57*m,ac,ac.destination);},
     tyrantRoar:(ac,m,t)=>{_tone(115,'sawtooth',t,.2,.29*m,ac,ac.destination);_tone(73,'triangle',t+.16,.29,.53*m,ac,ac.destination);},
@@ -833,7 +834,6 @@ function requestJump() {
 }
 
 function updateJumpMechanics(isGrounded) {
-    isGrounded=landFastLane(isGrounded);
     lynx.grounded = isGrounded;
     if (isGrounded) {
         lynx.coyoteTimer = COYOTE_FRAMES;
@@ -3444,6 +3444,7 @@ function updateDrawDesert() {
         lynx.dy = 0;
         isGrounded = true;
     }
+    isGrounded=landFastLane(isGrounded);
     updateJumpMechanics(isGrounded);
     updateCamera(DESERT_LEN, prevX);
 
@@ -4254,7 +4255,7 @@ function updateDrawMountain(){
         if (lynx.y < climbTop) lynx.y = climbTop;
         if (lynx.y > t.y + t.h - lynx.height) { lynx.isClimbing = false; lynx.climbTree = null; lynx.dy = 0; }
         lynx.dy = 0;
-        lynx.grounded = false;
+        lynx.grounded = false;campaignLaneRide=false;campaignLaneCarry=0;
     } else {
         lynx.dy += gravity; lynx.y += lynx.dy;
         campaignStep(chaseWasActive);
@@ -4274,6 +4275,7 @@ function updateDrawMountain(){
         let gnd = surface - lynx.height;
         if (lynx.y >= gnd && lynx.dy >= 0) { lynx.y = gnd; lynx.dy = 0; isGrounded = true; }
         if (lynx.y > H + 60) { lynx.hp = 0; gameState = "gameover"; }
+        isGrounded=landFastLane(isGrounded);
         updateJumpMechanics(isGrounded);
         if (keys.ArrowUp && !lynx.dashActive) {
             for (let o of mtnObjs) {
@@ -5034,6 +5036,7 @@ function updateDrawCity(){
         }
     }
     if(lynx.y>H+60){lynx.hp=0;gameState="gameover";}
+    isGrounded=landFastLane(isGrounded);
     updateJumpMechanics(isGrounded);
     updateCamera(CITY_LEN, prevX);
     lynx.score+=Math.floor(lynx.speed*0.06);
@@ -5517,6 +5520,7 @@ function updateDrawVolcano() {
         }
     }
     if(!grounded&&lynx.y>=350-lynx.height){lynx.y=350-lynx.height;lynx.dy=0;grounded=true;}
+    grounded=landFastLane(grounded);
     updateJumpMechanics(grounded);updateAbilityLanding(grounded);tickAbilityTimers();
     updateCamera(VOLCANO_LEN,prevX);
     lynx.score+=Math.floor(lynx.speed*0.05);
@@ -6094,6 +6098,7 @@ function updateDrawEgypt() {
         }
     }
     if(!grounded&&lynx.y>=350-lynx.height){lynx.y=350-lynx.height;lynx.dy=0;grounded=true;}
+    grounded=landFastLane(grounded);
     updateJumpMechanics(grounded);updateAbilityLanding(grounded);tickAbilityTimers();updateCamera(len,prevX);
     lynx.score+=Math.floor(lynx.speed*.05);
     if(currentLevel===10&&!lynx.airDashUnlocked&&lynx.x>=360)unlockAirDash();
@@ -6575,6 +6580,7 @@ function updateDrawNightfall() {
     }
     if(!grounded&&lynx.y>=350-lynx.height){lynx.y=350-lynx.height;lynx.dy=0;grounded=true;}
     if(lynx.y>H+60){lynx.hp=0;gameState="gameover";}
+    grounded=landFastLane(grounded);
     updateJumpMechanics(grounded);updateAbilityLanding(grounded);tickAbilityTimers();updateCamera(NIGHTFALL_LEN,prevX);
     lynx.score+=Math.floor(lynx.speed*0.05);
 
@@ -7205,6 +7211,7 @@ function runWorldTick() {
     tickHslRay();
     campaignBossReadability(boss,hpBefore);
     campaignBossBanter();
+    drawSpeedRouteCue();
 }
 
 function captureLynxRenderState() {
@@ -7609,7 +7616,7 @@ function drawGame(timestamp) {
 
 // Checkpoint respawn helper
 function respawnAtCheckpoint(){
-    campaignLaneRide=false;campaignLastFootstep=-100;resetBossReadability();
+    resetSpeedRouteRun();resetBossReadability();
     campaignRunVx=0;campaignJumpHeld=false;campaignEagleCue=0;campaignEyrieIntroCue=0;campaignLineTicks=0;hslRayShots=[];
     loadCampaignRoster(currentLevel,checkpoint.x);
     let st = getStage(currentLevel);

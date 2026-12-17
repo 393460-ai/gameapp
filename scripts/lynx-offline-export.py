@@ -64,6 +64,9 @@ checkpoints save automatically, or use Save Game from the pause menu. F toggles
 fullscreen. Touch controls appear
 on mobile. The Act Clear screen advances on its own or when you press Space.
 
+Look for gold-edged Speed Routes in every act. They are optional: follow the
+coins up to run faster, or stay on the regular path below.
+
 Clear Normal to bank your run coins and open the Replay shop. When equipped,
 the ray blaster uses G or the touch ray button. Browser saves and rewards belong
 to this browser and game file location. No website, internet, or remote
