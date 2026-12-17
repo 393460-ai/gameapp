@@ -12,7 +12,7 @@ out=Path(args.output).resolve()
 out.mkdir(parents=True,exist_ok=True)
 src=Path(__file__).resolve().parent.parent/"artifacts/high-speed-lynx/public"
 game=(src/"game.html").read_text()
-for name in ("route-scenery.js","campaign-art.js","enemy-sprites.js","campaign-roster.js","campaign-rewards.js"):
+for name in ("route-scenery.js","campaign-art.js","enemy-sprites.js","campaign-roster.js","campaign-rewards.js","campaign-saves.js"):
     code=(src/name).read_text()
     tag=f'<script src="{name}"></script>'
     assert game.count(tag)==1 and "</script>" not in code
@@ -55,10 +55,13 @@ instructions="""HIGH SPEED LYNX
 
 Extract the ZIP, then open High Speed Lynx.html in Chrome or Edge. The story
 starts automatically. If this copy has a save, opening it again resumes from the
-last entered act or checkpoint. To start over, press Pause, then choose
-Restart Campaign. This keeps the replay shop, banked coins, and purchases.
+last entered act or checkpoint in your active save file.
+Choose Save Files > New Game on an empty file to start at Act 1.1 without
+losing your current run. The previous single save is Save 1. Each file keeps
+its own act, checkpoints, abilities, run coins, and difficulty. The replay shop
+and banked coins are shared. Pause > Restart Campaign replaces only the active file.
 To update, extract this ZIP over your previous copy,
-keeping the same folder and browser. There is no campaign or level picker.
+keeping the same folder and browser. Save Files lets you choose a run, not an act.
 
 Arrow keys or A/D move. Space jumps (tap for a short hop). Z dashes after 10
 coins. Up climbs. X and C become available as you earn their abilities. P pauses;

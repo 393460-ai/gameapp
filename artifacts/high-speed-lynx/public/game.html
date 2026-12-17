@@ -61,7 +61,20 @@
         }
     #campaignShopButton { position:fixed; z-index:1002; top:11px;left:12px;padding:9px 12px;border:1px solid #d5b478;border-radius:9px;background:#1a2a44;color:#ffe2a8;font:700 12px system-ui;cursor:pointer;}
         #campaignShop { width:min(90vw,525px);background:#152641;color:#eff6ff;border:1px solid #b0c7e2;border-radius:14px;padding:22px;text-align:left;font:15px system-ui; }
-        #campaignShop::backdrop, #campaignRestartDialog::backdrop { background:#071225d9; }
+        #campaignShop::backdrop, #campaignRestartDialog::backdrop, #campaignSaveDialog::backdrop { background:#071225d9; }
+        #campaignSaveDialog { box-sizing:border-box; width:min(93vw,505px); max-height:86dvh; overflow:auto; background:#142742; color:#eff6ff; border:1px solid #8ca6c9; border-radius:14px; padding:19px; font:14px system-ui; text-align:left; }
+        #campaignSaveDialog h2 { color:#ffe4aa; margin:0 0 7px; }
+        #campaignSaveDialog .save-help { color:#bfcee4; margin:0 0 11px; font-size:13px; }
+        #campaignSaveDialog p { margin:4px 0; }
+        #campaignSaveDialog label { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:9px; }
+        #campaignSaveDialog select { min-height:34px; border:1px solid #9fb5d2; border-radius:6px; padding:3px 6px; color:#f1f7ff; background:#213958; }
+        .campaign-save-row { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; padding:10px 0; border-top:1px solid #466083; }
+        .campaign-save-row strong { color:#ffe4aa; }
+        .campaign-save-row p { color:#c5d6eb; font-size:13px; }
+        #campaignSaveDialog button { background:#f5ce8c; color:#162339; border:0; border-radius:7px; padding:7px 11px; min-height:40px; font:700 13px system-ui; cursor:pointer; }
+        #campaignSaveDialog #campaignSaveClose { background:#30496c; color:#eff6ff; margin-top:4px; }
+        #campaignSaveError { color:#ffc1ac; font-size:13px; }
+        #campaignSaveError:empty { display:none; }
         #campaignRestartDialog { box-sizing:border-box; width:min(92vw,410px); background:#152641; color:#eff6ff; border:1px solid #b0c7e2; border-radius:14px; padding:20px; font:15px system-ui; }
         #campaignRestartDialog h2 { color:#ffdc93; margin-top:0; }
         #campaignRestartDialog form { display:flex; flex-wrap:wrap; gap:8px; }
@@ -81,6 +94,7 @@
 <script src="enemy-sprites.js"></script>
 <script src="campaign-roster.js"></script>
 <script src="campaign-rewards.js"></script>
+<script src="campaign-saves.js"></script>
 <script>
   if (new URLSearchParams(window.location.search).get("embed") === "1") {
     document.body.classList.add("embedded");
@@ -111,15 +125,26 @@
 
 <div id="gameActionBar" aria-label="Game actions">
   <button type="button" id="saveGameButton" aria-label="Save Game">Save Game</button>
+  <button type="button" id="campaignSaveButton" aria-haspopup="dialog" aria-controls="campaignSaveDialog">Save Files</button>
   <button type="button" id="pauseGameButton" aria-label="Pause game">Pause</button>
   <button type="button" id="restartCampaignButton" hidden>Restart Campaign</button>
   <button type="button" id="fullscreenGameButton" aria-label="Enter fullscreen">Fullscreen</button>
   <button type="button" id="playtestMenuButton" hidden aria-label="Open development Playtest menu">Playtest</button>
 </div>
 <div id="gameStatus" role="status" aria-live="polite"></div>
+<dialog id="campaignSaveDialog" aria-labelledby="campaignSaveTitle" aria-describedby="campaignSaveIntro">
+  <h2 id="campaignSaveTitle">Campaign Save Files</h2>
+  <p id="campaignSaveIntro" class="save-help">Start an empty save at Act 1.1 or continue a run. Each save has its own progress. The replay shop and banked coins are shared.</p>
+  <label for="campaignNewDifficulty">Difficulty for a new game
+    <select id="campaignNewDifficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
+  </label>
+  <div id="campaignSaveList"></div>
+  <p id="campaignSaveError" role="status"></p>
+  <button type="button" id="campaignSaveClose" autofocus>Close</button>
+</dialog>
 <dialog id="campaignRestartDialog" aria-labelledby="campaignRestartTitle">
   <h2 id="campaignRestartTitle">Start from Act 1.1?</h2>
-  <p>This replaces your current campaign progress. Your replay shop, banked coins, and purchases stay.</p>
+  <p>This replaces the campaign progress in <strong id="campaignRestartSlot">this save file</strong>. Other save files, banked coins, and purchases stay. To keep this run, choose an empty slot in Save Files instead.</p>
   <form method="dialog">
     <button value="cancel" autofocus>Keep my run</button>
     <button value="restart">Start at Act 1.1</button>
@@ -1010,6 +1035,7 @@ function drawCheckpointFlag(flag) {
 
 // ─── SAVE / LOAD GAME ────────────────────────────────────────
 const SAVE_KEY = 'hsl_savegame';
+let activeCampaignSlot=readActiveCampaignSlot();
 const devPreviewHost = location.hostname === "localhost" || location.hostname === "127.0.0.1" ||
     location.hostname.endsWith(".replit.dev");
 const playtestAvailable = devPreviewHost && new URLSearchParams(location.search).get("playtest") === "1";
@@ -1057,8 +1083,9 @@ function saveGame() {
             savedAt: new Date().toISOString()
         };
         const serialized = JSON.stringify(data);
-        localStorage.setItem(SAVE_KEY, serialized);
-        if (localStorage.getItem(SAVE_KEY) !== serialized) throw new Error("Save could not be verified");
+        const key=campaignSlotKey(activeCampaignSlot);
+        localStorage.setItem(key, serialized);
+        if (localStorage.getItem(key) !== serialized) throw new Error("Save could not be verified");
         savedGame = data;
         return { ok:true, data };
     } catch(e) {
@@ -1066,13 +1093,13 @@ function saveGame() {
     }
 }
 
-function loadGame() {
-    if (practiceMode) return null;
+function loadGame(slotId=activeCampaignSlot, includeCompleted=false) {
+    if (practiceMode||!CAMPAIGN_SAVE_SLOTS.includes(slotId)) return null;
     try {
-        let raw = localStorage.getItem(SAVE_KEY);
+        let raw = localStorage.getItem(campaignSlotKey(slotId));
         if (!raw) return null;
         const slot = JSON.parse(raw);
-        if(!slot || slot.completed)return null;
+        if(!slot || slot.completed&&!includeCompleted)return null;
         const validStage=id=>Number.isInteger(id)&&id>=1&&id<=STAGES.length;
         // Old act-clear and cutscene saves could point a stage ahead of the
         // player. Prefer the actual act and keep its checkpoint.
@@ -1112,7 +1139,7 @@ function saveCampaignManually() {
     const cp = checkpoint.active
         ? `checkpoint at ${Math.round(checkpoint.x).toLocaleString()}`
         : "start of this act (no checkpoint activated)";
-    showGameStatus(`Saved. Continue will resume Act ${st.code} from the ${cp}; exact midair position is not saved.`, false);
+    showGameStatus(`Save ${activeCampaignSlot} saved. Continue resumes Act ${st.code} from the ${cp}.`, false);
 }
 
 // Saved game state for start screen display
@@ -5295,6 +5322,7 @@ function updateGameActionBar() {
     const pauseButton = document.getElementById("pauseGameButton");
     const fullButton = document.getElementById("fullscreenGameButton");
     const restartButton = document.getElementById("restartCampaignButton");
+    const saveFilesButton = document.getElementById("campaignSaveButton");
     const testButton = document.getElementById("playtestMenuButton");
     if (!saveButton) return;
     const saveAvailable = gameState === "playing" || gameState === "paused";
@@ -5305,6 +5333,8 @@ function updateGameActionBar() {
     pauseButton.hidden = gameState !== "playing" && gameState !== "paused";
     pauseButton.textContent = gameState === "paused" ? "Resume" : "Pause";
     restartButton.hidden = practiceMode || !["paused","gameover","win"].includes(gameState);
+    saveFilesButton.hidden=practiceMode;
+    saveFilesButton.title=`Current file: Save ${activeCampaignSlot}`;
     fullButton.textContent = document.fullscreenElement === document.body || parentFullscreen
         ? "Exit fullscreen"
         : document.body.classList.contains("fit-window") ? "Exit fit-to-window" : "Fullscreen";
@@ -7187,7 +7217,7 @@ function activatePauseItem(key) {
         startIntro(getStageIntroLabel(currentLevel), st.introBg);
     } else if (key==="menu") {
         if (practiceMode) exitPracticeToTitle();
-        else { stopMusic(); resetAll(); gameState="start"; savedGame=loadGame(); }
+        else { saveGame(); stopMusic(); resetAll(); gameState="start"; savedGame=loadGame(); }
     }
 }
 
@@ -7267,6 +7297,7 @@ function updateMenuAnimations() {
 }
 
 function simulateFixedTick() {
+    if(campaignSaveDialogOpen)return;
     frameCount++;
     simulationTickCount++;
     if (gameState === "start") updateMenuAnimations();
@@ -7507,7 +7538,7 @@ function drawGame(timestamp) {
             ctx.globalAlpha=pulse;
             ctx.fillStyle="rgba(0,0,0,0.55)"; ctx.fillRect(220,214,360,30);
             ctx.fillStyle=dcol; ctx.font="bold 16px Arial";
-            ctx.fillText("▶  PRESS SPACE TO START  ◀", W/2, 234);
+            ctx.fillText("▶  SPACE: SAVE FILES  ◀", W/2, 234);
             ctx.globalAlpha=1;
 
             // ── TUTORIAL TOGGLE ──
@@ -7536,10 +7567,10 @@ function drawGame(timestamp) {
                 ctx.fillStyle="rgba(0,160,90,0.28)";ctx.fillRect(165,326,470,26);
                 ctx.strokeStyle="rgba(0,255,136,0.45)";ctx.lineWidth=1.5;ctx.strokeRect(165,326,470,26);
                 ctx.fillStyle="#00FF88";ctx.font="bold 11px Arial";
-                ctx.fillText("💾 CONTINUE: "+stSave.code+" "+stSave.name+"  •  Score: "+sg.score+"  •  Press C"+savedDate,W/2,343);
+                ctx.fillText("💾 CONTINUE SAVE "+activeCampaignSlot+": "+stSave.code+" "+stSave.name+"  •  Score: "+sg.score+"  •  Press C"+savedDate,W/2,343);
             } else {
                 ctx.fillStyle="rgba(255,255,255,0.22)";ctx.font="11px Arial";
-                ctx.fillText("No saved game — complete a stage to auto-save",W/2,340);
+                ctx.fillText("Open Save Files to start a new run or choose another file",W/2,340);
             }
 
             // ── DIFFICULTY BADGE ──
@@ -7592,7 +7623,7 @@ function drawGame(timestamp) {
             ctx.textAlign="center";
             ctx.fillStyle="#FFD700";ctx.font="bold 44px Arial";ctx.fillText("🏆  YOU WIN!",W/2,130);
             ctx.fillStyle="white";ctx.font="18px Arial";ctx.fillText("Desert:"+getWorldScoreSum(1)+" + Mountain:"+getWorldScoreSum(2)+" + Neon:"+getWorldScoreSum(3)+" + Egypt:"+getWorldScoreSum(5)+" + Nightfall:"+getWorldScoreSum(6)+" = "+lynx.score,W/2,160);
-            ctx.fillStyle="#FFD700";ctx.font="14px Arial";ctx.fillText("All 16 acts cleared. Nightfall escaped. Press Space to play again.",W/2,185);
+            ctx.fillStyle="#FFD700";ctx.font="14px Arial";ctx.fillText("All 16 acts cleared. Nightfall escaped. Space opens Save Files.",W/2,185);
             if(location.protocol!=="file:"&&PLAYER_NAME!=="Guest"){
                 const secAgo=Math.floor((Date.now()-_lbLastFetch)/1000);
                 ctx.fillStyle=_lbFetching?"#00FFAA":"rgba(255,255,255,0.55)";
@@ -7746,7 +7777,7 @@ function continueFromSave(){
     const where=fromCheckpoint
         ? egyptPhoenix.escapeActive&&targetStage===12?"one-heart escape":"last checkpoint"
         : "start of this act";
-    showGameStatus(`Resuming ${st.code} ${st.name}: ${where}.`,false);
+    showGameStatus(`Save ${activeCampaignSlot}: ${st.code} ${st.name} · ${where}.`,false);
     if(sg.queuedAct)saveGame();
 }
 
@@ -7760,7 +7791,9 @@ function retryPlayerAct(){
 }
 function bootPlayerEntry(){
     if(!hslDirectEntry||gameState!=="start")return;
-    if(loadGame())continueFromSave();else handleSpaceAction();
+    if(loadGame())continueFromSave();
+    else if(loadGame(activeCampaignSlot,true)?.completed)openCampaignSaveMenu();
+    else startNewCampaign();
     updateGameActionBar();
 }
 // Init — wrapped in try/catch so any startup error shows on canvas
@@ -7787,6 +7820,7 @@ function startNewCampaign(){
     startIntro(getStageIntroLabel(1),first.introBg);
     const result=saveGame();
     if(!result.ok)showGameStatus("New campaign started, but this browser couldn't save it.",true);
+    return result;
 }
 
 function handleSpaceAction() {
@@ -7797,9 +7831,7 @@ function handleSpaceAction() {
     } else if (gameState === "gameover") {
         retryPlayerAct();
     } else if (gameState === "start") {
-        const resume=loadGame();
-        if(resume){continueFromSave();return;}
-        startNewCampaign();
+        openCampaignSaveMenu();
     } else if (gameState === "cutscene") {
         finishWorldCutscene();
     } else if (gameState === "levelclear") {
@@ -7813,14 +7845,14 @@ function handleSpaceAction() {
             enterNextCampaignAct(nextNum);
         }
     } else if (gameState === "win") {
-        startNewCampaign();
+        openCampaignSaveMenu();
     } else if (gameState === "playing") {
         requestJump();
     }
 }
 
 document.addEventListener("keydown",function(e){
-    if(hslShopOpen||document.getElementById("campaignRestartDialog").open)return;
+    if(hslShopOpen||campaignSaveDialogOpen||document.getElementById("campaignRestartDialog").open)return;
     if(e.code==="KeyG"&&!e.repeat){e.preventDefault();shootHslRay();}
     if(e.code==="KeyA"){e.preventDefault();keys.ArrowLeft=true;}
     if(e.code==="KeyD"){e.preventDefault();keys.ArrowRight=true;}
@@ -7933,6 +7965,7 @@ canvas.addEventListener("click",function(e){
     if(mx>=tutBx&&mx<=tutBx+tutBw&&my>=tutBy&&my<=tutBy+tutBh){
         tutorialActive=!tutorialActive;
     }
+    if(mx>=220&&mx<=580&&my>=214&&my<=244){openCampaignSaveMenu();return;}
     if(mx>=165&&mx<=635&&my>=326&&my<=352&&loadGame()){
         continueFromSave();
     }
@@ -7979,6 +8012,7 @@ function bindTouchControls() {
 }
 bindTouchControls();
 wireHslShop();
+wireCampaignSaveMenu();
 if ('ontouchstart' in window) {
     document.getElementById('touchControls').style.display='flex';
 }
@@ -7992,6 +8026,7 @@ const restartDialog=document.getElementById("campaignRestartDialog");
 document.getElementById("restartCampaignButton").addEventListener("click", () => {
     if(practiceMode||!["paused","gameover","win"].includes(gameState)||restartDialog.open)return;
     restartDialog.returnValue="";
+    document.getElementById("campaignRestartSlot").textContent=`Save ${activeCampaignSlot}`;
     restartDialog.showModal();
 });
 restartDialog.addEventListener("close", () => {
