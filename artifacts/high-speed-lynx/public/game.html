@@ -61,7 +61,12 @@
         }
     #campaignShopButton { position:fixed; z-index:1002; top:11px;left:12px;padding:9px 12px;border:1px solid #d5b478;border-radius:9px;background:#1a2a44;color:#ffe2a8;font:700 12px system-ui;cursor:pointer;}
         #campaignShop { width:min(90vw,525px);background:#152641;color:#eff6ff;border:1px solid #b0c7e2;border-radius:14px;padding:22px;text-align:left;font:15px system-ui; }
-        #campaignShop::backdrop { background:#071225d9; }
+        #campaignShop::backdrop, #campaignRestartDialog::backdrop { background:#071225d9; }
+        #campaignRestartDialog { box-sizing:border-box; width:min(92vw,410px); background:#152641; color:#eff6ff; border:1px solid #b0c7e2; border-radius:14px; padding:20px; font:15px system-ui; }
+        #campaignRestartDialog h2 { color:#ffdc93; margin-top:0; }
+        #campaignRestartDialog form { display:flex; flex-wrap:wrap; gap:8px; }
+        #campaignRestartDialog button { background:#f5ce8c; color:#182238; border:0; border-radius:6px; min-height:38px; padding:7px 10px; font-weight:700; cursor:pointer; }
+        #campaignRestartDialog button:first-child { background:#334968; color:#eff6ff; }
         #campaignShop h2,#campaignShop strong {color:#ffdc93;}
         #campaignShopItems>div { border-top:1px solid #455870;padding:10px 0; }
         #campaignShopItems p {font-size:13px;margin:4px 0;}
@@ -107,10 +112,19 @@
 <div id="gameActionBar" aria-label="Game actions">
   <button type="button" id="saveGameButton" aria-label="Save Game">Save Game</button>
   <button type="button" id="pauseGameButton" aria-label="Pause game">Pause</button>
+  <button type="button" id="restartCampaignButton" hidden>Restart Campaign</button>
   <button type="button" id="fullscreenGameButton" aria-label="Enter fullscreen">Fullscreen</button>
   <button type="button" id="playtestMenuButton" hidden aria-label="Open development Playtest menu">Playtest</button>
 </div>
 <div id="gameStatus" role="status" aria-live="polite"></div>
+<dialog id="campaignRestartDialog" aria-labelledby="campaignRestartTitle">
+  <h2 id="campaignRestartTitle">Start from Act 1.1?</h2>
+  <p>This replaces your current campaign progress. Your replay shop, banked coins, and purchases stay.</p>
+  <form method="dialog">
+    <button value="cancel" autofocus>Keep my run</button>
+    <button value="restart">Start at Act 1.1</button>
+  </form>
+</dialog>
 <button type="button" id="campaignShopButton" hidden>Replay shop</button>
 <dialog id="campaignShop" aria-labelledby="campaignShopTitle">
   <h2 id="campaignShopTitle">Replay shop</h2><p id="campaignShopInfo"></p>
@@ -1012,19 +1026,19 @@ let egyptPhoenix = { active:false, phase:1, firstPhaseDown:false, secondPhaseDow
 
 function saveGame() {
     if (practiceMode) return { ok:true, practice:true };
+    // Save the act that has actually been entered, not a queued destination.
+    if (gameState==="levelclear"||gameState==="cutscene") return {ok:false,transition:true};
     try {
-        let nextLevel = (gameState === "levelclear")
-            ? Math.min(STAGES.length, currentLevel + 1)
-            : (gameState === "cutscene" && cutsceneState.active ? cutsceneState.nextStageId : currentLevel);
         let data = {
+            saveVersion:2,
             runToken:hslRunToken||newHslRunToken(),
             completed:gameState==="win",
             currentLevel,
-            nextLevel,
+            nextLevel:currentLevel, // Older builds can read this without advancing.
             score: lynx.score,
             hp: lynx.hp,
             coins: lynx.coins,
-            collectedCoinSlots: nextLevel===currentLevel?collectedCoinSlots():[],
+            collectedCoinSlots: collectedCoinSlots(),
             dashUnlocked: lynx.dashUnlocked,
             airDashUnlocked: lynx.airDashUnlocked,
             groundSlamUnlocked: lynx.groundSlamUnlocked,
@@ -1039,9 +1053,6 @@ function saveGame() {
                 hp:checkpoint.active ? checkpoint.respawnHp : lynx.hp,
                 dashUnlocked:checkpoint.active ? checkpoint.dashUnlocked : lynx.dashUnlocked
             },
-            pendingTransition: gameState === "cutscene" && cutsceneState.active
-                ? { fromWorld:cutsceneState.fromWorld, toWorld:cutsceneState.toWorld, nextStageId:cutsceneState.nextStageId }
-                : null,
             difficulty,
             savedAt: new Date().toISOString()
         };
@@ -1061,15 +1072,15 @@ function loadGame() {
         let raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return null;
         const slot = JSON.parse(raw);
-        if(!slot || slot.completed || !Number.isInteger(slot.nextLevel||slot.currentLevel) ||
-           (slot.nextLevel||slot.currentLevel)<1 || (slot.nextLevel||slot.currentLevel)>STAGES.length)return null;
-        return slot;
+        if(!slot || slot.completed)return null;
+        const validStage=id=>Number.isInteger(id)&&id>=1&&id<=STAGES.length;
+        // Old act-clear and cutscene saves could point a stage ahead of the
+        // player. Prefer the actual act and keep its checkpoint.
+        const stage=validStage(slot.currentLevel)?slot.currentLevel:validStage(slot.nextLevel)?slot.nextLevel:0;
+        if(!stage)return null;
+        const queuedAct=validStage(slot.currentLevel)&&validStage(slot.nextLevel)&&slot.currentLevel!==slot.nextLevel;
+        return {...slot,currentLevel:stage,nextLevel:stage,queuedAct};
     } catch(e){ return null; }
-}
-
-function deleteSave() {
-    if (practiceMode) return;
-    try { localStorage.removeItem(SAVE_KEY); } catch(e){}
 }
 
 let gameStatusTimer = null;
@@ -1102,11 +1113,6 @@ function saveCampaignManually() {
         ? `checkpoint at ${Math.round(checkpoint.x).toLocaleString()}`
         : "start of this act (no checkpoint activated)";
     showGameStatus(`Saved. Continue will resume Act ${st.code} from the ${cp}; exact midair position is not saved.`, false);
-}
-
-// Auto-save on level clear and win
-function onLevelComplete() {
-    saveGame();
 }
 
 // Saved game state for start screen display
@@ -1839,7 +1845,6 @@ function startWorldCutscene(fromWorld, toWorld, nextStageId) {
         title:meta.title, subtitle:meta.subtitle
     };
     gameState = "cutscene";
-    saveGame();
 }
 
 function finishWorldCutscene() {
@@ -1849,10 +1854,17 @@ function finishWorldCutscene() {
         seenCutscenes.push(cutsceneState.id);
     }
     cutsceneState.active = false;
-    loadStage(nextId);
-    let st = getStage(nextId);
-    saveGame();
-    startIntro(getStageIntroLabel(nextId), st.introBg);
+    enterNextCampaignAct(nextId);
+}
+
+function enterNextCampaignAct(id){
+    loadStage(id);
+    const st=getStage(id);
+    startIntro(getStageIntroLabel(id),st.introBg);
+    if(!practiceMode){
+        const result=saveGame();
+        if(!result.ok)showGameStatus("This browser couldn't save the new act. Use Save Game to try again.",true);
+    }
 }
 
 function updateWorldCutscene() {
@@ -5282,6 +5294,7 @@ function updateGameActionBar() {
     const saveButton = document.getElementById("saveGameButton");
     const pauseButton = document.getElementById("pauseGameButton");
     const fullButton = document.getElementById("fullscreenGameButton");
+    const restartButton = document.getElementById("restartCampaignButton");
     const testButton = document.getElementById("playtestMenuButton");
     if (!saveButton) return;
     const saveAvailable = gameState === "playing" || gameState === "paused";
@@ -5291,6 +5304,7 @@ function updateGameActionBar() {
     saveButton.title = practiceMode ? "Practice never writes campaign saves." : "Save this act and its latest activated checkpoint.";
     pauseButton.hidden = gameState !== "playing" && gameState !== "paused";
     pauseButton.textContent = gameState === "paused" ? "Resume" : "Pause";
+    restartButton.hidden = practiceMode || !["paused","gameover","win"].includes(gameState);
     fullButton.textContent = document.fullscreenElement === document.body || parentFullscreen
         ? "Exit fullscreen"
         : document.body.classList.contains("fit-window") ? "Exit fit-to-window" : "Fullscreen";
@@ -5323,7 +5337,6 @@ function finishCampaignStage() {
     if (currentLevel < STAGES.length) {
         gameState = "levelclear";
         campaignAdvanceAt=frameCount+105;
-        saveGame();
     } else {
         gameState = "win";
         awardHslNormalClear();
@@ -7516,7 +7529,7 @@ function drawGame(timestamp) {
             // ── SAVE SLOT ──
             let sg=loadGame();
             if(sg){
-                let savedStageNum = sg.nextLevel || sg.currentLevel || 1;
+                let savedStageNum = sg.currentLevel;
                 let stSave = getStage(savedStageNum);
                 let savedDate="";
                 try{let d=new Date(sg.savedAt);savedDate=" ("+d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+")";}catch(ex){}
@@ -7691,18 +7704,23 @@ function respawnAtCheckpoint(){
 function continueFromSave(){
     let sg = loadGame();
     if (!sg) return;
-    difficulty = sg.difficulty || "normal";
+    difficulty = ["easy","normal","hard"].includes(sg.difficulty)?sg.difficulty:"normal";
     resetAll();
     if(typeof sg.runToken==="string")hslRunToken=sg.runToken;
     levelScores = Object.assign(Object.fromEntries(STAGES.map(s=>[s.id,0])), sg.levelScores || {});
     seenCutscenes = Array.isArray(sg.seenCutscenes)
         ? sg.seenCutscenes.map(id => id === "3-4" ? "3-5" : id)
         : [];
-    let targetStage = Math.max(1, Math.min(STAGES.length, sg.nextLevel || sg.currentLevel || 1));
+    const targetStage = sg.currentLevel;
     loadStage(targetStage);
     egyptPursuerAlive = Boolean(sg.egyptPursuerAlive);
-    if(sg.currentLevel===targetStage)restoreCollectedCoinSlots(sg.collectedCoinSlots);
-    if (targetStage === 12 && sg.egyptState) restoreEgyptState(sg.egyptState);
+    restoreCollectedCoinSlots(sg.collectedCoinSlots);
+    if (targetStage===12&&sg.egyptState) {
+        const bossSave=sg.queuedAct&&sg.egyptState.escaped
+            ? {...sg.egyptState,escapeActive:true,escaped:false,active:false}
+            : sg.egyptState;
+        restoreEgyptState(bossSave);
+    }
     lynx.score = sg.score || 0;
     lynx.hp = Math.max(1, sg.hp || D().playerHp);
     lynx.coins = sg.coins || 0;
@@ -7723,18 +7741,13 @@ function continueFromSave(){
         lynx.airDashUnlocked = Boolean(sg.airDashUnlocked);
         lynx.groundSlamUnlocked = Boolean(sg.groundSlamUnlocked);
     }
-    const pending = sg.pendingTransition;
-    let worldIndex = WORLD_ROUTE_NODES.findIndex(node => node.world === st.world);
-    let expectedFromWorld = worldIndex > 0 ? WORLD_ROUTE_NODES[worldIndex - 1].world : 0;
-    if (resume?.stageId===targetStage&&resume.active&&checkpoint.active){
-        showGameStatus(`Resuming ${st.code} ${st.name}: ${egyptPhoenix.escapeActive&&targetStage===12?"one-heart escape":"last checkpoint"}.`,false);
-    }
-    if (pending && pending.nextStageId === targetStage &&
-        pending.toWorld === st.world && pending.fromWorld === expectedFromWorld) {
-        startWorldCutscene(pending.fromWorld, pending.toWorld, targetStage);
-    } else {
-        startIntro(getStageIntroLabel(targetStage), st.introBg);
-    }
+    startIntro(getStageIntroLabel(targetStage), st.introBg);
+    const fromCheckpoint=resume?.stageId===targetStage&&resume.active&&checkpoint.active;
+    const where=fromCheckpoint
+        ? egyptPhoenix.escapeActive&&targetStage===12?"one-heart escape":"last checkpoint"
+        : "start of this act";
+    showGameStatus(`Resuming ${st.code} ${st.name}: ${where}.`,false);
+    if(sg.queuedAct)saveGame();
 }
 
 function retryPlayerAct(){
@@ -7767,6 +7780,15 @@ try {
 // ═══════════════════════════════════════════════════════════════
 //  INPUT
 // ═══════════════════════════════════════════════════════════════
+function startNewCampaign(){
+    resetAll();
+    const first=getStage(1);
+    playMusic(first.music);
+    startIntro(getStageIntroLabel(1),first.introBg);
+    const result=saveGame();
+    if(!result.ok)showGameStatus("New campaign started, but this browser couldn't save it.",true);
+}
+
 function handleSpaceAction() {
     if (gameState === "practicecomplete") {
         exitPracticeToTitle();
@@ -7776,11 +7798,8 @@ function handleSpaceAction() {
         retryPlayerAct();
     } else if (gameState === "start") {
         const resume=loadGame();
-        if(hslDirectEntry&&resume){continueFromSave();return;}
-        resetAll();
-        let st = getStage(1);
-        playMusic(st.music);
-        startIntro(getStageIntroLabel(1), st.introBg);
+        if(resume){continueFromSave();return;}
+        startNewCampaign();
     } else if (gameState === "cutscene") {
         finishWorldCutscene();
     } else if (gameState === "levelclear") {
@@ -7791,22 +7810,17 @@ function handleSpaceAction() {
         if (nextSt.world > curSt.world && !seenCutscenes.includes(csId)) {
             startWorldCutscene(curSt.world, nextSt.world, nextNum);
         } else {
-            loadStage(nextNum);
-            startIntro(getStageIntroLabel(nextNum), nextSt.introBg);
+            enterNextCampaignAct(nextNum);
         }
     } else if (gameState === "win") {
-        deleteSave();
-        resetAll();
-        const start=getStage(1);
-        startIntro(getStageIntroLabel(1),start.introBg);
-        playMusic(start.music);
+        startNewCampaign();
     } else if (gameState === "playing") {
         requestJump();
     }
 }
 
 document.addEventListener("keydown",function(e){
-    if(hslShopOpen)return;
+    if(hslShopOpen||document.getElementById("campaignRestartDialog").open)return;
     if(e.code==="KeyG"&&!e.repeat){e.preventDefault();shootHslRay();}
     if(e.code==="KeyA"){e.preventDefault();keys.ArrowLeft=true;}
     if(e.code==="KeyD"){e.preventDefault();keys.ArrowRight=true;}
@@ -7973,6 +7987,17 @@ document.getElementById("saveGameButton").addEventListener("click", saveCampaign
 document.getElementById("pauseGameButton").addEventListener("click", () => {
     if (gameState === "playing") { _prevState="playing"; gameState="paused"; pauseHover=0; }
     else if (gameState === "paused") gameState=_prevState;
+});
+const restartDialog=document.getElementById("campaignRestartDialog");
+document.getElementById("restartCampaignButton").addEventListener("click", () => {
+    if(practiceMode||!["paused","gameover","win"].includes(gameState)||restartDialog.open)return;
+    restartDialog.returnValue="";
+    restartDialog.showModal();
+});
+restartDialog.addEventListener("close", () => {
+    if(restartDialog.returnValue!=="restart"||practiceMode)return;
+    startNewCampaign();
+    updateGameActionBar();
 });
 document.getElementById("fullscreenGameButton").addEventListener("click", () => void toggleGameFullscreen());
 document.getElementById("playtestMenuButton").hidden = !playtestAvailable;

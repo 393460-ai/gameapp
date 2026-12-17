@@ -55,7 +55,9 @@ instructions="""HIGH SPEED LYNX
 
 Extract the ZIP, then open High Speed Lynx.html in Chrome or Edge. The story
 starts automatically. If this copy has a save, opening it again resumes from the
-saved act or checkpoint. To update, extract this ZIP over your previous copy,
+last entered act or checkpoint. To start over, press Pause, then choose
+Restart Campaign. This keeps the replay shop, banked coins, and purchases.
+To update, extract this ZIP over your previous copy,
 keeping the same folder and browser. There is no campaign or level picker.
 
 Arrow keys or A/D move. Space jumps (tap for a short hop). Z dashes after 10
