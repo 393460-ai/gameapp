@@ -500,3 +500,76 @@ function sliceNestBackdrop(){
 }
 
 let campaignEyrieIntroCue=0,campaignEyrieLineSeen=false;
+
+// Optional upper lanes reward a clean jumping rhythm; the existing lower route stays intact.
+const HSL_FAST_LANES={
+ 1:[4200,12200],2:[3070,9690],3:[6370],4:[3450,9870],6:[4610],
+ 7:[3020,11180],8:[6950,13660],9:[7510],10:[4520,13600],
+ 11:[4460,13710],12:[5400,10350],13:[4620,13950],14:[5040,14400],
+ 15:[6520],16:[4320,11750]
+};
+let campaignLanePlatforms=[], campaignLaneRide=false, campaignLastFootstep=-100;
+function buildFastLanes(id){
+ campaignLanePlatforms=[];campaignLaneRide=false;campaignLastFootstep=-100;
+ for(const start of HSL_FAST_LANES[id]||[]){
+  const n=(id===6||id===9||id===16)?3:4;
+  for(let i=0;i<n;i++){
+   const x=start+i*226,w=i===0?190:i===n-1?194:177;
+   const floors=[x+12,x+w/2,x+w-10].map(px=>campaignTerrain(px,id));
+   if(!floors.every(y=>Number.isFinite(y)&&y>159&&y<=H))continue;
+   const y=Math.max(125,Math.min(...floors)-39-i*15);
+   campaignLanePlatforms.push({x,y,w,first:i===0,last:i===n-1,i});
+   for(let k=0;k<4;k++)coins.push({x:x+25+k*43,y:y-21-(k%2)*2,type:k===3&&i===n-1?"chip":"gold",collected:false,bobOffset:k*1.2});
+  }
+ }
+}
+function landFastLane(grounded){
+ const foot=lynx.y+lynx.height, middle=lynx.x+lynx.width*.5;
+ const lane=campaignLanePlatforms.find(p=>middle>p.x&&middle<p.x+p.w&&foot>=p.y&&foot<=p.y+(lynx.dy>0?lynx.dy+.7:1));
+ campaignLaneRide=Boolean(lane)&&lynx.dy>=0&&!lynx.airDashActive;
+ if(!campaignLaneRide)return grounded;
+ lynx.y=lane.y-lynx.height;lynx.dy=0;
+ return true;
+}
+function polishFootsteps(){
+ if(!lynx.grounded||Math.abs(campaignRunVx)<2||lynx.dashActive||frameCount-campaignLastFootstep<Math.max(10,Math.round(26-Math.abs(campaignRunVx)*2)))return;
+ campaignLastFootstep=frameCount;
+ const world=getStage(currentLevel).world;
+ const cue=world===2?(currentLevel===5?"snowStep":"pawScrape"):world===3?"metalStep":world===6?"rainStep":world===5?"stoneStep":"pawScrape";
+ playSfx(cue,currentLevel===12?.24:.18);
+}
+function drawFastLanes(){
+ const world=getStage(currentLevel).world,palette=ACT_PALETTES[currentLevel];
+ for(const p of campaignLanePlatforms){
+  const x=p.x-cameraX,y=p.y,w=p.w;
+  if(x+w<-20||x>W+20)continue;
+  const ground=Math.min(350,campaignTerrain(p.x+p.w*.5));
+  ctx.save();
+  // Repeat the world's own materials, with the same clear gold edge on any speed lane.
+  const trunk=world===2,metal=world===3||world===6, edge=trunk?"#443440":metal?"#263243":"#714d44";
+  const cap=trunk?"#b7d8cb":metal?"#8099a2":"#d7a979";
+  if(ground>=y+20){
+   for(const off of [18,w-22]){
+    artPoly(edge,[[x+off-3,y+7],[x+off+4,y+7],[x+off+7,ground],[x+off-5,ground]]);
+    artLine(cap+"92",1,[[x+off,y+10],[x+off+2,ground-2]]);
+   }
+   if(metal)artLine(edge,3,[[x+22,y+13],[x+w-24,y+33],[x+w-16,y+14]]);
+   if(trunk)artLine(edge,6,[[x+17,y+35],[x+55,y+10],[x+w-57,y+9],[x+w-21,y+34]]);
+  }
+  ctx.fillStyle=edge;ctx.fillRect(x,y,w,12);
+  ctx.fillStyle=cap;ctx.fillRect(x,y,w,3);
+  ctx.fillStyle="#ffe6a7";ctx.fillRect(x,y,w,1);
+  for(let k=12;k<w-6;k+=25){
+   artLine(metal?"#bcddd3":"#f0d9ad",1.4,[[x+k,y+9],[x+k+5,y+6],[x+k+10,y+9]]);
+   if(metal||currentLevel===12){ctx.fillStyle=edge;ctx.fillRect(x+k+1,y+3,2,2);}
+  }
+  if(p.first){
+   artPoly("#25253b",[[x+12,y],[x+12,y-31],[x+77,y-31],[x+86,y-21],[x+77,y-10],[x+12,y-10]]);
+   ctx.textAlign="left";ctx.fillStyle="#ffe5a7";ctx.font="bold 9px system-ui";ctx.fillText("FAST ROUTE",x+18,y-17);
+  }
+  if(p.last){
+   artLine(palette?.accent||"#ffe5a7",2.8,[[x+w-37,y-9],[x+w-30,y-14],[x+w-37,y-19]]);
+  }
+  ctx.restore();
+ }
+}

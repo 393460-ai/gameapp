@@ -268,6 +268,18 @@ function _noise(startT, dur, vol, ac, dest) {
 
 // ── SFX definitions ─────────────────────────────────────────
 const SFX = {
+    shellRattle:(ac,m,t)=>{_tone(790,'triangle',t,.07,.5*m,ac,ac.destination);_tone(530,'triangle',t+.075,.12,.43*m,ac,ac.destination);},
+    sandRumble:(ac,m,t)=>{_noise(t,.31,.34*m,ac,ac.destination);_tone(92,'sine',t,.30,.57*m,ac,ac.destination);},
+    tyrantRoar:(ac,m,t)=>{_tone(115,'sawtooth',t,.2,.29*m,ac,ac.destination);_tone(73,'triangle',t+.16,.29,.53*m,ac,ac.destination);},
+    wingWhistle:(ac,m,t)=>{_tone(610,'sine',t,.17,.58*m,ac,ac.destination);_tone(840,'sine',t+.12,.11,.32*m,ac,ac.destination);},
+    pawScrape:(ac,m,t)=>{_noise(t,.11,.43*m,ac,ac.destination);_noise(t+.1,.1,.32*m,ac,ac.destination);},
+    spearTell:(ac,m,t)=>{_tone(620,'triangle',t,.075,.34*m,ac,ac.destination);_tone(890,'triangle',t+.085,.16,.36*m,ac,ac.destination);},
+    armor:(ac,m,t)=>{_tone(260,'triangle',t,.13,.55*m,ac,ac.destination);_tone(890,'sine',t,.08,.24*m,ac,ac.destination);},
+    opening:(ac,m,t)=>{_tone(523,'sine',t,.08,.44*m,ac,ac.destination);_tone(784,'triangle',t+.09,.15,.43*m,ac,ac.destination);},
+    stoneStep:(ac,m,t)=>{_noise(t,.055,.21*m,ac,ac.destination);_tone(205,'triangle',t,.07,.29*m,ac,ac.destination);},
+    snowStep:(ac,m,t)=>{_noise(t,.12,.42*m,ac,ac.destination);},
+    rainStep:(ac,m,t)=>{_noise(t,.045,.24*m,ac,ac.destination);_tone(420,'triangle',t,.085,.23*m,ac,ac.destination);},
+    metalStep:(ac,m,t)=>{_tone(260,'triangle',t,.075,.31*m,ac,ac.destination);_tone(720,'sine',t,.04,.15*m,ac,ac.destination);},
     jump:    (ac, m, t) => {
         _tone(220, 'square', t,    0.04, 0.3*m, ac, ac.destination);
         _tone(440, 'square', t+0.04, 0.1, 0.2*m, ac, ac.destination);
@@ -372,6 +384,18 @@ function playSfx(id, relVol) {
 // ── Music engine — chiptune loop per level ──────────────────
 // Each track is a sequence of [freq, duration] notes
 const MUSIC_TRACKS = {
+    egypt:{loop:true,type:'triangle',leadVol:.24,bassType:'sine',bassVol:.19,arpType:'sine',arpVol:.08,
+        notes:[[330,.36],[349,.18],[415,.36],[440,.36],[415,.18],[349,.36],[330,.72],[0,.36],[262,.36],[294,.18],[330,.36],[349,.36],[330,.18],[294,.36],[247,.72],[0,.36]],
+        bass:[[82,.72],[0,.36],[110,.36],[82,.72],[0,.72],[65,.72],[0,.36],[73,.36],[62,.72],[0,.72]],
+        arp:[[659,.36],[0,.36],[698,.36],[0,.72],[830,.36],[0,.72],[587,.36],[0,.36],[659,.36],[0,.72],[523,.36],[0,.72]]},
+    tomb:{loop:true,type:'sine',leadVol:.28,bassType:'triangle',bassVol:.15,harmonyType:'sine',harmVol:.12,
+        notes:[[220,.48],[0,.48],[233,.24],[277,.24],[220,.72],[0,.24],[196,.48],[0,.48],[207,.24],[233,.24],[185,.72],[0,.24]],
+        bass:[[55,.96],[0,.5],[62,.46],[49,.96],[0,.48],[46,.48]],
+        harmony:[[440,.96],[0,.48],[415,.48],[392,.96],[0,.48],[370,.48]]},
+    nightfall:{loop:true,type:'triangle',leadVol:.24,bassType:'sine',bassVol:.24,arpType:'sine',arpVol:.10,hihat:true,
+        notes:[[294,.29],[0,.29],[349,.29],[392,.29],[440,.58],[392,.29],[349,.29],[262,.29],[0,.29],[330,.29],[349,.29],[392,.58],[330,.29],[294,.29]],
+        bass:[[73,.58],[0,.29],[73,.29],[98,.58],[87,.58],[65,.58],[0,.29],[65,.29],[82,.58],[73,.58]],
+        arp:[[587,.29],[0,.29],[698,.29],[0,.29],[880,.29],[0,.58],[784,.29],[523,.29],[0,.29],[659,.29],[0,.29],[784,.29],[0,.58],[587,.29]]},
     desert: {
         bpm: 130, loop: true,
         // Upbeat Arabian-feel pentatonic with fast arpeggio on top
@@ -721,13 +745,13 @@ const STAGES = [
     { id:7,  world:3, worldName:"Neon City",      code:"3.1", name:"Rooftop Rush",     len:23000, accent:"#FF00FF", introBg:"#1A0A2E", music:"city",     checkpointX:11500 },
     { id:8,  world:3, worldName:"Neon City",      code:"3.2", name:"Fallen City Ruins",len:24000, accent:"#00FFFF", introBg:"#120624", music:"city",     checkpointX:12000 },
     { id:9,  world:3, worldName:"Neon City",      code:"3.3", name:"Guardian Tower",   len:18600, accent:"#FF00AA", introBg:"#0D041E", music:"city",     checkpointX:17000, bossX:17400, lockX:18420, bossType:"cyber" },
-    { id:10, world:5, worldName:"Egypt",          code:"5.1", name:"Giza Village",      len:22000, accent:"#4ECAA5", introBg:"#D6A759", music:"desert",   checkpointX:11000 },
-    { id:11, world:5, worldName:"Egypt",          code:"5.2", name:"Causeway to Giza",  len:22000, accent:"#63C6D8", introBg:"#B9783E", music:"desert",   checkpointX:11000 },
-    { id:12, world:5, worldName:"Egypt",          code:"5.3", name:"Pyramid Interior",  len:17600, accent:"#F08B58", introBg:"#442B28", music:"desert",   checkpointX:15200, bossX:16100, lockX:17160, bossType:"phoenix" },
-    { id:13, world:6, worldName:"Nightfall City",  code:"6.1", name:"Street Grid",      len:23000, accent:"#D7A35C", introBg:"#101A26", music:"city",     checkpointX:11500 },
-    { id:14, world:6, worldName:"Nightfall City",  code:"6.2", name:"Rooftop Breakout", len:24000, accent:"#C1B7A7", introBg:"#111923", music:"city",     checkpointX:12000 },
-    { id:15, world:6, worldName:"Nightfall City",  code:"6.3", name:"Mecha Showdown",   len:18200, accent:"#E59D5F", introBg:"#24191A", music:"city",     checkpointX:16100, bossX:16850, lockX:17800, bossType:"mecha" },
-    { id:16, world:6, worldName:"Nightfall City",  code:"6.4", name:"Last Run",         len:18000, accent:"#D96E5C", introBg:"#141B23", music:"city",     checkpointX:8800 },
+    { id:10, world:5, worldName:"Egypt",          code:"5.1", name:"Giza Village",      len:22000, accent:"#4ECAA5", introBg:"#D6A759", music: "egypt",   checkpointX:11000 },
+    { id:11, world:5, worldName:"Egypt",          code:"5.2", name:"Causeway to Giza",  len:22000, accent:"#63C6D8", introBg:"#B9783E", music: "egypt",   checkpointX:11000 },
+    { id:12, world:5, worldName:"Egypt",          code:"5.3", name:"Pyramid Interior",  len:17600, accent:"#F08B58", introBg:"#442B28", music: "tomb",   checkpointX:15200, bossX:16100, lockX:17160, bossType:"phoenix" },
+    { id:13, world:6, worldName:"Nightfall City",  code:"6.1", name:"Street Grid",      len:23000, accent:"#D7A35C", introBg:"#101A26", music: "nightfall",     checkpointX:11500 },
+    { id:14, world:6, worldName:"Nightfall City",  code:"6.2", name:"Rooftop Breakout", len:24000, accent:"#C1B7A7", introBg:"#111923", music: "nightfall",     checkpointX:12000 },
+    { id:15, world:6, worldName:"Nightfall City",  code:"6.3", name:"Mecha Showdown",   len:18200, accent:"#E59D5F", introBg:"#24191A", music: "nightfall",     checkpointX:16100, bossX:16850, lockX:17800, bossType:"mecha" },
+    { id:16, world:6, worldName:"Nightfall City",  code:"6.4", name:"Last Run",         len:18000, accent:"#D96E5C", introBg:"#141B23", music: "nightfall",     checkpointX:8800 },
 ];
 function getStage(n) {
     let idx = Math.max(1, Math.min(STAGES.length, n || currentLevel)) - 1;
@@ -809,6 +833,7 @@ function requestJump() {
 }
 
 function updateJumpMechanics(isGrounded) {
+    isGrounded=landFastLane(isGrounded);
     lynx.grounded = isGrounded;
     if (isGrounded) {
         lynx.coyoteTimer = COYOTE_FRAMES;
@@ -908,6 +933,7 @@ function resetCheckpoint(levelLen, groundFn, customX) {
     }));
 }
 function checkCheckpointTouch() {
+    let touched=false;
     for (const flag of routeCheckpoints) {
       if (flag.active || (checkpoint.active && flag.x <= checkpoint.x)) continue;
       let cx = flag.x, cy = flag.y;
@@ -923,7 +949,12 @@ function checkCheckpointTouch() {
         checkpoint.dashUnlocked = lynx.dashUnlocked;
         playSfx('powerup', 0.6);
         spawnParticles(cx+10, cy, "#00FF88", 20);
+        touched=true;
       }
+    }
+    if(touched&&gameState==="playing"&&!practiceMode){
+        const result=saveGame();
+        if(!result.ok)showGameStatus("Checkpoint reached, but this browser did not save it.",true);
     }
 }
 function drawCheckpoint() {
@@ -993,6 +1024,7 @@ function saveGame() {
             score: lynx.score,
             hp: lynx.hp,
             coins: lynx.coins,
+            collectedCoinSlots: nextLevel===currentLevel?collectedCoinSlots():[],
             dashUnlocked: lynx.dashUnlocked,
             airDashUnlocked: lynx.airDashUnlocked,
             groundSlamUnlocked: lynx.groundSlamUnlocked,
@@ -1555,15 +1587,20 @@ function drawCoins() {
     drawPickupGlints();
 }
 
+function collectedCoinSlots(){return coins.flatMap((c,i)=>c.collected?[i]:[]);}
+function restoreCollectedCoinSlots(slots){
+    if(!Array.isArray(slots))return;
+    for(const i of slots)if(Number.isInteger(i)&&i>=0&&i<coins.length)coins[i].collected=true;
+}
 function placeLevelCoins(startX,endX,groundFn,density) {
     coins=[];
     let spacing=Math.floor((endX-startX)/density);
     for (let i=0;i<density;i++) {
-        let x=startX+i*spacing+Math.random()*spacing*0.5;
+        let x=startX+i*spacing+artRand(i,currentLevel*11+13)*spacing*0.5;
         let g=groundFn?groundFn(x):350;
-        let r=Math.random();
+        let r=artRand(i,currentLevel*11+17);
         let type=r<0.65?'gold':r<0.88?'chip':'core';
-        let elev=(Math.random()<0.4)?60+Math.random()*80:20;
+        let elev=(artRand(i,currentLevel*11+29)<0.4)?60+artRand(i,currentLevel*11+31)*80:20;
         coins.push({x,y:g-elev,type,collected:false,bobOffset:Math.random()*Math.PI*2});
     }
 }
@@ -5600,15 +5637,15 @@ function resetEgyptStage(stageId, preserveCheckpoint) {
     const enemyEnd = stageId === 12 ? st.checkpointX - 560 : st.len - 650;
     for (let x = 1180, i = 0; x < enemyEnd; x += stageId === 11 ? 1120 : 1280, i++) {
         if (nearRouteCheckpoint(x, st)) continue;
-        if(stageId!==12)egyptDefenders.push({
-            x, y:318, w:stageId === 11 ? 48 : 54, h:32,
-            kind:stageId===11 ? "camel" : "horse", state:"patrol", timer:58 + (i % 3) * 14,
+        if(stageId!==12&&!egyptRosterNear(stageId,x,300))egyptDefenders.push({
+            x, y:300, w:stageId === 11 ? 67 : 62, h:stageId===11?40:39,
+            kind:stageId===11 ? "camel" : "horse", state:"patrol", timer:0,
             dir:i % 2 ? -1 : 1, hp:1, dead:false, attackCooldown:0
         });
-        if (stageId === 11 && i % 3 === 1) {
+        if (stageId === 11 && i % 3 === 1 && !egyptRosterNear(stageId,x+360,290)) {
             egyptPhoenixes.push({
                 x:x + 360, y:142 + (i % 2) * 18, baseY:142 + (i % 2) * 18,
-                w:42, h:28, state:"fly", timer:78 + (i % 3) * 16,
+                w:50, h:35, state:"fly", timer:0,
                 dir:i % 2 ? -1 : 1, dead:false
             });
         }
@@ -5628,6 +5665,7 @@ function resetEgyptStage(stageId, preserveCheckpoint) {
         egyptPhoenix.state = "pursuit";
         egyptPhoenix.hitCooldown = 0;
         egyptPhoenix.hitByDash = false;
+        resetEgyptPursuit(checkpoint.x);
     }
     if (!preserveCheckpoint) resetCheckpoint(st.len, () => groundAtEgypt(0), st.checkpointX);
 }
@@ -5841,7 +5879,7 @@ function drawEgyptPhoenix(b,pursuing){
     ctx.save();
     if(b.state==="telegraph"){
         ctx.fillStyle=red?"#FF8061":"#BDEBFF";ctx.font="bold 13px Arial";ctx.textAlign="center";
-        ctx.fillText(red?"RED WING SWEEP — DODGE":"BLUE DIVE — WATCH THE ARC",W/2,77);
+        ctx.fillText(red?"RED WING SWEEP — AVOID MARKED EMBERS":"BLUE DIVE — WATCH THE ARC",W/2,77);
     }
     if(!pursuing&&b.state==="recover"){
         ctx.fillStyle="#FFF0B5";ctx.font="bold 11px Arial";ctx.textAlign="center";
@@ -5853,6 +5891,74 @@ function egyptDamagePlayer() {
     if(lynx.isHit||lynx.starTimer>0||lynx.dashActive||lynx.airDashActive||lynx.dashSafeTimer>0)return;
     lynx.hp--;lynx.isHit=true;lynx.dy=-8;startPlayerHitTimer();triggerShake(5);playSfx("hit",.5);
     if(lynx.hp<=0){playSfx("die",.8);gameState="gameover";}
+}
+
+function resetEgyptPursuit(spawnX) {
+    const b=egyptPhoenix;
+    b.x=spawnX-275;
+    b.y=202;
+    b.chaseGrace=54;
+    b.chaseWarned=false;
+}
+
+function updateEgyptPursuit(st,b) {
+    b.active=false;
+    b.state="pursuit";
+    b.y=207+Math.sin(frameCount*.065)*10;
+    // Move in world space. A strong run maintains the lead; stopping or reversing gives it up.
+    if (b.chaseGrace>0) b.chaseGrace--;
+    else b.x=Math.max(b.x+(difficulty==="easy"?3.35:difficulty==="hard"?4.9:4.15),lynx.x-335);
+    const gap=lynx.x-(b.x+b.w*0.8);
+    const warning=gap<100;
+    if(warning&&!b.chaseWarned) {playSfx("boss",.6);b.chaseWarned=true;}
+    if(gap>135) b.chaseWarned=false;
+    drawEgyptPhoenix(b,true);
+    ctx.save();
+    const plume=ctx.createLinearGradient(0,0,112,0);
+    plume.addColorStop(0,warning?"rgba(239,69,37,.62)":"rgba(211,85,44,.29)");
+    plume.addColorStop(1,"rgba(211,85,44,0)");
+    ctx.fillStyle=plume;ctx.fillRect(0,75,112,H-75);
+    ctx.fillStyle="rgba(44,18,25,.92)";ctx.fillRect(10,47,245,25);
+    ctx.fillStyle=warning?"#FFD0A4":"#FFDABD";ctx.font="bold 12px Arial";ctx.textAlign="left";
+    ctx.fillText(warning?"PHOENIX CLOSING — KEEP MOVING":"1 HEART — RUN FOR NIGHTFALL",18,63);
+    ctx.restore();
+    // Once caught, the one-heart escape ends regardless of the dash's short immunity.
+    // Crossing the finish first counts as escape, even on a tight last frame.
+    if(b.chaseGrace<=0&&gap<=6&&lynx.x<st.len-100){
+        lynx.hp=0;lynx.dy=-8;triggerShake(7);playSfx("die",.8);gameState="gameover";
+    }
+}
+
+function drawEgyptPhoenixMeter(b) {
+    if(!b.active||b.state==="fall") return;
+    const bw=238, barY=44, x=W/2-bw/2;
+    ctx.save();
+    ctx.fillStyle="rgba(0,0,0,.78)";ctx.fillRect(x,barY,bw,23);
+    ctx.fillStyle=b.hitCooldown>36?"#F8D697":b.phase===2?"#E84A3E":"#3987B2";
+    ctx.fillRect(x,barY,bw*Math.max(0,b.hp/b.maxHp),23);
+    ctx.strokeStyle="#E8C78E";ctx.lineWidth=2;ctx.strokeRect(x,barY,bw,23);
+    ctx.fillStyle="#FFF4DB";ctx.font="bold 10px Arial";ctx.textAlign="center";
+    ctx.shadowColor="#1C0D13";ctx.shadowBlur=4;
+    ctx.fillText((b.phase===2?"RED PHOENIX":"BLUE PHOENIX")+"   "+b.hp+" / "+b.maxHp,W/2,barY+15);
+    ctx.restore();
+}
+
+function phoenixEmberLanes(st,targetX) {
+    return [-88,0,88].map(offset=>Math.max(st.bossX-360,Math.min(st.lockX-35,targetX+offset)));
+}
+
+function drawPhoenixEmberTell(b) {
+    ctx.save();
+    for(const x of b.emberLanes??[]){
+        const sx=x-cameraX;
+        const flare=ctx.createLinearGradient(sx,150,sx,350);
+        flare.addColorStop(0,"rgba(255,154,74,.05)");
+        flare.addColorStop(1,"rgba(255,154,74,.48)");
+        ctx.fillStyle=flare;ctx.fillRect(sx-13,150,26,200);
+        ctx.strokeStyle="#FFD895";ctx.lineWidth=2;
+        ctx.beginPath();ctx.moveTo(sx-14,344);ctx.lineTo(sx,334);ctx.lineTo(sx+14,344);ctx.stroke();
+    }
+    ctx.restore();
 }
 
 function beginEgyptEscape() {
@@ -5869,6 +5975,9 @@ function beginEgyptEscape() {
     if(flag){flag.x=checkpoint.x;flag.y=checkpoint.y;flag.active=true;flag.flash=90;}
     else routeCheckpoints.push({x:checkpoint.x,y:checkpoint.y,active:true,flash:90});
     egyptShots=[];
+    resetEgyptPursuit(lynx.x);
+    const saved=saveGame();
+    if(saved.ok&&!saved.practice) showGameStatus("One-heart escape checkpoint saved.",false);
     playSfx("boss",.8);triggerShake(7);
     spawnParticles(b.x+b.w/2,b.y+b.h/2,"#F04436",26);
 }
@@ -5880,14 +5989,7 @@ function updateEgyptPhoenix() {
     if(!b.firstPhaseDown)b.alive=true;
     if(b.hitCooldown>0)b.hitCooldown--;
     if(b.hitByDash&&!lynx.dashActive)b.hitByDash=false;
-    if(b.escapeActive){
-        b.active=false;b.state="pursuit";b.x=Math.max(st.bossX-320,lynx.x-210);b.y=176+Math.sin(frameCount*.065)*12;
-        drawEgyptPhoenix(b,true);
-        ctx.fillStyle="rgba(44,18,25,.82)";ctx.fillRect(10,47,191,24);
-        ctx.fillStyle="#FF6E54";ctx.font="bold 12px Arial";ctx.textAlign="left";
-        ctx.fillText("1 HEART — ESCAPE THE PYRAMID",18,63);
-        return;
-    }
+    if(b.escapeActive){updateEgyptPursuit(st,b);return;}
     if(!b.active&&!b.firstPhaseDown)return;
     if(b.state==="fall"||b.state==="rise"){
         b.timer--;
@@ -5897,42 +5999,38 @@ function updateEgyptPhoenix() {
         if(b.timer<=0&&b.state==="fall"){
             if(b.phase===1){
                 b.firstPhaseDown=true;b.phase=2;b.hp=b.maxHp;b.state="rise";b.timer=70;b.y=280;
-                b.active=true;triggerShake(8);spawnParticles(b.x+b.w/2,b.y+b.h/2,"#EF4439",34);
+                b.active=true;egyptShots=[];playSfx("boss",.76);triggerShake(8);spawnParticles(b.x+b.w/2,b.y+b.h/2,"#EF4439",34);
             }else beginEgyptEscape();
         }else if(b.timer<=0&&b.state==="rise"){
             b.state="hover";b.timer=45;b.y=b.baseY;
         }
+        drawEgyptPhoenixMeter(b);
         return;
     }
     b.timer--;
-    if(b.state==="hover"&&b.timer<=0){b.state="telegraph";b.timer=b.phase===2?38:54;b.attack++;}
+    if(b.state==="hover"&&b.timer<=0){
+        b.state="telegraph";b.timer=b.phase===2?44:54;b.attack++;
+        b.dir=lynx.x<b.x?-1:1;
+        b.emberLanes=b.phase===2?phoenixEmberLanes(st,lynx.x+lynx.width*.5):[];
+        playSfx("eagle_screech",b.phase===2?.56:.35);
+    }
     else if(b.state==="telegraph"&&b.timer<=0){
         b.state=b.phase===2?"sweep":"dive";b.timer=b.phase===2?32:28;
-        b.targetX=lynx.x; b.dir=lynx.x<b.x?-1:1;
-        const shotCount=b.phase===2?3:2;
-        for(let i=0;i<shotCount;i++){
-            const dir=lynx.x<b.x?-1:1;
-            egyptShots.push({x:b.x+b.w/2,y:b.y+b.h*.62,vx:dir*(2.6+i*.35),vy:-1.3+i*1.2,r:7,life:145,color:i%2?"#3E83B3":"#D95143"});
+        if(b.phase===2){
+            for(const x of b.emberLanes??[]) egyptShots.push({x,y:26,vx:0,vy:4.8,r:10,life:60,color:"#FF934B",ember:true});
+        } else {
+            egyptShots.push({x:b.x+b.w/2,y:b.y+b.h*.62,vx:b.dir*2.8,vy:-1.3,r:7,life:115,color:"#4F9ECD"});
         }
     }else if(b.state==="dive"){
-        b.x+=b.dir*5.2;b.y=Math.min(276,b.y+2.6);b.timer--;
-        if(b.timer<=0){b.state="recover";b.timer=74;b.y=192;}
+        b.x+=b.dir*6.8;b.y=192+Math.sin(Math.PI*(1-b.timer/28))*82;
+        if(b.timer<=0){b.state="recover";b.timer=74;b.y=200;}
     }else if(b.state==="sweep"){
-        b.x+=b.dir*6.3;b.y=174+Math.sin(frameCount*.18)*17;b.timer--;
-        if(b.x<st.bossX+25||b.x>st.lockX-80)b.dir*=-1;
-        if(b.timer<=0){b.state="recover";b.timer=63;b.y=192;}
+        b.x+=b.dir*7.1;b.y=187+Math.sin(frameCount*.18)*14;
+        if(b.timer<=0){b.state="recover";b.timer=64;b.y=200;}
     }else if(b.state==="recover"&&b.timer<=0){b.state="hover";b.timer=b.phase===2?50:78;}
     else if(b.state==="hurt"&&b.timer<=0){b.state="recover";b.timer=35;}
     b.x=Math.max(st.bossX-360,Math.min(st.lockX-105,b.x));
     drawEgyptPhoenix(b,false);
-    if(b.active&&!b.firstPhaseDown&&b.state!=="fall"){
-        const bw=220, barY=44;
-        ctx.fillStyle="rgba(0,0,0,.72)";ctx.fillRect(W/2-bw/2,barY,bw,19);
-        ctx.fillStyle=b.phase===2?"#E84A3E":"#3987B2";ctx.fillRect(W/2-bw/2,barY,bw*Math.max(0,b.hp/b.maxHp),19);
-        ctx.strokeStyle="#E8C78E";ctx.lineWidth=2;ctx.strokeRect(W/2-bw/2,barY,bw,19);
-        ctx.fillStyle="#FFF0CF";ctx.font="bold 10px Arial";ctx.textAlign="center";
-        ctx.fillText(b.phase===2?"RED PHOENIX — RESURRECTED":"BLUE AND RED PHOENIX",W/2,barY+13);ctx.textAlign="left";
-    }
     const vulnerable=b.state==="recover";
     if(vulnerable&&b.hitCooldown===0){
         const overlap=lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y;
@@ -5941,7 +6039,7 @@ function updateEgyptPhoenix() {
         const stompHit=!lynx.dashActive&&!lynx.groundSlamActive&&lynx.dy>0&&lynx.x+lynx.width>b.x+10&&lynx.x<b.x+b.w-10&&lynx.y+lynx.height>=b.y&&lynx.y+lynx.height<=b.y+24;
         if(dashHit||slamHit||stompHit){
             b.hp--;b.hitCooldown=50;b.hitByDash=dashHit;b.state="hurt";b.timer=32;
-            lynx.dy=-10;spawnParticles(b.x+b.w/2,b.y+58,b.phase===2?"#FF6549":"#6DC5E8",20);playSfx("boss",.7);
+            lynx.dy=-10;triggerShake(4);spawnParticles(b.x+b.w/2,b.y+58,b.phase===2?"#FF6549":"#6DC5E8",20);playSfx("boss",.7);
             if(b.hp<=0){
                 b.state="fall";b.timer=62;b.y=Math.min(240,b.y);b.alive=true;
                 if(b.phase===2){b.secondPhaseDown=true;unlockGroundSlam();}
@@ -5949,7 +6047,9 @@ function updateEgyptPhoenix() {
         }
     }
     const inv=lynx.starTimer>0||lynx.dashActive||lynx.airDashActive||lynx.dashSafeTimer>0;
-    if(b.active&&!inv&&b.state!=="fall"&&b.state!=="rise"&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y)egyptDamagePlayer();
+    if(b.phase===2&&b.state==="telegraph")drawPhoenixEmberTell(b);
+    drawEgyptPhoenixMeter(b);
+    if(b.active&&!inv&&(b.state==="sweep"||b.state==="dive")&&lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y)egyptDamagePlayer();
 }
 
 function updateDrawEgypt() {
@@ -6000,41 +6100,43 @@ function updateDrawEgypt() {
     const inv=lynx.starTimer>0||lynx.dashActive||lynx.airDashActive||lynx.dashSafeTimer>0;
     for(const e of egyptDefenders){
         if(e.dead)continue;
-        e.y=groundAtEgypt(e.x+e.w/2)-e.h;
-        if(e.attackCooldown>0)e.attackCooldown--;
+        if(e.x<cameraX-100||e.x>cameraX+W+155)continue;
+        // Riders stay on a consistent floor rather than snapping onto floating platforms.
+        e.y=350-e.h;
         if(e.state==="patrol"){
-            e.timer--;if(e.timer<=0){e.state="telegraph";e.timer=e.kind==="horse"?40:54;e.dir=lynx.x<e.x?-1:1;}
-        }else if(e.state==="telegraph"){
-            e.timer--;if(e.timer<=0){
-                if(e.kind==="horse"){e.state="charge";e.timer=28;}
-                else{
-                    e.state="recover";e.timer=72;
-                    if(Math.abs(lynx.x-e.x)<510){
-                      spawnParticles(e.x+e.w*.5,e.y+20,"#DAB87E",9);
-                      for(const v of [2.6,3.5])egyptShots.push({x:e.x+e.w/2,y:e.y+12,vx:(lynx.x<e.x?-1:1)*v,vy:-.5,r:6,life:105,color:"#DDB47C"});
-                    }
-                }
+            if(Math.abs(lynx.x-e.x)<265&&Math.abs(lynx.y-e.y)<135){
+                e.state="telegraph";e.timer=e.kind==="horse"?36:49;e.dir=lynx.x<e.x?-1:1;
+                playSfx(e.kind==="camel"?"spearTell":"pawScrape",.4);
+            }
+        }else if(e.state==="telegraph"&&--e.timer<=0){
+            e.state="charge";e.timer=e.kind==="horse"?24:14;
+            if(e.kind==="camel"){
+                egyptShots.push({kind:"spear",x:e.x+e.w*.5+e.dir*22,y:e.y-8,vx:e.dir*6.1,vy:.7,r:7,life:65,color:"#FFDCAD"});
+                playSfx("wingWhistle",.23);
             }
         }else if(e.state==="charge"){
-            e.x+=e.dir*6.2;e.timer--;if(e.timer<=0)e.state="recover",e.timer=60;
-        }else if(e.state==="recover"){
-            e.timer--;if(e.timer<=0)e.state="patrol",e.timer=70;
-        }
-        if(e.x<cameraX-90||e.x>cameraX+W+90)continue;
+            if(e.kind==="horse")e.x+=e.dir*6.2;
+            if(--e.timer<=0){e.state="recover";e.timer=63;}
+        }else if(e.state==="recover"&&--e.timer<=0)e.state="patrol";
         drawEgyptRider(e);
-        if(e.kind==="horse"&&e.state==="telegraph"){
-          const x=e.x-cameraX+e.w*.55,y=e.y-20;
-          artLine('#dcb788',2,[[x,y+15],[x+12*e.dir,y]]);
-          artPoly('#e29d56',[[x+12*e.dir,y],[x-9*e.dir,y+2],[x-5*e.dir,y+11],[x+7*e.dir,y+9]]);
+        if(e.state==="telegraph"){
+          const x=e.x-cameraX+e.w*.5,y=e.y-22;
+          const flash=e.kind==="camel"?1-e.timer/49:1-e.timer/36;
+          artLine('#ffe4aa',2,[[x-6,y-8],[x,y-2],[x+6,y-8]]);
+          artLine('#d6a273',1.5,[[x,349],[x+e.dir*(e.kind==="camel"?125:82)*flash,349]]);
         }
-        const overlap=lynx.x<e.x+e.w&&lynx.x+lynx.width>e.x&&lynx.y<e.y+e.h&&lynx.y+lynx.height>e.y;
-        if(lynx.dashActive&&overlap){e.dead=true;spawnParticles(e.x+e.w/2,e.y+10,"#E8C47A",12);}
-        else if(!inv&&overlap)egyptDamagePlayer();
+        const overlap=campaignOverlap(e.x+3,e.y-15,e.w-6,e.h+15);
+        const stomp=lynx.dy>1.5&&lynx.y+lynx.height<e.y+8;
+        if(overlap&&(lynx.dashActive||lynx.airDashActive||lynx.groundSlamActive||stomp)){
+            e.dead=true;lynx.score+=95;
+            if(stomp&&!lynx.groundSlamActive)lynx.dy=-8;
+            spawnParticles(e.x+e.w/2,e.y+10,"#E8C47A",12);playSfx("stomp",.35);
+        }else if(!inv&&overlap&&e.state==="charge")egyptDamagePlayer();
     }
     for(const b of egyptPhoenixes){
-        if(b.dead)continue;
+        if(b.dead||b.x<cameraX-85||b.x>cameraX+W+120)continue;
         b.timer--;
-        if(b.state==="fly"){b.y=b.baseY+Math.sin(frameCount*.055+b.x*.02)*10;if(b.timer<=0){b.state="telegraph";b.timer=24;}}
+        if(b.state==="fly"){b.y=b.baseY+Math.sin(frameCount*.055+b.x*.02)*10;if(b.timer<=0&&Math.abs(lynx.x-b.x)<255){b.state="telegraph";b.timer=32;playSfx("wingWhistle",.39);}}
         else if(b.state==="telegraph"){if(b.timer<=0){
           b.state="dive";b.timer=22;
           if(Math.abs(lynx.x-b.x)<290)egyptShots.push({x:b.x+b.w/2,y:b.y+b.h,vx:lynx.x<b.x?-1.45:1.45,vy:2.9,r:6,life:60,color:"#FF9855"});
@@ -6042,17 +6144,24 @@ function updateDrawEgypt() {
         else if(b.state==="dive"){b.y=Math.min(305,b.y+5.2);b.x+=lynx.x<b.x?-1.4:1.4;if(b.timer<=0||b.y>=300){b.state="fly";b.timer=92;b.y=b.baseY;}}
         if(b.x-cameraX>-50&&b.x-cameraX<W+50)drawSmallEgyptPhoenix(b);
         const overlap=lynx.x<b.x+b.w&&lynx.x+lynx.width>b.x&&lynx.y<b.y+b.h&&lynx.y+lynx.height>b.y;
-        if(lynx.dashActive&&overlap)b.dead=true;
-        else if(!inv&&overlap)egyptDamagePlayer();
+        if((lynx.dashActive||lynx.airDashActive||lynx.groundSlamActive)&&overlap){b.dead=true;lynx.score+=95;}
+        else if(!inv&&overlap&&b.state==="dive")egyptDamagePlayer();
     }
     for(let i=egyptShots.length-1;i>=0;i--){
         const q=egyptShots[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.045;q.life--;
         const sx=q.x-cameraX;
-        ctx.fillStyle=q.color;ctx.strokeStyle="#3B2926";ctx.lineWidth=2;
-        ctx.beginPath();ctx.arc(sx,q.y,q.r,0,Math.PI*2);ctx.fill();ctx.stroke();
-        ctx.fillStyle="rgba(255,240,187,.72)";ctx.beginPath();ctx.arc(sx-2,q.y-2,2,0,Math.PI*2);ctx.fill();
+        if(q.kind==="spear"){
+            const dir=Math.sign(q.vx), aim=q.vy/Math.abs(q.vx);
+            const tip=[sx+dir*10,q.y+aim*10], tail=[sx-dir*20,q.y-aim*20];
+            artLine("#412b38",4,[tail,tip]);artLine("#c08d53",2,[tail,tip]);
+            artPoly("#fff0c4",[tip,[sx-dir*3,q.y-3],[sx-dir*3,q.y+4]]);
+        }else{
+            ctx.fillStyle=q.color;ctx.strokeStyle="#3B2926";ctx.lineWidth=2;
+            ctx.beginPath();ctx.arc(sx,q.y,q.r,0,Math.PI*2);ctx.fill();ctx.stroke();
+            ctx.fillStyle="rgba(255,240,187,.72)";ctx.beginPath();ctx.arc(sx-2,q.y-2,2,0,Math.PI*2);ctx.fill();
+        }
         if(!inv&&lynx.x<q.x+q.r&&lynx.x+lynx.width>q.x-q.r&&lynx.y<q.y+q.r&&lynx.y+lynx.height>q.y-q.r){egyptDamagePlayer();egyptShots.splice(i,1);continue;}
-        if(q.life<=0||q.x<cameraX-80||q.x>len+80)egyptShots.splice(i,1);
+        if(q.life<=0||q.x<cameraX-80||q.x>len+80||(q.ember&&q.y>350))egyptShots.splice(i,1);
     }
     updateEgyptPhoenix();
     drawCoins();drawPowerUps();checkCoinCollect();checkPowerUpCollect();checkCheckpointTouch();
@@ -6706,7 +6815,7 @@ function checkHit(o){
 function drawLynxSprite(x,y,opts){
     opts=opts||{};
     const frame=opts.frame||0,dir=opts.dir||1,state=opts.state||"idle",scale=opts.scale||1;
-    const moving=state==="run"||state==="dash"||state==="airdash";
+    const moving=state==="run"||state==="accelerate"||state==="dash"||state==="airdash";
     const phase=opts.stridePhase!==undefined?opts.stridePhase:frame*(state==="dash"?.5:.23);
     const neo=true;
     const gait=Math.sin(phase),ink=neo?"#101c48":"#38251E",coat=neo?(opts.hit?"#87c4ff":"#315fce"):(opts.hit?"#FFD2A0":"#D98137");
@@ -6717,22 +6826,22 @@ function drawLynxSprite(x,y,opts){
     const bob=state==="idle"?Math.sin(frame*.045)*.7:state==="run"?Math.abs(gait)*1.2:0;
     const bodyY=(state==="accelerate"?14:state==="brake"?19:state==="land"?19:state==="hurt"?17:state==="slam"?8:state==="jump"?13:state==="fall"?15:dash?17:16)+bob;
     const headY=(state==="accelerate"?4:state==="brake"?10:state==="land"?12:state==="hurt"?9:state==="slam"?4:state==="jump"?2:state==="fall"?6:dash?8:5)+bob;
-    const stride=grounded&&moving?Math.min(8,Math.max(0,opts.speed===undefined?4:opts.speed)*1.1):0;
+    const stride=grounded&&moving&&!dash?Math.min(10,Math.max(0,opts.speed===undefined?4:opts.speed)*1.28):0;
     ctx.save();ctx.translate(x-3+(dir<0?38*scale:0),y);ctx.scale((dir<0?-1:1)*scale,scale);
     ctx.lineCap="round";ctx.lineJoin="round";
     // Short, blunt-tipped lynx tail lifts at rest and streams behind Speed at pace.
-    const tailLift=state==="idle"?Math.sin(frame*.06)*2:state==="jump"?-5:state==="fall"?3:dash?5:0;
-    ctx.strokeStyle=ink;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(9,bodyY+8);ctx.quadraticCurveTo(3,bodyY+tailLift,5,bodyY-5+tailLift);ctx.stroke();
-    ctx.strokeStyle=coat;ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(9,bodyY+8);ctx.quadraticCurveTo(4,bodyY+tailLift,6,bodyY-4+tailLift);ctx.stroke();
-    ctx.fillStyle=ink;ctx.beginPath();ctx.roundRect(3,bodyY-8+tailLift,5,5,2);ctx.fill();
+    const tailLift=state==="idle"?Math.sin(frame*.06)*2:state==="jump"?-5:state==="fall"?3:dash?7:0;
+    ctx.strokeStyle=ink;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(9,bodyY+8);ctx.quadraticCurveTo(dash?4:3,bodyY+tailLift,dash?2:5,bodyY-5+tailLift);ctx.stroke();
+    ctx.strokeStyle=coat;ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(9,bodyY+8);ctx.quadraticCurveTo(dash?5:4,bodyY+tailLift,dash?3:6,bodyY-4+tailLift);ctx.stroke();
+    ctx.fillStyle=ink;ctx.beginPath();ctx.roundRect(dash?1:3,bodyY-8+tailLift,5,5,2);ctx.fill();
     // Four independently phased legs make a long, readable feline stride.
     const legs=[{x:10,p:phase+Math.PI,back:true},{x:23,p:phase,back:false},{x:14,p:phase+.7,back:true},{x:26,p:phase+Math.PI+.7,back:false}];
     for(let i=0;i<legs.length;i++){
         const leg=legs[i];let reach=0,lift=0,kneeY=0;
-        if(stride){reach=Math.sin(leg.p)*stride;lift=Math.max(0,Math.cos(leg.p))*Math.min(4,stride*.55);}
+        if(stride){reach=Math.sin(leg.p)*(leg.back?stride:stride*1.19);lift=Math.max(0,Math.cos(leg.p))*Math.min(5,stride*.62);}
         else if(state==="jump"){reach=leg.back?-2:2;lift=leg.back?5:2;kneeY=-2;}
         else if(state==="fall"){reach=leg.back?-1:3;lift=leg.back?2:0;kneeY=2;}
-        else if(state==="airdash"){reach=leg.back?-4:6;lift=3;kneeY=-1;}
+        else if(state==="airdash"||state==="dash"){reach=leg.back?-5:7;lift=state==="airdash"?5:3;kneeY=-1;}
         else if(state==="slam"){reach=leg.back?-3:4;kneeY=4;}
         else if(state==="brake"||state==="land"){reach=leg.back?-1:2;}
         else if(state==="hurt"){reach=leg.back?1:-3;lift=2;kneeY=-2;}
@@ -6955,9 +7064,10 @@ function loadStage(stageNum, options) {
         initClouds('city');
         initWeather('rain', 75);
     }
-    campaignRunVx=0;campaignJumpHeld=false;campaignSnowCue=0;campaignEagleCue=0;campaignEyrieIntroCue=0;
+    campaignRunVx=0;campaignJumpHeld=false;campaignSnowCue=0;campaignEagleCue=0;campaignEyrieIntroCue=0;campaignLineTicks=0;resetBossReadability();
     hslRayShots=[];hslRayCooldown=0;
     loadCampaignRoster(st.id);
+    buildFastLanes(st.id);
     if (!opts.silentMusic) playMusic(st.music);
 }
 
@@ -7083,13 +7193,17 @@ let   fixedTickObserver = null;
 
 function runWorldTick() {
     let w = getStage(currentLevel).world;
+    const boss=campaignCurrentBoss(), hpBefore=boss?.hp;
     if (w === 1) updateDrawDesert();
     else if (w === 2) updateDrawMountain();
     else if (w === 3) updateDrawCity();
     else if (w === 5) updateDrawEgypt();
     else updateDrawNightfall();
+    drawFastLanes();
+    polishFootsteps();
     tickCampaignRoster();
     tickHslRay();
+    campaignBossReadability(boss,hpBefore);
     campaignBossBanter();
 }
 
@@ -7495,6 +7609,7 @@ function drawGame(timestamp) {
 
 // Checkpoint respawn helper
 function respawnAtCheckpoint(){
+    campaignLaneRide=false;campaignLastFootstep=-100;resetBossReadability();
     campaignRunVx=0;campaignJumpHeld=false;campaignEagleCue=0;campaignEyrieIntroCue=0;campaignLineTicks=0;hslRayShots=[];
     loadCampaignRoster(currentLevel,checkpoint.x);
     let st = getStage(currentLevel);
@@ -7579,6 +7694,7 @@ function continueFromSave(){
     let targetStage = Math.max(1, Math.min(STAGES.length, sg.nextLevel || sg.currentLevel || 1));
     loadStage(targetStage);
     egyptPursuerAlive = Boolean(sg.egyptPursuerAlive);
+    if(sg.currentLevel===targetStage)restoreCollectedCoinSlots(sg.collectedCoinSlots);
     if (targetStage === 12 && sg.egyptState) restoreEgyptState(sg.egyptState);
     lynx.score = sg.score || 0;
     lynx.hp = Math.max(1, sg.hp || D().playerHp);
@@ -7603,6 +7719,9 @@ function continueFromSave(){
     const pending = sg.pendingTransition;
     let worldIndex = WORLD_ROUTE_NODES.findIndex(node => node.world === st.world);
     let expectedFromWorld = worldIndex > 0 ? WORLD_ROUTE_NODES[worldIndex - 1].world : 0;
+    if (resume?.stageId===targetStage&&resume.active&&checkpoint.active){
+        showGameStatus(`Resuming ${st.code} ${st.name}: ${egyptPhoenix.escapeActive&&targetStage===12?"one-heart escape":"last checkpoint"}.`,false);
+    }
     if (pending && pending.nextStageId === targetStage &&
         pending.toWorld === st.world && pending.fromWorld === expectedFromWorld) {
         startWorldCutscene(pending.fromWorld, pending.toWorld, targetStage);
@@ -7613,8 +7732,9 @@ function continueFromSave(){
 
 function retryPlayerAct(){
     if(checkpoint.active){respawnAtCheckpoint();return;}
-    const id=currentLevel, st=getStage(id);
+    const id=currentLevel, st=getStage(id), picked=collectedCoinSlots();
     loadStage(id);
+    restoreCollectedCoinSlots(picked);
     lynx.hp=D().playerHp;
     startIntro(getStageIntroLabel(id),st.introBg);
 }
