@@ -201,6 +201,19 @@ try {
   assert.equal(exit.stage, 12);
   assert.equal(exit.practice, true);
 
+  // Isolate a normal campaign exit in the disposable profile; every attempted save remains blocked.
+  const campaignNightfall = await game(`(()=>{practiceMode=false;practiceRun=null;__HSL__.loadStage(12);const st=getStage(12),b=egyptPhoenix;b.phase=2;b.firstPhaseDown=true;b.secondPhaseDown=true;b.escapeActive=true;b.escaped=false;b.alive=true;b.hp=0;b.active=false;b.state='pursuit';egyptPursuerAlive=true;lynx.hp=1;lynx.x=st.len-110;lynx.y=groundAtEgypt(lynx.x)-lynx.height;lynx.dy=0;lynx.isHit=false;lynx.hitTimer=0;keys.ArrowRight=true;gameState='playing';__HSL__.stepTicks(4);keys.ArrowRight=false;const exitState={state:gameState,stage:currentLevel,hp:lynx.hp,escape:b.escapeActive,escaped:b.escaped,alive:b.alive,pursuer:egyptPursuerAlive};handleSpaceAction();const transition={state:gameState,id:cutsceneState.id,toWorld:cutsceneState.toWorld,nextStageId:cutsceneState.nextStageId};finishWorldCutscene();const entry={state:gameState,stage:currentLevel,code:getStage(currentLevel).code,phoenixAlive:egyptPhoenix.alive,pursuer:egyptPursuerAlive};const blockedWrites=window.__blockedCampaignWrites||[];return {exitState,transition,entry,blockedWrites}})()`);
+  assert.equal(campaignNightfall.exitState.state, "levelclear");
+  assert.equal(campaignNightfall.exitState.hp, 1);
+  assert.equal(campaignNightfall.exitState.escaped, true);
+  assert.equal(campaignNightfall.exitState.alive, true);
+  assert.equal(campaignNightfall.exitState.pursuer, true);
+  assert.deepEqual(campaignNightfall.transition, { state: "cutscene", id: "5-6", toWorld: 6, nextStageId: 13 });
+  assert.equal(campaignNightfall.entry.code, "6.1");
+  assert.equal(campaignNightfall.entry.phoenixAlive, true, "The Phoenix should remain alive into Nightfall");
+  assert.equal(campaignNightfall.entry.pursuer, true);
+  assert(campaignNightfall.blockedWrites.includes("hsl_savegame"), "Synthetic normal campaign save should be blocked");
+
   // Natural unlock timing and stage-specific starting abilities.
   await game("(()=>{__HSL__.loadStage(10);lynx.airDashUnlocked=false;lynx.airDashAvailable=false;lynx.groundSlamUnlocked=false;lynx.x=359;lynx.y=groundAtEgypt(lynx.x)-lynx.height;lynx.dy=0;__HSL__.stepTicks(1);return true})()");
   const beforeAirDash = await game("__HSL__.getState().abilities");
@@ -287,6 +300,7 @@ try {
       finalDash: { hp: finalDash.hp, state: finalDash.state, groundSlam: finalDash.groundSlam },
     },
     escape: { start: escape, retry, exit },
+    campaignNightfall,
     naturalUnlocks: { beforeAirDash, afterAirDash: airDash, causewayAbilities },
     enemyAttacks: { horse: "telegraph -> charge", camel: "telegraph -> projectile", smallPhoenix, stomp },
     mobile: { viewport: mobileMenu.viewport, touchControls: mobileMenu.display, playtestOpen: !panelAfterOpen, stage: mobileStage, dash: mobileDash, jump: mobileJump, screenshot: mobileScreenshot },
